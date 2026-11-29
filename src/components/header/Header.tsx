@@ -33,7 +33,7 @@ const Header = ({ isOpen, onMenuClick }: Props) => {
         <nav style={styles.nav}>
           <NavItem to="/" label="🏠 Home" />
 
-          {COURSE_MENU.map((course) => (
+          {COURSE_MENU.filter((course) => !course.disabled).map((course) => (
             <NavItem
               key={course.path}
               to={course.path}
@@ -78,7 +78,7 @@ const Header = ({ isOpen, onMenuClick }: Props) => {
             onClick={closeMenu}
           />
 
-          {COURSE_MENU.map((course) => (
+          {COURSE_MENU.filter((course) => !course.disabled).map((course) => (
             <NavItem
               key={course.path}
               to={course.path}
@@ -104,9 +104,28 @@ type NavItemProps = {
   to: string;
   label: string;
   onClick?: () => void;
+  disabled?: boolean;
 };
 
-const NavItem = ({ to, label, onClick }: NavItemProps) => {
+const NavItem = ({ to, label, onClick, disabled = false }: NavItemProps) => {
+  if (disabled) {
+    return (
+      <span
+        style={{
+          ...styles.link,
+          color: "#c7d2fe",
+          background: "rgba(255, 255, 255, 0.12)",
+          cursor: "not-allowed",
+          opacity: 0.55,
+        }}
+        aria-disabled="true"
+        title="This course is coming soon"
+      >
+        {label}
+      </span>
+    );
+  }
+
   return (
     <NavLink
       to={to}

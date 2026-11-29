@@ -1765,6 +1765,433 @@ export const EnglishList = {
                     tense: "Present Perfect / Present Perfect Continuous",
                     usage: "Elaborated professional speech highlighting tenure, experience, learning, gratitude, collaboration, and forward-looking commitment"
                 },
+                {
+                    id: 1,
+                    tel: "నా ముఖం మీద చెంపదెబ్బ కొట్టడానికి నీకు ఏ అధికారం ఉంది?",
+                    eng: "What authority do you have to slap me on my face?",
+                    tense: "",
+                    usage: ""
+                },
+                {
+                    id: 1,
+                    eng: "I'm unable to reproduce the issue in my local environment.",
+                    tel: "నా లోకల్ ఎన్విరాన్‌మెంట్‌లో ఈ సమస్యను మళ్లీ సృష్టించలేకపోతున్నాను.",
+                    tense: "Present Simple (Unable to)",
+                    type: "Explaining Technical Issues"
+                },
+                {
+                    id: 2,
+                    eng: "I've already pushed all the changes.",
+                    tel: "నేను ఇప్పటికే అన్ని మార్పులను పుష్ చేశాను.",
+                    tense: "Present Perfect",
+                    type: "Explaining Completed Work"
+                },
+                {
+                    id: 3,
+                    eng: "I haven't been assigned any tasks yet.",
+                    tel: "నాకు ఇంకా ఎలాంటి టాస్క్ కేటాయించలేదు.",
+                    tense: "Present Perfect (Passive Voice)",
+                    type: "Explaining Work Status"
+                },
+                {
+                    id: 4,
+                    eng: "I'm not sure why this issue is occurring.",
+                    tel: "ఈ సమస్య ఎందుకు వస్తుందో నాకు ఖచ్చితంగా తెలియదు.",
+                    tense: "Present Simple + Present Continuous",
+                    type: "Expressing Uncertainty"
+                },
+                {
+                    id: 5,
+                    eng: "I'll proceed with the deployment once the PR is approved.",
+                    tel: "PR అప్రూవ్ అయిన తర్వాత నేను డిప్లాయ్‌మెంట్‌ను కొనసాగిస్తాను.",
+                    tense: "Simple Future + Present Simple",
+                    type: "Explaining Dependencies"
+                },
+                {
+                    id: 6,
+                    eng: "I couldn't fully understand what he said.",
+                    tel: "అతను చెప్పింది నేను పూర్తిగా అర్థం చేసుకోలేకపోయాను.",
+                    tense: "Simple Past",
+                    type: "Expressing Lack of Understanding"
+                },
+                {
+                    id: 7,
+                    eng: "We still need to validate a few more markets.",
+                    tel: "మనం ఇంకా కొన్ని మార్కెట్లను వాలిడేట్ చేయాల్సి ఉంది.",
+                    tense: "Present Simple",
+                    type: "Explaining Pending Work"
+                },
+                {
+                    id: 8,
+                    eng: "These changes depend on the backend API.",
+                    tel: "ఈ మార్పులు బ్యాకెండ్ API మీద ఆధారపడి ఉన్నాయి.",
+                    tense: "Present Simple",
+                    type: "Explaining Dependencies"
+                },
+                {
+                    id: 9,
+                    eng: "Please let me know if anything is pending from my side.",
+                    tel: "నా వైపు నుంచి ఏమైనా పెండింగ్‌లో ఉంటే దయచేసి తెలియజేయండి.",
+                    tense: "Imperative + Present Simple",
+                    type: "Professional Communication"
+                },
+                {
+                    id: 10,
+                    eng: "I'll double-check and get back to you with an update.",
+                    tel: "నేను మరోసారి చెక్ చేసి మీకు అప్‌డేట్ ఇస్తాను.",
+                    tense: "Simple Future",
+                    type: "Natural Workplace Expressions"
+                },
+                {
+                    id: 11,
+                    eng: "I've been working on the same issue since yesterday.",
+                    tel: "నిన్నటి నుండి అదే సమస్యపై పని చేస్తున్నాను.",
+                    tense: "Present Perfect Continuous",
+                    type: "Explaining Ongoing Work"
+                },
+                {
+                    id: 12,
+                    eng: "I was about to start working on that task.",
+                    tel: "నేను ఆ టాస్క్‌పై పని ప్రారంభించబోతున్నాను.",
+                    tense: "Past Continuous (About to)",
+                    type: "Explaining Intentions"
+                },
+                {
+                    id: 13,
+                    eng: "I haven't received any updates from the backend team.",
+                    tel: "బ్యాకెండ్ టీమ్ నుండి నాకు ఇంకా ఎలాంటి అప్‌డేట్స్ రాలేదు.",
+                    tense: "Present Perfect",
+                    type: "Explaining Dependencies"
+                },
+                {
+                    id: 14,
+                    eng: "I was expecting the API to return a different response.",
+                    tel: "API వేరే రెస్పాన్స్ ఇస్తుందని నేను ఆశించాను.",
+                    tense: "Past Continuous + Infinitive",
+                    type: "Expressing Expectations"
+                },
+                {
+                    id: 15,
+                    eng: "I might need some additional time to complete this task.",
+                    tel: "ఈ టాస్క్ పూర్తి చేయడానికి నాకు మరికొంత సమయం అవసరం కావచ్చు.",
+                    tense: "Modal Verb (Might)",
+                    type: "Expressing Possibility"
+                },
+                {
+                    id: 16,
+                    eng: "I'm trying to understand how this functionality works.",
+                    tel: "ఈ ఫంక్షనాలిటీ ఎలా పనిచేస్తుందో అర్థం చేసుకోవడానికి ప్రయత్నిస్తున్నాను.",
+                    tense: "Present Continuous",
+                    type: "Explaining Learning Activities"
+                },
+                {
+                    id: 17,
+                    eng: "I haven't had a chance to look into this issue yet.",
+                    tel: "ఈ సమస్యను పరిశీలించే అవకాశం నాకు ఇంకా రాలేదు.",
+                    tense: "Present Perfect",
+                    type: "Explaining Work Status"
+                },
+                {
+                    id: 18,
+                    eng: "I was under the impression that this change was already implemented.",
+                    tel: "ఈ మార్పు ఇప్పటికే అమలు అయిందని నేను అనుకున్నాను.",
+                    tense: "Past Simple + Passive Voice",
+                    type: "Expressing Assumptions"
+                },
+                {
+                    id: 19,
+                    eng: "Let me know if you come across any issues.",
+                    tel: "మీకు ఏవైనా సమస్యలు ఎదురైతే నాకు తెలియజేయండి.",
+                    tense: "Imperative + Present Simple",
+                    type: "Professional Communication"
+                },
+                {
+                    id: 20,
+                    eng: "I'll make sure that all the changes are properly tested.",
+                    tel: "అన్ని మార్పులు సరిగ్గా టెస్ట్ అయ్యేలా చూసుకుంటాను.",
+                    tense: "Simple Future + Passive Voice",
+                    type: "Expressing Responsibility"
+                },
+                {
+                    id: 21,
+                    eng: "I haven't been able to access the application since this morning.",
+                    tel: "ఈ ఉదయం నుండి నేను అప్లికేషన్‌ను యాక్సెస్ చేయలేకపోతున్నాను.",
+                    tense: "Present Perfect",
+                    type: "Explaining Technical Issues"
+                },
+                {
+                    id: 22,
+                    eng: "The issue seems to be resolved now.",
+                    tel: "ఇప్పుడు సమస్య పరిష్కారమైనట్లు కనిపిస్తోంది.",
+                    tense: "Present Simple (Seem)",
+                    type: "Reporting Issue Status"
+                },
+                {
+                    id: 23,
+                    eng: "I would like to understand the expected behavior before making changes.",
+                    tel: "మార్పులు చేసే ముందు ఆశించిన ప్రవర్తనను అర్థం చేసుకోవాలనుకుంటున్నాను.",
+                    tense: "Modal Verb (Would)",
+                    type: "Seeking Clarification"
+                },
+                {
+                    id: 24,
+                    eng: "Could you walk me through the implementation?",
+                    tel: "ఇంప్లిమెంటేషన్ గురించి నాకు వివరించగలరా?",
+                    tense: "Modal Verb (Could)",
+                    type: "Asking for Explanation"
+                },
+                {
+                    id: 25,
+                    eng: "I noticed that the API response is missing a required field.",
+                    tel: "API రెస్పాన్స్‌లో అవసరమైన ఫీల్డ్ లేదని నేను గమనించాను.",
+                    tense: "Simple Past + Present Continuous",
+                    type: "Reporting Technical Issues"
+                },
+                {
+                    id: 26,
+                    eng: "We need to make sure that the existing functionality is not affected.",
+                    tel: "ప్రస్తుత ఫంక్షనాలిటీపై ఎలాంటి ప్రభావం పడకుండా చూసుకోవాలి.",
+                    tense: "Present Simple + Passive Voice",
+                    type: "Discussing Code Quality"
+                },
+                {
+                    id: 27,
+                    eng: "I haven't made any changes to the existing implementation.",
+                    tel: "ప్రస్తుత ఇంప్లిమెంటేషన్‌లో నేను ఎలాంటి మార్పులు చేయలేదు.",
+                    tense: "Present Perfect",
+                    type: "Clarifying Changes"
+                },
+                {
+                    id: 28,
+                    eng: "I was working on the issue when I noticed another problem.",
+                    tel: "ఆ సమస్యపై పని చేస్తున్నప్పుడు మరో సమస్యను గమనించాను.",
+                    tense: "Past Continuous + Simple Past",
+                    type: "Explaining Past Events"
+                },
+                {
+                    id: 29,
+                    eng: "It would be better if we discussed this with the team first.",
+                    tel: "ముందుగా ఈ విషయాన్ని టీమ్‌తో చర్చిస్తే బాగుంటుంది.",
+                    tense: "Conditional (Would)",
+                    type: "Making Suggestions"
+                },
+                {
+                    id: 30,
+                    eng: "I'm not sure whether this change is required for all markets.",
+                    tel: "ఈ మార్పు అన్ని మార్కెట్లకు అవసరమో కాదో నాకు ఖచ్చితంగా తెలియదు.",
+                    tense: "Present Simple",
+                    type: "Expressing Uncertainty"
+                },
+                {
+                    id: 31,
+                    eng: "The changes have been reviewed, but they haven't been approved yet.",
+                    tel: "మార్పులను రివ్యూ చేశారు, కానీ ఇంకా అప్రూవ్ చేయలేదు.",
+                    tense: "Present Perfect Passive",
+                    type: "Explaining PR Status"
+                },
+                {
+                    id: 32,
+                    eng: "I'll take another look at the code and see if anything needs to be changed.",
+                    tel: "కోడ్‌ను మరోసారి పరిశీలించి ఏమైనా మార్చాల్సిన అవసరం ఉందేమో చూస్తాను.",
+                    tense: "Simple Future",
+                    type: "Natural Workplace Expressions"
+                },
+                {
+                    id: 33,
+                    eng: "I was waiting for the confirmation before proceeding with the changes.",
+                    tel: "మార్పులతో ముందుకు వెళ్లే ముందు కన్ఫర్మేషన్ కోసం వేచి ఉన్నాను.",
+                    tense: "Past Continuous",
+                    type: "Explaining Dependencies"
+                },
+                {
+                    id: 34,
+                    eng: "As far as I understand, this is the expected behavior.",
+                    tel: "నాకు అర్థమైనంత వరకు, ఇదే ఆశించిన ప్రవర్తన.",
+                    tense: "Present Simple",
+                    type: "Expressing Understanding"
+                },
+                {
+                    id: 35,
+                    eng: "I may have missed something while reviewing the code.",
+                    tel: "కోడ్‌ను రివ్యూ చేస్తున్నప్పుడు నేను ఏదైనా మిస్ చేసి ఉండవచ్చు.",
+                    tense: "Modal Verb (May) + Present Perfect",
+                    type: "Expressing Possibility"
+                },
+                {
+                    id: 36,
+                    eng: "We should avoid making unnecessary changes to the existing code.",
+                    tel: "ప్రస్తుత కోడ్‌లో అవసరం లేని మార్పులు చేయకుండా ఉండాలి.",
+                    tense: "Modal Verb (Should)",
+                    type: "Giving Suggestions"
+                },
+                {
+                    id: 37,
+                    eng: "Once the backend changes are completed, I'll start the integration.",
+                    tel: "బ్యాకెండ్ మార్పులు పూర్తయిన తర్వాత ఇంటిగ్రేషన్ ప్రారంభిస్తాను.",
+                    tense: "Simple Future + Passive Voice",
+                    type: "Explaining Dependencies"
+                },
+                {
+                    id: 38,
+                    eng: "I haven't received access to the required environment yet.",
+                    tel: "అవసరమైన ఎన్విరాన్‌మెంట్‌కు నాకు ఇంకా యాక్సెస్ రాలేదు.",
+                    tense: "Present Perfect",
+                    type: "Explaining Blockers"
+                },
+                {
+                    id: 39,
+                    eng: "The functionality works as expected in my local environment.",
+                    tel: "నా లోకల్ ఎన్విరాన్‌మెంట్‌లో ఫంక్షనాలిటీ ఆశించిన విధంగా పనిచేస్తోంది.",
+                    tense: "Present Simple",
+                    type: "Reporting Testing Results"
+                },
+                {
+                    id: 40,
+                    eng: "I'm not sure if the issue is related to the latest changes.",
+                    tel: "ఈ సమస్య తాజా మార్పులకు సంబంధించినదో కాదో నాకు ఖచ్చితంగా తెలియదు.",
+                    tense: "Present Simple",
+                    type: "Expressing Uncertainty"
+                },
+                {
+                    id: 41,
+                    eng: "I would appreciate it if you could review this PR.",
+                    tel: "మీరు ఈ PR రివ్యూ చేస్తే నేను అభినందిస్తాను.",
+                    tense: "Conditional (Would + Could)",
+                    type: "Making Polite Requests"
+                },
+                {
+                    id: 42,
+                    eng: "We might need to revisit this approach if the issue persists.",
+                    tel: "సమస్య కొనసాగితే మనం ఈ విధానాన్ని మళ్లీ పరిశీలించాల్సి రావచ్చు.",
+                    tense: "Modal Verb (Might) + Conditional",
+                    type: "Discussing Possibilities"
+                },
+                {
+                    id: 43,
+                    eng: "I was expecting to receive the test data by now.",
+                    tel: "ఈ సమయానికి నాకు టెస్ట్ డేటా వస్తుందని ఆశించాను.",
+                    tense: "Past Continuous + Infinitive",
+                    type: "Expressing Expectations"
+                },
+                {
+                    id: 44,
+                    eng: "Could you confirm whether the latest version has been deployed?",
+                    tel: "తాజా వెర్షన్ డిప్లాయ్ అయిందో లేదో కన్ఫర్మ్ చేయగలరా?",
+                    tense: "Modal Verb (Could) + Present Perfect Passive",
+                    type: "Asking for Confirmation"
+                },
+                {
+                    id: 45,
+                    eng: "I haven't identified any issues during testing so far.",
+                    tel: "ఇప్పటివరకు టెస్టింగ్ సమయంలో నాకు ఎలాంటి సమస్యలు కనిపించలేదు.",
+                    tense: "Present Perfect",
+                    type: "Reporting Testing Results"
+                },
+                {
+                    id: 46,
+                    eng: "Even though the changes are small, we need to test them thoroughly.",
+                    tel: "మార్పులు చిన్నవే అయినప్పటికీ, వాటిని పూర్తిగా పరీక్షించాలి.",
+                    tense: "Present Simple",
+                    type: "Connecting Ideas"
+                },
+                {
+                    id: 47,
+                    eng: "I was about to raise a PR when I noticed a few issues.",
+                    tel: "నేను PR క్రియేట్ చేయబోతున్నప్పుడు కొన్ని సమస్యలను గమనించాను.",
+                    tense: "Past Continuous + Simple Past",
+                    type: "Explaining Past Events"
+                },
+                {
+                    id: 48,
+                    eng: "The issue has been fixed, and I'm currently validating the changes.",
+                    tel: "సమస్యను పరిష్కరించాను, ప్రస్తుతం మార్పులను వాలిడేట్ చేస్తున్నాను.",
+                    tense: "Present Perfect Passive + Present Continuous",
+                    type: "Reporting Progress"
+                },
+                {
+                    id: 49,
+                    eng: "I don't think we need to change the existing logic.",
+                    tel: "ప్రస్తుత లాజిక్‌ను మార్చాల్సిన అవసరం ఉందని నేను అనుకోవడం లేదు.",
+                    tense: "Present Simple",
+                    type: "Expressing Opinions"
+                },
+                {
+                    id: 50,
+                    eng: "If everything goes well, we should be able to complete the task today.",
+                    tel: "అన్నీ సరిగ్గా జరిగితే, ఈరోజు టాస్క్ పూర్తి చేయగలగాలి.",
+                    tense: "First Conditional + Modal Verb",
+                    type: "Expressing Possibility"
+                },
+                {
+                    id: 51,
+                    eng: "I haven't made any progress because I'm waiting for the required details.",
+                    tel: "అవసరమైన వివరాల కోసం వేచి ఉండటం వల్ల నేను ఇంకా ఎలాంటి పురోగతి సాధించలేదు.",
+                    tense: "Present Perfect + Present Continuous",
+                    type: "Explaining Blockers"
+                },
+                {
+                    id: 52,
+                    eng: "Let me know if you need any help from my side.",
+                    tel: "నా వైపు నుంచి ఏదైనా సహాయం అవసరమైతే నాకు తెలియజేయండి.",
+                    tense: "Imperative + Present Simple",
+                    type: "Offering Help"
+                },
+                {
+                    id: 53,
+                    eng: "I wasn't aware that the requirement had changed.",
+                    tel: "రిక్వైర్‌మెంట్ మారిందని నాకు తెలియదు.",
+                    tense: "Past Simple + Past Perfect",
+                    type: "Explaining Lack of Awareness"
+                },
+                {
+                    id: 54,
+                    eng: "We should have discussed this before starting the implementation.",
+                    tel: "ఇంప్లిమెంటేషన్ ప్రారంభించే ముందు మనం దీని గురించి చర్చించి ఉండాల్సింది.",
+                    tense: "Modal Perfect (Should Have)",
+                    type: "Expressing Past Regret"
+                },
+                {
+                    id: 55,
+                    eng: "The changes are working fine, but I still need to validate a few scenarios.",
+                    tel: "మార్పులు సరిగ్గా పనిచేస్తున్నాయి, కానీ నేను ఇంకా కొన్ని సందర్భాలను వాలిడేట్ చేయాలి.",
+                    tense: "Present Simple",
+                    type: "Reporting Progress"
+                },
+                {
+                    id: 56,
+                    eng: "I would rather fix the root cause than apply a temporary workaround.",
+                    tel: "తాత్కాలిక పరిష్కారం చేయడం కంటే అసలు సమస్యకు కారణాన్ని పరిష్కరించడానికే నేను ఇష్టపడతాను.",
+                    tense: "Would Rather",
+                    type: "Expressing Preferences"
+                },
+                {
+                    id: 57,
+                    eng: "By the time we received the update, the issue had already been resolved.",
+                    tel: "మనకు అప్‌డేట్ వచ్చే సమయానికి సమస్య అప్పటికే పరిష్కరించబడింది.",
+                    tense: "Past Perfect Passive",
+                    type: "Explaining Past Events"
+                },
+                {
+                    id: 58,
+                    eng: "I don't want to proceed without understanding the requirement clearly.",
+                    tel: "రిక్వైర్‌మెంట్‌ను స్పష్టంగా అర్థం చేసుకోకుండా ముందుకు వెళ్లాలని అనుకోవడం లేదు.",
+                    tense: "Present Simple + Gerund",
+                    type: "Expressing Intentions"
+                },
+                {
+                    id: 59,
+                    eng: "The changes should be merged once both reviewers approve the PR.",
+                    tel: "ఇద్దరు రివ్యూవర్లు PR అప్రూవ్ చేసిన తర్వాత మార్పులను మెర్జ్ చేయాలి.",
+                    tense: "Modal Passive + Present Simple",
+                    type: "Explaining Approval Process"
+                },
+                {
+                    id: 60,
+                    eng: "I was hoping we could discuss this during today's meeting.",
+                    tel: "ఈరోజు మీటింగ్‌లో దీనిపై చర్చించగలమని నేను ఆశిస్తున్నాను.",
+                    tense: "Past Continuous + Modal Verb",
+                    type: "Making Polite Suggestions"
+                }
             ],
         },
         {
@@ -3219,6 +3646,230 @@ export const EnglishList = {
             ],
         },
         {
+            id: 1,
+            topic: "Yet to + V1",
+            explain: 'Meaning: ఇంకా చేయాల్సి ఉంది / ఇంకా జరగాల్సి ఉంది.',
+            formation: 'Subject + am/is/are + yet to + V1 - <b>Or</b> - Subject + have/has + yet to + V1',
+            content: [
+                {
+                    id: 1,
+                    eng: "We are yet to validate the changes.",
+                    tel: "మేము ఇంకా మార్పులను వాలిడేట్ చేయాల్సి ఉంది.",
+                    tense: "Simple Present"
+                },
+                {
+                    id: 2,
+                    eng: "I am yet to receive access to the application.",
+                    tel: "నాకు ఇంకా అప్లికేషన్ యాక్సెస్ రావాల్సి ఉంది.",
+                    tense: "Simple Present"
+                },
+                {
+                    id: 3,
+                    eng: "The team is yet to confirm the release date.",
+                    tel: "టీమ్ ఇంకా రిలీజ్ తేదీని నిర్ధారించాల్సి ఉంది.",
+                    tense: "Simple Present"
+                },
+                {
+                    id: 4,
+                    eng: "We are yet to complete the regression testing.",
+                    tel: "మేము ఇంకా రిగ్రెషన్ టెస్టింగ్ పూర్తి చేయాల్సి ఉంది.",
+                    tense: "Simple Present"
+                },
+                {
+                    id: 5,
+                    eng: "I am yet to raise the pull request.",
+                    tel: "నేను ఇంకా పుల్ రిక్వెస్ట్ రైజ్ చేయాల్సి ఉంది.",
+                    tense: "Simple Present"
+                },
+                {
+                    id: 6,
+                    eng: "The developers are yet to fix the remaining bugs.",
+                    tel: "డెవలపర్లు ఇంకా మిగిలిన బగ్స్‌ను ఫిక్స్ చేయాల్సి ఉంది.",
+                    tense: "Simple Present"
+                },
+                {
+                    id: 7,
+                    eng: "We have yet to receive approval from the code owners.",
+                    tel: "మాకు ఇంకా కోడ్ ఓనర్స్ నుండి అప్రూవల్ రావాల్సి ఉంది.",
+                    tense: "Present Perfect"
+                },
+                {
+                    id: 8,
+                    eng: "The client has yet to provide the required details.",
+                    tel: "క్లయింట్ ఇంకా అవసరమైన వివరాలను అందించాల్సి ఉంది.",
+                    tense: "Present Perfect"
+                },
+
+                {
+                    id: 24,
+                    eng: "We are yet to complete the testing.",
+                    tel: "మేము ఇంకా టెస్టింగ్ పూర్తి చేయలేదు.",
+                    tense: "Simple Present"
+                },
+                {
+                    id: 25,
+                    eng: "We have two test cases to go.",
+                    tel: "ఇంకా రెండు టెస్ట్ కేసులు మిగిలి ఉన్నాయి.",
+                    tense: "Simple Present"
+                },
+                {
+                    id: 26,
+                    eng: "We are yet to validate the remaining markets.",
+                    tel: "మేము ఇంకా మిగిలిన మార్కెట్లను వాలిడేట్ చేయలేదు.",
+                    tense: "Simple Present"
+                },
+                {
+                    id: 27,
+                    eng: "The deployment is yet to be completed.",
+                    tel: "డిప్లాయ్‌మెంట్ ఇంకా పూర్తి కాలేదు.",
+                    tense: "Simple Present (Passive)"
+                },
+                {
+                    id: 28,
+                    eng: "I am yet to receive confirmation from the team.",
+                    tel: "నాకు ఇంకా టీమ్ నుండి కన్ఫర్మేషన్ అందలేదు.",
+                    tense: "Simple Present"
+                },
+                {
+                    id: 29,
+                    eng: "A few issues are yet to be resolved.",
+                    tel: "ఇంకా కొన్ని సమస్యలు పరిష్కరించబడలేదు.",
+                    tense: "Simple Present (Passive)"
+                },
+                {
+                    id: 30,
+                    eng: "We have two more modules to go.",
+                    tel: "మనం ఇంకా రెండు మాడ్యూల్స్ పూర్తి చేయాల్సి ఉన్నాయి.",
+                    tense: "Simple Present"
+                },
+                {
+                    id: 31,
+                    eng: "The pull requests are yet to be approved.",
+                    tel: "పుల్ రిక్వెస్టులు ఇంకా అప్రూవ్ కాలేదు.",
+                    tense: "Simple Present (Passive)"
+                },
+                {
+                    id: 32,
+                    eng: "We are yet to receive the required test accounts.",
+                    tel: "మాకు ఇంకా అవసరమైన టెస్ట్ అకౌంట్స్ అందలేదు.",
+                    tense: "Simple Present"
+                },
+                {
+                    id: 33,
+                    eng: "The changes are yet to be deployed to E3SL.",
+                    tel: "మార్పులు ఇంకా E3SLకు డిప్లాయ్ కాలేదు.",
+                    tense: "Simple Present (Passive)"
+                }
+
+            ]
+        },
+        {
+            id: 1,
+            topic: "Yet to go",
+            explain: 'ఇంకా మిగిలి ఉంది / ఇంకా పూర్తి కావాల్సి ఉంది.',
+            formation: 'This expression is commonly used to describe remaining work, project progress, and pending activities.',
+            content: [
+                {
+                    id: 9,
+                    eng: "We still have a long way to go.",
+                    tel: "మనం ఇంకా చాలా దూరం ప్రయాణించాల్సి ఉంది.",
+                    tense: "Simple Present"
+                },
+                {
+                    id: 10,
+                    eng: "We have two more modules to go.",
+                    tel: "మనకు ఇంకా రెండు మాడ్యూల్స్ పూర్తి చేయాల్సి ఉన్నాయి.",
+                    tense: "Simple Present"
+                },
+                {
+                    id: 11,
+                    eng: "There are still a few tasks to go.",
+                    tel: "ఇంకా కొన్ని టాస్కులు మిగిలి ఉన్నాయి.",
+                    tense: "Simple Present"
+                },
+                {
+                    id: 12,
+                    eng: "We have three more test cases to go.",
+                    tel: "మనకు ఇంకా మూడు టెస్ట్ కేసులు మిగిలి ఉన్నాయి.",
+                    tense: "Simple Present"
+                },
+                {
+                    id: 13,
+                    eng: "There is still a long way to go before production deployment.",
+                    tel: "ప్రొడక్షన్ డిప్లాయ్‌మెంట్‌కు ఇంకా చాలా పని మిగిలి ఉంది.",
+                    tense: "Simple Present"
+                },
+                {
+                    id: 14,
+                    eng: "We have only two days to go before the release.",
+                    tel: "రిలీజ్‌కు ఇంకా రెండు రోజులు మాత్రమే ఉన్నాయి.",
+                    tense: "Simple Present"
+                },
+                {
+                    id: 15,
+                    eng: "We have a few more changes to go through.",
+                    tel: "మనం ఇంకా కొన్ని మార్పులను పరిశీలించాల్సి ఉంది.",
+                    tense: "Simple Present"
+                }
+            ]
+        },
+        {
+            id: 1,
+            topic: "Yet to be + V3 (Passive Voice)",
+            explain: 'Meaning: ఇంకా ప్రారంభించబడలేదు / ఇంకా ప్రారంభం కావాల్సి ఉంది.',
+            formation: 'Subject + am/is/are + yet to be + V3',
+            content: [
+                {
+                    id: 16,
+                    eng: "The development is yet to be started.",
+                    tel: "డెవలప్‌మెంట్ ఇంకా ప్రారంభించబడలేదు.",
+                    tense: "Simple Present (Passive)"
+                },
+                {
+                    id: 17,
+                    eng: "The deployment is yet to be completed.",
+                    tel: "డిప్లాయ్‌మెంట్ ఇంకా పూర్తి కావాల్సి ఉంది.",
+                    tense: "Simple Present (Passive)"
+                },
+                {
+                    id: 18,
+                    eng: "The pull request is yet to be reviewed.",
+                    tel: "పుల్ రిక్వెస్ట్ ఇంకా రివ్యూ చేయబడలేదు.",
+                    tense: "Simple Present (Passive)"
+                },
+                {
+                    id: 19,
+                    eng: "The changes are yet to be merged.",
+                    tel: "మార్పులు ఇంకా మెర్జ్ చేయబడలేదు.",
+                    tense: "Simple Present (Passive)"
+                },
+                {
+                    id: 20,
+                    eng: "The issue is yet to be resolved.",
+                    tel: "సమస్య ఇంకా పరిష్కరించబడలేదు.",
+                    tense: "Simple Present (Passive)"
+                },
+                {
+                    id: 21,
+                    eng: "The test results are yet to be published.",
+                    tel: "టెస్ట్ ఫలితాలు ఇంకా ప్రకటించబడలేదు.",
+                    tense: "Simple Present (Passive)"
+                },
+                {
+                    id: 22,
+                    eng: "The access request is yet to be approved.",
+                    tel: "యాక్సెస్ రిక్వెస్ట్ ఇంకా అప్రూవ్ చేయబడలేదు.",
+                    tense: "Simple Present (Passive)"
+                },
+                {
+                    id: 23,
+                    eng: "The latest changes are yet to be deployed to production.",
+                    tel: "తాజా మార్పులు ఇంకా ప్రొడక్షన్‌కు డిప్లాయ్ చేయబడలేదు.",
+                    tense: "Simple Present (Passive)"
+                }
+            ]
+        },
+        {
             id: 11,
             topic: "comes across",
             explain: 'come across = కనిపించడం / అనిపించడం (impression) దీనికి అర్థం → ఎలా కనిపిస్తున్నావో, ఎలా అనిపిస్తున్నావో.',
@@ -4474,6 +5125,54 @@ export const EnglishList = {
                     type: "General / Banking",
                     tense: "Present Perfect Passive",
                     tel: "చెల్లింపు ప్రాసెస్ చేయబడింది."
+                },
+                {
+                    id: 1,
+                    eng: "The changes have not yet been incorporated.",
+                    tel: "మార్పులు ఇంకా చేర్చబడలేదు.",
+                    tense: "Present Perfect Passive"
+                },
+                {
+                    id: 2,
+                    eng: "The code changes have not yet been merged.",
+                    tel: "కోడ్ మార్పులు ఇంకా మెర్జ్ చేయబడలేదు.",
+                    tense: "Present Perfect Passive"
+                },
+                {
+                    id: 3,
+                    eng: "The latest updates have not yet been deployed.",
+                    tel: "తాజా అప్‌డేట్‌లు ఇంకా డిప్లాయ్ చేయబడలేదు.",
+                    tense: "Present Perfect Passive"
+                },
+                {
+                    id: 4,
+                    eng: "The reported issues have not yet been fixed.",
+                    tel: "రిపోర్ట్ చేసిన సమస్యలు ఇంకా పరిష్కరించబడలేదు.",
+                    tense: "Present Perfect Passive"
+                },
+                {
+                    id: 5,
+                    eng: "The pull request has not yet been approved.",
+                    tel: "పుల్ రిక్వెస్ట్ ఇంకా అప్రూవ్ చేయబడలేదు.",
+                    tense: "Present Perfect Passive"
+                },
+                {
+                    id: 6,
+                    eng: "The required changes have not yet been implemented.",
+                    tel: "అవసరమైన మార్పులు ఇంకా అమలు చేయబడలేదు.",
+                    tense: "Present Perfect Passive"
+                },
+                {
+                    id: 7,
+                    eng: "The API changes have not yet been completed.",
+                    tel: "API మార్పులు ఇంకా పూర్తి చేయబడలేదు.",
+                    tense: "Present Perfect Passive"
+                },
+                {
+                    id: 8,
+                    eng: "The test cases have not yet been executed.",
+                    tel: "టెస్ట్ కేసులు ఇంకా ఎగ్జిక్యూట్ చేయబడలేదు.",
+                    tense: "Present Perfect Passive"
                 }
             ],
         },
@@ -7371,6 +8070,977 @@ export const EnglishList = {
                 { id: 51, eng: "As of now, the deployment is on hold.", type: "Affirmative Sentence", tense: "Simple Present", tel: "ప్రస్తుతం డిప్లాయ్‌మెంట్ ఆగిపోయి ఉంది." },
             ],
         },
+        {
+            id: 1,
+            topic: "Everyday English Expressions for IT Workplace Communication",
+            explain: '',
+            formation: '',
+            content: [
+                {
+                    id: 1,
+                    eng: "I like your way of talking to the team.",
+                    tel: "నువ్వు టీమ్‌తో మాట్లాడే విధానం నాకు నచ్చింది.",
+                    tense: "Simple Present"
+                },
+                {
+                    id: 2,
+                    eng: "We should improve our way of speaking during client meetings.",
+                    tel: "క్లయింట్ మీటింగ్స్‌లో మనం మాట్లాడే విధానాన్ని మెరుగుపరచుకోవాలి.",
+                    tense: "Modal - Should"
+                },
+                {
+                    id: 3,
+                    eng: "I haven't been assigned any work yet.",
+                    tel: "నాకు ఇంకా ఎలాంటి పని అప్పగించలేదు.",
+                    tense: "Present Perfect Passive"
+                },
+                {
+                    id: 4,
+                    eng: "I haven't received any tasks from the team yet.",
+                    tel: "నాకు ఇంకా టీమ్ నుండి ఎలాంటి టాస్కులు రాలేదు.",
+                    tense: "Present Perfect"
+                },
+                {
+                    id: 5,
+                    eng: "I don't have anything assigned to me at the moment.",
+                    tel: "ప్రస్తుతానికి నాకు ఎలాంటి పని కేటాయించలేదు.",
+                    tense: "Simple Present - Negative"
+                },
+                {
+                    id: 6,
+                    eng: "Please look at my screen.",
+                    tel: "దయచేసి నా స్క్రీన్ వైపు చూడండి.",
+                    tense: "Imperative"
+                },
+                {
+                    id: 7,
+                    eng: "Could you please look at my code?",
+                    tel: "దయచేసి నా కోడ్‌ను చూడగలరా?",
+                    tense: "Modal - Could"
+                },
+                {
+                    id: 8,
+                    eng: "Please look at yourself before pointing out others' mistakes.",
+                    tel: "ఇతరుల తప్పులను ఎత్తి చూపే ముందు, మీ తప్పులను మీరు చూసుకోండి.",
+                    tense: "Imperative"
+                },
+                {
+                    id: 9,
+                    eng: "You should look at your own implementation before reviewing mine.",
+                    tel: "నా కోడ్‌ను రివ్యూ చేసే ముందు, మీరు మీ ఇంప్లిమెంటేషన్‌ను చూసుకోవాలి.",
+                    tense: "Modal - Should"
+                },
+                {
+                    id: 10,
+                    eng: "Let's give them some time to review the pull request.",
+                    tel: "వాళ్లకు పుల్ రిక్వెస్ట్ రివ్యూ చేయడానికి కొంత సమయం ఇద్దాం.",
+                    tense: "Imperative - Let's"
+                },
+                {
+                    id: 11,
+                    eng: "Let's give the team some more time to complete the testing.",
+                    tel: "టెస్టింగ్ పూర్తి చేయడానికి టీమ్‌కు ఇంకొంత సమయం ఇద్దాం.",
+                    tense: "Imperative - Let's"
+                },
+                {
+                    id: 12,
+                    eng: "Let's give him some time to investigate the issue.",
+                    tel: "అతనికి ఆ సమస్యను పరిశీలించడానికి కొంత సమయం ఇద్దాం.",
+                    tense: "Imperative - Let's"
+                },
+                {
+                    id: 13,
+                    eng: "I think we should give them some time to fix the bugs.",
+                    tel: "బగ్స్ ఫిక్స్ చేయడానికి వాళ్లకు కొంత సమయం ఇవ్వాలని నేను అనుకుంటున్నాను.",
+                    tense: "Simple Present + Modal"
+                },
+                {
+                    id: 14,
+                    eng: "Don't talk like that during team meetings.",
+                    tel: "టీమ్ మీటింగ్స్‌లో అలా మాట్లాడకండి.",
+                    tense: "Imperative - Negative"
+                },
+                {
+                    id: 15,
+                    eng: "Let me explain what I have implemented.",
+                    tel: "నేను ఏమి ఇంప్లిమెంట్ చేశానో వివరిస్తాను.",
+                    tense: "Imperative - Let"
+                },
+                {
+                    id: 16,
+                    eng: "That's not what I meant in the discussion.",
+                    tel: "ఆ చర్చలో నా ఉద్దేశం అది కాదు.",
+                    tense: "Simple Past"
+                },
+                {
+                    id: 17,
+                    eng: "Don't get me wrong; I just wanted to clarify the requirement.",
+                    tel: "నన్ను తప్పుగా అర్థం చేసుకోకండి; నేను కేవలం రిక్వైర్‌మెంట్‌ను స్పష్టం చేయాలనుకున్నాను.",
+                    tense: "Imperative - Negative + Simple Past"
+                },
+                {
+                    id: 18,
+                    eng: "I didn't mean to interrupt your discussion.",
+                    tel: "మీ చర్చకు అంతరాయం కలిగించాలని నా ఉద్దేశం కాదు.",
+                    tense: "Simple Past - Negative"
+                },
+                {
+                    id: 19,
+                    eng: "Take your time to review the changes.",
+                    tel: "మార్పులను రివ్యూ చేయడానికి మీ సమయం తీసుకోండి. తొందరపడకండి.",
+                    tense: "Imperative"
+                },
+                {
+                    id: 20,
+                    eng: "Could you please explain your approach?",
+                    tel: "దయచేసి మీరు అనుసరిస్తున్న విధానాన్ని వివరించగలరా?",
+                    tense: "Modal - Could"
+                }
+            ]
+        },
+        {
+            id: 1,
+            topic: "Collaborate – Meaning and Usage",
+            explain: 'Collaborate means working together with someone to achieve a common goal. Telugu: కలిసి పనిచేయడం / సహకరించడం.',
+            formation: 'Subject + collaborate/collaborates/collaborated + with + Person/Team + on + Task',
+            content: [
+                {
+                    id: 1,
+                    eng: "We need to collaborate with the backend team.",
+                    tel: "మనం బ్యాకెండ్ టీమ్‌తో కలిసి పనిచేయాలి.",
+                    tense: "Simple Present",
+                    type: "IT Workplace"
+                },
+                {
+                    id: 2,
+                    eng: "I am collaborating with Anji on this story.",
+                    tel: "నేను ఈ స్టోరీపై అంజితో కలిసి పనిచేస్తున్నాను.",
+                    tense: "Present Continuous",
+                    type: "IT Workplace"
+                },
+                {
+                    id: 3,
+                    eng: "Let's collaborate to resolve this issue.",
+                    tel: "ఈ సమస్యను పరిష్కరించడానికి కలిసి పనిచేద్దాం.",
+                    tense: "Imperative",
+                    type: "IT Workplace"
+                },
+                {
+                    id: 4,
+                    eng: "We collaborated to complete the deployment.",
+                    tel: "డిప్లాయ్‌మెంట్ పూర్తి చేయడానికి మేము కలిసి పనిచేశాము.",
+                    tense: "Simple Past",
+                    type: "IT Workplace"
+                },
+                {
+                    id: 5,
+                    eng: "I would like to collaborate with your team.",
+                    tel: "మీ టీమ్‌తో కలిసి పనిచేయాలనుకుంటున్నాను.",
+                    tense: "Modal (Would)",
+                    type: "Professional"
+                },
+                {
+                    id: 6,
+                    eng: "We are collaborating with the QA team to validate the changes.",
+                    tel: "మార్పులను ధృవీకరించడానికి మేము QA టీమ్‌తో కలిసి పనిచేస్తున్నాము.",
+                    tense: "Present Continuous",
+                    type: "IT Workplace"
+                },
+                {
+                    id: 7,
+                    eng: "We need better collaboration between frontend and backend teams.",
+                    tel: "ఫ్రంట్‌ఎండ్ మరియు బ్యాకెండ్ టీమ్‌ల మధ్య మెరుగైన సహకారం అవసరం.",
+                    tense: "Simple Present",
+                    type: "IT Workplace"
+                },
+                {
+                    id: 8,
+                    eng: "I have been collaborating with the team for the past two weeks.",
+                    tel: "నేను గత రెండు వారాలుగా టీమ్‌తో కలిసి పనిచేస్తున్నాను.",
+                    tense: "Present Perfect Continuous",
+                    type: "IT Workplace"
+                },
+                {
+                    id: 9,
+                    eng: "Could you collaborate with me on this task?",
+                    tel: "ఈ టాస్క్‌పై నాతో కలిసి పనిచేయగలరా?",
+                    tense: "Modal (Could)",
+                    type: "Professional"
+                },
+                {
+                    id: 10,
+                    eng: "Let's collaborate and find a better solution.",
+                    tel: "కలిసి పనిచేసి ఒక మంచి పరిష్కారాన్ని కనుగొందాం.",
+                    tense: "Imperative",
+                    type: "Professional"
+                },
+                {
+                    id: 11,
+                    eng: "I will collaborate with the team to fix the defects.",
+                    tel: "డిఫెక్ట్స్‌ను పరిష్కరించడానికి నేను టీమ్‌తో కలిసి పనిచేస్తాను.",
+                    tense: "Simple Future",
+                    type: "IT Workplace"
+                },
+                {
+                    id: 12,
+                    eng: "The frontend and backend teams are collaborating on the integration.",
+                    tel: "ఫ్రంట్‌ఎండ్ మరియు బ్యాకెండ్ టీమ్‌లు ఇంటిగ్రేషన్‌పై కలిసి పనిచేస్తున్నాయి.",
+                    tense: "Present Continuous",
+                    type: "IT Workplace"
+                },
+                {
+                    id: 13,
+                    eng: "We should collaborate more effectively to meet the deadline.",
+                    tel: "డెడ్‌లైన్‌ను చేరుకోవడానికి మనం మరింత సమర్థవంతంగా కలిసి పనిచేయాలి.",
+                    tense: "Modal (Should)",
+                    type: "Professional"
+                },
+                {
+                    id: 14,
+                    eng: "Thanks for collaborating with us on this release.",
+                    tel: "ఈ రిలీజ్‌లో మాతో కలిసి పనిచేసినందుకు ధన్యవాదాలు.",
+                    tense: "Gerund",
+                    type: "Professional"
+                },
+                {
+                    id: 15,
+                    eng: "I will coordinate with the team, and we can collaborate on the implementation.",
+                    tel: "నేను టీమ్‌తో సమన్వయం చేసుకుంటాను, ఆ తర్వాత మనం ఇంప్లిమెంటేషన్‌పై కలిసి పనిచేయవచ్చు.",
+                    tense: "Simple Future + Modal",
+                    type: "IT Workplace"
+                }
+            ]
+        },
+        {
+            id: 2,
+            topic: "Comprehensive – Meaning and Usage",
+            explain: "Comprehensive means complete and covering all or nearly all aspects of something. Telugu: సమగ్ర / విస్తారమైన / అన్ని అంశాలను కలిగి ఉన్న.",
+            formation: "Subject + is/was/are/were + comprehensive + in scope/content OR comprehensive + Noun",
+            content: [
+                {
+                    id: 1,
+                    eng: "We prepared a comprehensive report for the project.",
+                    tel: "మేము ప్రాజెక్ట్ కోసం ఒక సమగ్ర నివేదిక తయారు చేశాము.",
+                    tense: "Simple Past",
+                    type: "Professional"
+                },
+                {
+                    id: 2,
+                    eng: "This guide provides a comprehensive explanation of the topic.",
+                    tel: "ఈ గైడ్ అంశంపై సమగ్ర వివరణను అందిస్తుంది.",
+                    tense: "Simple Present",
+                    type: "Education"
+                },
+                {
+                    id: 3,
+                    eng: "The team conducted a comprehensive review before the release.",
+                    tel: "టీమ్ విడుదలకు ముందు సమగ్ర సమీక్ష నిర్వహించింది.",
+                    tense: "Simple Past",
+                    type: "IT Workplace"
+                },
+                {
+                    id: 4,
+                    eng: "The company offers comprehensive training for new employees.",
+                    tel: "కంపెనీ కొత్త ఉద్యోగులకు సమగ్ర శిక్షణ అందిస్తుంది.",
+                    tense: "Simple Present",
+                    type: "Workplace"
+                },
+                {
+                    id: 5,
+                    eng: "The application needs a comprehensive security test.",
+                    tel: "అప్లికేషన్‌కు సమగ్ర భద్రతా పరీక్ష అవసరం.",
+                    tense: "Simple Present",
+                    type: "IT Workplace"
+                },
+                {
+                    id: 6,
+                    eng: "The doctor gave her a comprehensive health examination.",
+                    tel: "డాక్టర్ ఆమెకు సమగ్ర ఆరోగ్య పరీక్ష నిర్వహించారు.",
+                    tense: "Simple Past",
+                    type: "Health"
+                },
+                {
+                    id: 7,
+                    eng: "We are creating a comprehensive plan for the new system.",
+                    tel: "మేము కొత్త సిస్టమ్ కోసం సమగ్ర ప్రణాళికను రూపొందిస్తున్నాము.",
+                    tense: "Present Continuous",
+                    type: "IT Workplace"
+                },
+                {
+                    id: 8,
+                    eng: "This course contains a comprehensive set of exercises.",
+                    tel: "ఈ కోర్సులో సమగ్ర వ్యాయామాల సమితి ఉంది.",
+                    tense: "Simple Present",
+                    type: "Education"
+                },
+                {
+                    id: 9,
+                    eng: "The research provides comprehensive evidence for the conclusion.",
+                    tel: "ఈ పరిశోధన నిర్ధారణకు సమగ్ర సాక్ష్యాలను అందిస్తుంది.",
+                    tense: "Simple Present",
+                    type: "Academic"
+                },
+                {
+                    id: 10,
+                    eng: "They have completed a comprehensive audit of the system.",
+                    tel: "వారు సిస్టమ్‌పై సమగ్ర ఆడిట్‌ను పూర్తి చేశారు.",
+                    tense: "Present Perfect",
+                    type: "IT Workplace"
+                },
+                {
+                    id: 11,
+                    eng: "The policy offers comprehensive coverage for employees.",
+                    tel: "ఈ పాలసీ ఉద్యోగులకు సమగ్ర కవరేజీ అందిస్తుంది.",
+                    tense: "Simple Present",
+                    type: "Workplace"
+                },
+                {
+                    id: 12,
+                    eng: "A comprehensive analysis can help us identify every risk.",
+                    tel: "సమగ్ర విశ్లేషణ ప్రతి ప్రమాదాన్ని గుర్తించడంలో మాకు సహాయపడుతుంది.",
+                    tense: "Modal",
+                    type: "Professional"
+                },
+                {
+                    id: 13,
+                    eng: "The manual should include a comprehensive troubleshooting guide.",
+                    tel: "మాన్యువల్లో సమగ్ర సమస్య పరిష్కార మార్గదర్శి ఉండాలి.",
+                    tense: "Modal (Should)",
+                    type: "IT Workplace"
+                },
+                {
+                    id: 14,
+                    eng: "We will perform a comprehensive review of the requirements.",
+                    tel: "మేము రిక్వైర్మెంట్‌లను సమగ్రంగా సమీక్షిస్తాము.",
+                    tense: "Simple Future",
+                    type: "IT Workplace"
+                },
+                {
+                    id: 15,
+                    eng: "The report was comprehensive and easy to understand.",
+                    tel: "నివేదిక సమగ్రంగా మరియు సులభంగా అర్థమయ్యేలా ఉంది.",
+                    tense: "Simple Past",
+                    type: "Professional"
+                },
+                {
+                    id: 16,
+                    eng: "The museum has a comprehensive collection of ancient coins.",
+                    tel: "ప్రదర్శనశాలలో ప్రాచీన నాణేల సమగ్ర సంగ్రహం ఉంది.",
+                    tense: "Simple Present",
+                    type: "General"
+                },
+                {
+                    id: 17,
+                    eng: "Before deployment, the team will run comprehensive testing.",
+                    tel: "డిప్లాయ్‌మెంట్‌కు ముందు టీమ్ సమగ్ర పరీక్షలు నిర్వహిస్తుంది.",
+                    tense: "Simple Future",
+                    type: "IT Workplace"
+                },
+                {
+                    id: 18,
+                    eng: "Our discussion should address the comprehensive impact of the change.",
+                    tel: "మా చర్చ మార్పు యొక్క సమగ్ర ప్రభావాన్ని చర్చించాలి.",
+                    tense: "Modal (Should)",
+                    type: "Professional"
+                },
+                {
+                    id: 19,
+                    eng: "The library provides comprehensive resources for exam preparation.",
+                    tel: "లైబ్రరీ పరీక్ష తయారీ కోసం సమగ్ర వనరులను అందిస్తుంది.",
+                    tense: "Simple Present",
+                    type: "Education"
+                },
+                {
+                    id: 20,
+                    eng: "A comprehensive checklist can reduce mistakes in production.",
+                    tel: "సమగ్ర చెక్లిస్ట్ ప్రొడక్షన్‌లో తప్పులను తగ్గించవచ్చు.",
+                    tense: "Modal",
+                    type: "IT Workplace"
+                }
+            ]
+        },
+        {
+            id: 1,
+            topic: "Common expressions after giving KT",
+            explain: '',
+            formation: '',
+            content: [
+                {
+                    id: 1,
+                    eng: "If you have any questions while going through the code, feel free to ping me.",
+                    tel: "మీరు కోడ్ పరిశీలిస్తున్నప్పుడు ఏవైనా ప్రశ్నలు ఉంటే నాకు మెసేజ్ చేయండి.",
+                    tense: "Present Simple",
+                    type: "Offering Help"
+                },
+                {
+                    id: 2,
+                    eng: "Let me know if you need any help setting up the local environment.",
+                    tel: "లోకల్ ఎన్విరాన్‌మెంట్ సెటప్ చేయడంలో సహాయం కావాలంటే నాకు తెలియజేయండి.",
+                    tense: "Present Simple",
+                    type: "Offering Help"
+                },
+                {
+                    id: 3,
+                    eng: "If anything is unclear, we can go through it again.",
+                    tel: "ఏదైనా స్పష్టంగా లేకపోతే, మనం దాన్ని మళ్లీ పరిశీలించవచ్చు.",
+                    tense: "Present Simple",
+                    type: "Clarification"
+                },
+                {
+                    id: 4,
+                    eng: "Feel free to reach out if you run into any issues.",
+                    tel: "మీకు ఏవైనా సమస్యలు ఎదురైతే నన్ను సంప్రదించండి.",
+                    tense: "Present Simple",
+                    type: "Offering Help"
+                },
+                {
+                    id: 5,
+                    eng: "I've covered all the major functionalities of this module.",
+                    tel: "ఈ మాడ్యూల్‌లోని అన్ని ముఖ్యమైన ఫంక్షనాలిటీలను వివరించాను.",
+                    tense: "Present Perfect",
+                    type: "KT Completion"
+                },
+                {
+                    id: 6,
+                    eng: "You can refer to the documentation whenever you need it.",
+                    tel: "మీకు అవసరమైనప్పుడు డాక్యుమెంటేషన్‌ను చూడవచ్చు.",
+                    tense: "Present Simple",
+                    type: "Guidance"
+                },
+                {
+                    id: 7,
+                    eng: "I'll share the relevant links after this session.",
+                    tel: "ఈ సెషన్ తర్వాత సంబంధిత లింకులను షేర్ చేస్తాను.",
+                    tense: "Future Simple",
+                    type: "Follow-up"
+                },
+                {
+                    id: 8,
+                    eng: "Please let me know if you face any issues during implementation.",
+                    tel: "ఇంప్లిమెంటేషన్ సమయంలో ఏవైనా సమస్యలు ఎదురైతే నాకు తెలియజేయండి.",
+                    tense: "Present Simple",
+                    type: "Offering Help"
+                },
+                {
+                    id: 9,
+                    eng: "We can connect separately if you need a detailed explanation.",
+                    tel: "మీకు వివరంగా చెప్పాల్సి వస్తే మనం విడిగా కనెక్ట్ అవ్వవచ్చు.",
+                    tense: "Present Simple",
+                    type: "Follow-up"
+                },
+                {
+                    id: 10,
+                    eng: "I think we've covered everything for today's KT session.",
+                    tel: "ఈరోజు KT సెషన్‌లో మనం అన్ని విషయాలను కవర్ చేశామని అనుకుంటున్నాను.",
+                    tense: "Present Perfect",
+                    type: "KT Completion"
+                }
+            ]
+        },
+        {
+            id: 1,
+            topic: "All Together – అందరూ కలిసి / ఒకేసారి",
+            explain: 'We use "all together" when people do something collectively or at the same time. It emphasizes group participation.',
+            formation: 'Subject + Verb + All Together',
+            content: [
+                {
+                    id: 1,
+                    eng: "Let's clap all together.",
+                    tel: "మనమందరం కలిసి చప్పట్లు కొడదాం.",
+                    tense: "Simple Present (suggestion)",
+                    type: "General"
+                },
+                {
+                    id: 2,
+                    eng: "Let's work on this issue all together.",
+                    tel: "మనమందరం కలిసి ఈ సమస్యపై పని చేద్దాం.",
+                    tense: "Simple Present (suggestion)",
+                    type: "IT"
+                },
+                {
+                    id: 3,
+                    eng: "We will review all the changes together.",
+                    tel: "మనం అన్ని మార్పులను కలిసి సమీక్షిస్తాము.",
+                    tense: "Simple Future",
+                    type: "IT"
+                },
+                {
+                    id: 4,
+                    eng: "Can we join the meeting all together?",
+                    tel: "మనమందరం కలిసి మీటింగ్‌లో చేరవచ్చా?",
+                    tense: "Modal Verb",
+                    type: "IT"
+                },
+                {
+                    id: 5,
+                    eng: "We completed the deployment together.",
+                    tel: "మనమందరం కలిసి డిప్లాయ్‌మెంట్ పూర్తి చేశాము.",
+                    tense: "Simple Past",
+                    type: "IT"
+                }
+            ]
+        },
+        {
+            id: 2,
+            topic: "All of Them – వాళ్లందరూ / అవన్నీ",
+            explain: '"All of them" refers to every person or thing in a particular group that has already been mentioned.',
+            formation: 'All of + Object Pronoun (them)',
+            content: [
+                {
+                    id: 1,
+                    eng: "All of them attended the meeting.",
+                    tel: "వాళ్లందరూ మీటింగ్‌కు హాజరయ్యారు.",
+                    tense: "Simple Past",
+                    type: "General"
+                },
+                {
+                    id: 2,
+                    eng: "All of them are working on different modules.",
+                    tel: "వాళ్లందరూ వేర్వేరు మాడ్యూల్స్‌పై పని చేస్తున్నారు.",
+                    tense: "Present Continuous",
+                    type: "IT"
+                },
+                {
+                    id: 3,
+                    eng: "I have reviewed all of them.",
+                    tel: "నేను అవన్నీ రివ్యూ చేశాను.",
+                    tense: "Present Perfect",
+                    type: "IT"
+                },
+                {
+                    id: 4,
+                    eng: "All of them have been deployed successfully.",
+                    tel: "అవన్నీ విజయవంతంగా డిప్లాయ్ చేయబడ్డాయి.",
+                    tense: "Present Perfect Passive",
+                    type: "IT"
+                },
+                {
+                    id: 5,
+                    eng: "We need to fix all of them before the release.",
+                    tel: "రిలీజ్‌కు ముందు మనం వాటన్నింటినీ ఫిక్స్ చేయాలి.",
+                    tense: "Modal Verb",
+                    type: "IT"
+                }
+            ]
+        },
+        {
+            id: 3,
+            topic: "Everybody – ప్రతి ఒక్కరూ / అందరూ",
+            explain: '"Everybody" refers to every person in a group. It is grammatically singular, so we generally use singular verbs with it.',
+            formation: 'Everybody + Singular Verb',
+            content: [
+                {
+                    id: 1,
+                    eng: "Everybody is ready for the meeting.",
+                    tel: "ప్రతి ఒక్కరూ మీటింగ్‌కు సిద్ధంగా ఉన్నారు.",
+                    tense: "Simple Present",
+                    type: "General"
+                },
+                {
+                    id: 2,
+                    eng: "Everybody should join the KT session.",
+                    tel: "ప్రతి ఒక్కరూ KT సెషన్‌లో చేరాలి.",
+                    tense: "Modal Verb",
+                    type: "IT"
+                },
+                {
+                    id: 3,
+                    eng: "Everybody is aware of the issue.",
+                    tel: "ప్రతి ఒక్కరికీ ఆ సమస్య గురించి తెలుసు.",
+                    tense: "Simple Present",
+                    type: "IT"
+                },
+                {
+                    id: 4,
+                    eng: "Has everybody completed the assigned tasks?",
+                    tel: "ప్రతి ఒక్కరూ కేటాయించిన పనులను పూర్తి చేశారా?",
+                    tense: "Present Perfect",
+                    type: "IT"
+                },
+                {
+                    id: 5,
+                    eng: "Everybody needs to update their status.",
+                    tel: "ప్రతి ఒక్కరూ తమ స్టేటస్‌ను అప్‌డేట్ చేయాలి.",
+                    tense: "Simple Present",
+                    type: "IT"
+                }
+            ]
+        },
+        {
+            id: 4,
+            topic: "Everyone – ప్రతి ఒక్కరూ / అందరూ",
+            explain: '"Everyone" has almost the same meaning as "everybody". Both refer to all the people in a group. Everyone is slightly more common in formal and professional communication.',
+            formation: 'Everyone + Singular Verb',
+            content: [
+                {
+                    id: 1,
+                    eng: "Everyone is invited to the meeting.",
+                    tel: "ప్రతి ఒక్కరినీ మీటింగ్‌కు ఆహ్వానించారు.",
+                    tense: "Simple Present Passive",
+                    type: "General"
+                },
+                {
+                    id: 2,
+                    eng: "Everyone should be aware of the latest updates.",
+                    tel: "ప్రతి ఒక్కరికీ తాజా అప్‌డేట్స్ గురించి తెలిసి ఉండాలి.",
+                    tense: "Modal Verb",
+                    type: "IT"
+                },
+                {
+                    id: 3,
+                    eng: "Everyone has access to the application.",
+                    tel: "ప్రతి ఒక్కరికీ అప్లికేషన్ యాక్సెస్ ఉంది.",
+                    tense: "Simple Present",
+                    type: "IT"
+                },
+                {
+                    id: 4,
+                    eng: "Is everyone comfortable with the proposed changes?",
+                    tel: "ప్రతిఒక్కరూ ప్రతిపాదించిన మార్పులతో సౌకర్యంగా ఉన్నారా?",
+                    tense: "Simple Present",
+                    type: "IT"
+                },
+                {
+                    id: 5,
+                    eng: "Everyone has completed their code reviews.",
+                    tel: "ప్రతి ఒక్కరూ తమ కోడ్ రివ్యూలను పూర్తి చేశారు.",
+                    tense: "Present Perfect",
+                    type: "IT"
+                }
+            ]
+        },
+        {
+            id: 5,
+            topic: "Each and Every – ప్రతి ఒక్కటి / ప్రతి ఒక్కరూ",
+            explain: '"Each and every" emphasizes every individual person or item without exception. It is used when you want to give special importance to every member of a group.',
+            formation: 'Each and Every + Singular Noun + Singular Verb',
+            content: [
+                {
+                    id: 1,
+                    eng: "Each and every team member should participate.",
+                    tel: "ప్రతి ఒక్క టీమ్ మెంబర్ పాల్గొనాలి.",
+                    tense: "Modal Verb",
+                    type: "General"
+                },
+                {
+                    id: 2,
+                    eng: "Each and every issue needs to be addressed.",
+                    tel: "ప్రతి ఒక్క సమస్యను పరిష్కరించాలి.",
+                    tense: "Simple Present Passive",
+                    type: "IT"
+                },
+                {
+                    id: 3,
+                    eng: "We need to validate each and every module.",
+                    tel: "మనం ప్రతి ఒక్క మాడ్యూల్‌ను వాలిడేట్ చేయాలి.",
+                    tense: "Modal Verb",
+                    type: "IT"
+                },
+                {
+                    id: 4,
+                    eng: "Each and every developer is responsible for their code quality.",
+                    tel: "ప్రతి డెవలపర్ తమ కోడ్ క్వాలిటీకి బాధ్యత వహించాలి.",
+                    tense: "Simple Present",
+                    type: "IT"
+                },
+                {
+                    id: 5,
+                    eng: "Please verify each and every change before merging the PR.",
+                    tel: "PR మెర్జ్ చేయడానికి ముందు ప్రతి మార్పును ధృవీకరించండి.",
+                    tense: "Imperative",
+                    type: "IT"
+                }
+            ]
+        },
+        {
+            id: 6,
+            topic: "Each One – ఒక్కొక్కరు / ప్రతి ఒక్కరు",
+            explain: '"Each one" refers to every individual person or thing separately. It focuses on individuals rather than the group as a whole.',
+            formation: 'Each One + Singular Verb',
+            content: [
+                {
+                    id: 1,
+                    eng: "Each one of you has a responsibility.",
+                    tel: "మీలో ప్రతి ఒక్కరికీ ఒక బాధ్యత ఉంది.",
+                    tense: "Simple Present",
+                    type: "General"
+                },
+                {
+                    id: 2,
+                    eng: "Each one of you needs to review the assigned module.",
+                    tel: "మీలో ప్రతి ఒక్కరూ కేటాయించిన మాడ్యూల్‌ను రివ్యూ చేయాలి.",
+                    tense: "Simple Present",
+                    type: "IT"
+                },
+                {
+                    id: 3,
+                    eng: "Each one of these bugs has a different root cause.",
+                    tel: "ఈ బగ్స్‌లో ప్రతి ఒక్కదానికి వేర్వేరు కారణం ఉంది.",
+                    tense: "Simple Present",
+                    type: "IT"
+                },
+                {
+                    id: 4,
+                    eng: "I have assigned a separate task to each one of them.",
+                    tel: "వారిలో ప్రతి ఒక్కరికీ నేను ప్రత్యేకమైన పని కేటాయించాను.",
+                    tense: "Present Perfect",
+                    type: "IT"
+                }
+            ]
+        },
+        {
+            id: 7,
+            topic: "Both – ఇద్దరూ / రెండూ",
+            explain: '"Both" refers to two people or things together.',
+            formation: 'Both + Plural Noun / Both of + Object Pronoun',
+            content: [
+                {
+                    id: 1,
+                    eng: "Both of them are working on the same feature.",
+                    tel: "వారిద్దరూ ఒకే ఫీచర్‌పై పని చేస్తున్నారు.",
+                    tense: "Present Continuous",
+                    type: "IT"
+                },
+                {
+                    id: 2,
+                    eng: "Both developers have completed their tasks.",
+                    tel: "ఇద్దరు డెవలపర్లు తమ పనులను పూర్తి చేశారు.",
+                    tense: "Present Perfect",
+                    type: "IT"
+                },
+                {
+                    id: 3,
+                    eng: "Both options are suitable for our requirements.",
+                    tel: "రెండు ఆప్షన్లు మన అవసరాలకు సరిపోతాయి.",
+                    tense: "Simple Present",
+                    type: "IT"
+                }
+            ]
+        },
+        {
+            id: 8,
+            topic: "Everyone Else – మిగతా అందరూ",
+            explain: '"Everyone else" refers to all the other people apart from the person or people already mentioned.',
+            formation: 'Everyone Else + Singular Verb',
+            content: [
+                {
+                    id: 1,
+                    eng: "I have completed my task. Everyone else is still working.",
+                    tel: "నేను నా పని పూర్తి చేశాను. మిగతా అందరూ ఇంకా పని చేస్తున్నారు.",
+                    tense: "Present Perfect + Present Continuous",
+                    type: "IT"
+                },
+                {
+                    id: 2,
+                    eng: "Everyone else has already joined the call.",
+                    tel: "మిగతా అందరూ ఇప్పటికే కాల్‌లో చేరారు.",
+                    tense: "Present Perfect",
+                    type: "IT"
+                },
+                {
+                    id: 3,
+                    eng: "Please wait until everyone else joins the meeting.",
+                    tel: "మిగతా అందరూ మీటింగ్‌లో చేరే వరకు దయచేసి వేచి ఉండండి.",
+                    tense: "Imperative + Simple Present",
+                    type: "IT"
+                }
+            ]
+        },
+        {
+            id: 9,
+            topic: "Anybody / Anyone – ఎవరైనా",
+            explain: '"Anybody" and "Anyone" are interchangeable in most situations. They are commonly used in questions, negative sentences, and conditional statements.',
+            formation: 'Anybody / Anyone + Singular Verb',
+            content: [
+                {
+                    id: 1,
+                    eng: "Does anybody have any questions?",
+                    tel: "ఎవరికైనా ఏమైనా ప్రశ్నలు ఉన్నాయా?",
+                    tense: "Simple Present",
+                    type: "IT"
+                },
+                {
+                    id: 2,
+                    eng: "Is anyone working on this issue?",
+                    tel: "ఈ సమస్యపై ఎవరైనా పని చేస్తున్నారా?",
+                    tense: "Present Continuous",
+                    type: "IT"
+                },
+                {
+                    id: 3,
+                    eng: "If anyone finds any issues, please let me know.",
+                    tel: "ఎవరికైనా ఏవైనా సమస్యలు కనిపిస్తే, దయచేసి నాకు తెలియజేయండి.",
+                    tense: "Conditional",
+                    type: "IT"
+                },
+                {
+                    id: 4,
+                    eng: "I haven't received any updates from anyone.",
+                    tel: "నాకు ఎవరి నుంచీ ఎలాంటి అప్‌డేట్స్ రాలేదు.",
+                    tense: "Present Perfect",
+                    type: "IT"
+                }
+            ]
+        },
+        {
+            id: 10,
+            topic: "Someone / Somebody – ఎవరో ఒకరు",
+            explain: '"Someone" and "Somebody" refer to an unspecified person. We use them when we know that a person exists but do not identify who that person is.',
+            formation: 'Someone / Somebody + Singular Verb',
+            content: [
+                {
+                    id: 1,
+                    eng: "Someone has already fixed this issue.",
+                    tel: "ఎవరో ఇప్పటికే ఈ సమస్యను పరిష్కరించారు.",
+                    tense: "Present Perfect",
+                    type: "IT"
+                },
+                {
+                    id: 2,
+                    eng: "Someone from the backend team will help us.",
+                    tel: "బ్యాకెండ్ టీమ్ నుంచి ఎవరో ఒకరు మనకు సహాయం చేస్తారు.",
+                    tense: "Simple Future",
+                    type: "IT"
+                },
+                {
+                    id: 3,
+                    eng: "Can someone share the latest build?",
+                    tel: "ఎవరైనా లేటెస్ట్ బిల్డ్‌ను షేర్ చేయగలరా?",
+                    tense: "Modal Verb",
+                    type: "IT"
+                },
+                {
+                    id: 4,
+                    eng: "Someone needs to take ownership of this task.",
+                    tel: "ఎవరో ఒకరు ఈ పనికి బాధ్యత తీసుకోవాలి.",
+                    tense: "Simple Present",
+                    type: "IT"
+                }
+            ]
+        },
+        {
+            id: 11,
+            topic: "Nobody / No One – ఎవరూ కాదు / ఎవరూ లేరు",
+            explain: '"Nobody" and "No one" mean not a single person. They are grammatically singular.',
+            formation: 'Nobody / No One + Singular Verb',
+            content: [
+                {
+                    id: 1,
+                    eng: "Nobody has responded to my message yet.",
+                    tel: "నా మెసేజ్‌కు ఇప్పటివరకు ఎవరూ స్పందించలేదు.",
+                    tense: "Present Perfect",
+                    type: "IT"
+                },
+                {
+                    id: 2,
+                    eng: "No one is available to review the PR.",
+                    tel: "PR రివ్యూ చేయడానికి ఎవరూ అందుబాటులో లేరు.",
+                    tense: "Simple Present",
+                    type: "IT"
+                },
+                {
+                    id: 3,
+                    eng: "Nobody informed me about the deployment.",
+                    tel: "డిప్లాయ్‌మెంట్ గురించి నాకు ఎవరూ తెలియజేయలేదు.",
+                    tense: "Simple Past",
+                    type: "IT"
+                },
+                {
+                    id: 4,
+                    eng: "No one should merge the code without approval.",
+                    tel: "అప్రూవల్ లేకుండా ఎవరూ కోడ్‌ను మెర్జ్ చేయకూడదు.",
+                    tense: "Modal Verb",
+                    type: "IT"
+                }
+            ]
+        },
+        {
+            id: 12,
+            topic: "One by One – ఒక్కొక్కటిగా / ఒకరి తర్వాత ఒకరు",
+            explain: '"One by one" describes an action performed individually, in sequence, rather than all at once.',
+            formation: 'Subject + Verb + Object + One by One',
+            content: [
+                {
+                    id: 1,
+                    eng: "Let's discuss the issues one by one.",
+                    tel: "సమస్యలను ఒక్కొక్కటిగా చర్చిద్దాం.",
+                    tense: "Simple Present (suggestion)",
+                    type: "IT"
+                },
+                {
+                    id: 2,
+                    eng: "We are fixing the bugs one by one.",
+                    tel: "మేము బగ్స్‌ను ఒక్కొక్కటిగా ఫిక్స్ చేస్తున్నాము.",
+                    tense: "Present Continuous",
+                    type: "IT"
+                },
+                {
+                    id: 3,
+                    eng: "Please review the pull requests one by one.",
+                    tel: "దయచేసి పుల్ రిక్వెస్ట్‌లను ఒక్కొక్కటిగా రివ్యూ చేయండి.",
+                    tense: "Imperative",
+                    type: "IT"
+                },
+                {
+                    id: 4,
+                    eng: "I will explain each module one by one.",
+                    tel: "నేను ప్రతి మాడ్యూల్‌ను ఒక్కొక్కటిగా వివరిస్తాను.",
+                    tense: "Simple Future",
+                    type: "IT"
+                }
+            ]
+        },
+        {
+            id: 13,
+            topic: "One and All – అందరూ / ప్రతి ఒక్కరూ",
+            explain: '"One and all" is an expression used to address or refer to everyone in a group. It is more common in formal or ceremonial language.',
+            formation: 'One and All + Plural Context',
+            content: [
+                {
+                    id: 1,
+                    eng: "I would like to thank one and all for your support.",
+                    tel: "మీ అందరి సహకారానికి ప్రతి ఒక్కరికీ ధన్యవాదాలు తెలియజేయాలనుకుంటున్నాను.",
+                    tense: "Simple Present",
+                    type: "General"
+                },
+                {
+                    id: 2,
+                    eng: "Congratulations to one and all for the successful release.",
+                    tel: "విజయవంతమైన రిలీజ్‌కు మీ అందరికీ అభినందనలు.",
+                    tense: "Expression",
+                    type: "IT"
+                }
+            ]
+        },
+        {
+            id: 14,
+            topic: "As a Whole – మొత్తంగా / సమిష్టిగా",
+            explain: '"As a whole" refers to something considered collectively, rather than looking at its individual parts.',
+            formation: 'Subject + Verb + As a Whole',
+            content: [
+                {
+                    id: 1,
+                    eng: "The team performed well as a whole.",
+                    tel: "మొత్తంగా టీమ్ బాగా పని చేసింది.",
+                    tense: "Simple Past",
+                    type: "IT"
+                },
+                {
+                    id: 2,
+                    eng: "We need to improve the application as a whole.",
+                    tel: "మనం అప్లికేషన్‌ను మొత్తంగా మెరుగుపరచాలి.",
+                    tense: "Modal Verb",
+                    type: "IT"
+                },
+                {
+                    id: 3,
+                    eng: "The changes will improve the user experience as a whole.",
+                    tel: "ఈ మార్పులు మొత్తంగా యూజర్ ఎక్స్‌పీరియన్స్‌ను మెరుగుపరుస్తాయి.",
+                    tense: "Simple Future",
+                    type: "IT"
+                }
+            ]
+        }
 
     ],
 

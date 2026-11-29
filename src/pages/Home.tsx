@@ -1,49 +1,5 @@
 import { useNavigate } from "react-router-dom";
-
-const CARDS = [
-  {
-    title: "� Getting Started",
-    desc: "Beginner-friendly tutorial overview",
-    path: "/alphabet",
-    color: "#FDE68A",
-  },
-  {
-    title: "📘 Core Concepts",
-    desc: "Learn the fundamentals step by step",
-    path: "/number-learning",
-    color: "#DBEAFE",
-  },
-  {
-    title: "🎯 Practice Lab",
-    desc: "Hands-on exercises and guided drills",
-    path: "/colors-learning",
-    color: "#F3E8FF",
-  },
-  {
-    title: "🧪 Mini Projects",
-    desc: "Build confidence with practical examples",
-    path: "/asmd-game",
-    color: "#DCFCE7",
-  },
-  {
-    title: "📝 Step Guides",
-    desc: "Clear instructions for each lesson",
-    path: "/hand-writing",
-    color: "#FFE4E6",
-  },
-  {
-    title: "🧩 Challenge Mode",
-    desc: "Test your understanding with interactive tasks",
-    path: "/drawing",
-    color: "#E0F2FE",
-  },
-  {
-    title: "📊 Progress Track",
-    desc: "Monitor your learning journey",
-    path: "/Arrow-Game",
-    color: "#C7D2FE",
-  },
-];
+import { COURSE_MENU } from "../config/menu";
 
 const SCORES = [
   { label: "Course Progress", score: 85, color: "#22C55E" },
@@ -77,20 +33,22 @@ const Home = () => {
 
       {/* LEARNING CARDS */}
       <div style={styles.section}>
-        <h2 style={styles.sectionTitle}>📚 Tutorial Modules</h2>
+        <h2 style={styles.sectionTitle}>📚 Courses</h2>
 
         <div style={styles.grid}>
-          {CARDS.map((card, i) => (
+          {COURSE_MENU.map((course) => (
             <div
-              key={i}
-              onClick={() => navigate(card.path)}
+              key={course.path}
+              onClick={() => navigate(course.path)}
               style={{
                 ...styles.card,
-                background: card.color,
+                background: course.color,
               }}
             >
-              <div style={styles.cardTitle}>{card.title}</div>
-              <div style={styles.cardDesc}>{card.desc}</div>
+              <div style={styles.cardTitle}>{course.icon} {course.title}</div>
+              <div style={styles.cardDesc}>
+                {course.disabled ? "Coming soon" : `Explore ${course.title} tutorials`}
+              </div>
 
               <div style={styles.arrow}>➜</div>
             </div>

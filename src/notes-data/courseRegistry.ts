@@ -31,9 +31,18 @@ export const courseMenus: CourseModule[] = Object.entries(modules)
   .flatMap(([path, module]) => {
     const fileName = path.replace(/^\.\//, "").replace(/\.js$/, "");
 
-    const notesArray = Object.values(module).find(
+    const candidates = Object.values(module).flatMap((candidate) => {
+      if (Array.isArray(candidate)) return [candidate];
+
+      if (candidate && typeof candidate === "object") {
+        return Object.values(candidate).filter(Array.isArray);
+      }
+
+      return [];
+    });
+
+    const notesArray = candidates.find(
       (candidate): candidate is NoteTopic[] =>
-        Array.isArray(candidate) &&
         candidate.length > 0 &&
         candidate.every(
           (item) =>
@@ -41,7 +50,7 @@ export const courseMenus: CourseModule[] = Object.entries(modules)
             typeof item === "object" &&
             ("title" in item || "section" in item || "note" in item)
         )
-    );
+    ) as NoteTopic[] | undefined;
 
     if (!notesArray) {
       return [];

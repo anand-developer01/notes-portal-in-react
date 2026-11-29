@@ -30,10 +30,17 @@ export const COURSE_MENU = [
     color: "#38bdf8",
   },
   {
+    title: "Spring Boot",
+    path: "/notes/spring-boot",
+    icon: "🍃",
+    color: "#6db33f",
+  },
+  {
     title: "Node JS",
     path: "/notes/node",
     icon: "🟢",
     color: "#4ade80",
+    disabled: true,
   },
   {
     title: "English",

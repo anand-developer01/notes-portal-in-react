@@ -6,6 +6,7 @@ import { reactData } from "../notes-data/react-data";
 import { DevOpsData } from "../notes-data/DevOps-notes";
 import { javascriptData } from "../notes-data/javascript-notes";
 import { pythonData } from "../notes-data/python-notes";
+import { springBootData } from "../notes-data/spring-boot-notes";
 import { EnglishList } from "../notes-data/english-notes";
 import EnglishNotes from "../components/common/EnglishNotes";
 
@@ -65,6 +66,9 @@ const NotesLayout = () => {
 
       case "python":
         return <CommonNotes data={pythonData.pythonNote} />;
+
+      case "spring-boot":
+        return <CommonNotes data={springBootData.springBootNote} />;
 
       case "english":
         return <EnglishNotes data={filteredEnglishTopics.length ? filteredEnglishTopics : EnglishList} />;

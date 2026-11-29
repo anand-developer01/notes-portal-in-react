@@ -202,8 +202,8 @@ java BankApplication
 
 
                 {
-    definition: `<b>JVM (Java Virtual Machine):</b> JVM is a virtual machine that executes Java bytecode (.class files) and converts it into machine-understandable instructions. It acts as an execution engine for Java applications.`,
-    text1: `Think of JVM as an engine that runs your Java program.
+                    definition: `<b>JVM (Java Virtual Machine):</b> JVM is a virtual machine that executes Java bytecode (.class files) and converts it into machine-understandable instructions. It acts as an execution engine for Java applications.`,
+                    text1: `Think of JVM as an engine that runs your Java program.
 
 <b>How does JVM work?</b>
 Suppose you write the following Java program:
@@ -232,7 +232,7 @@ The Java program executes and displays the expected output.
 JVM = Java Virtual Machine
 JVM is the execution engine that runs Java bytecode.
 Java bytecode is platform-independent, but JVM implementations are platform-dependent.`,
-    code1: `// ----------------- Example: JVM Execution -----------------
+                    code1: `// ----------------- Example: JVM Execution -----------------
 
 // Hello.java
 
@@ -281,7 +281,7 @@ Machine Instructions
     v
 Output: Hello Java
 `
-},
+                },
 
 
                 {
@@ -3788,6 +3788,85 @@ Multiplication: 50
         },
         {
             id: 1,
+            title: "What is the usage to Consumer interface?",
+            note: [
+                {
+                    text1: `Use Java's Consumer interface to store a lambda expression in a variable: 
+          
+          <b>Consumer<T></b> is a built-in Functional Interface located in the java.util.function package.
+Here is the technical breakdown of what that means in practice:
+<b>1. Why is it called a "Functional Interface"?</b>
+A functional interface is an interface that has exactly one abstract method. This allows it to be used as the "target type" for <b>Lambda Expressions or Method References</b>.
+In the case of Consumer, that single method is:
+void accept(T t);
+
+<b>The Internal Code (Simplified) - (Ex : 2)</b>
+`,
+                    code1: `import java.util.ArrayList; // For ArrayList
+import java.util.function.Consumer; // For the Consumer interface
+
+public class Main {
+    public static void main(String[] args){
+        
+        ArrayList<Integer> numbers = new ArrayList<Integer>(); 
+        numbers.add(5); 
+        numbers.add(9); 
+        numbers.add(8); 
+        numbers.add(1); 
+        
+        // This is a Lambda expression being assigned to a Consumer
+        Consumer<Integer> method = (n) -> { System.out.println(n); }; 
+        numbers.forEach( method ); 
+    }
+}
+// ----------------  The Internal Code (Simplified) Ex : 2  ----------------
+// If you were to look at the Java source code, it looks roughly like this:
+
+Java
+@FunctionalInterface
+public interface Consumer<T> {
+    
+    // The main method you must implement (usually via Lambda)
+    void accept(T t);
+
+    // A default method to chain consumers together
+    default Consumer<T> andThen(Consumer<? super T> after) {
+        // ... implementation ...
+    }
+}
+
+// -------------  Functional Interface  --------------
+interface FuncInterface 
+{ 
+    // An abstract function 
+    void abstractFun(int x); 
+   
+    // A non-abstract (or default) function 
+    default void normalFun() 
+    { 
+       System.out.println("Hello"); 
+    } 
+} 
+   
+class Test 
+{ 
+    public static void main(String args[]) 
+    { 
+        // lambda expression to implement above 
+        // functional interface. This interface 
+        // by default implements abstractFun() 
+        FuncInterface fobj = (int x)->System.out.println(2*x); 
+   
+        // This calls above lambda expression and prints 10. 
+        fobj.abstractFun(5); 
+    } 
+} 
+`
+                }
+            ]
+        },
+        {
+            id: 1,
             section: "Oops",
             title: "Pagination",
             note: [
@@ -4329,85 +4408,6 @@ public class Main {
 // This calls the No-Argument Constructor
     Emp ob2 = new Emp();
 
-`
-                }
-            ]
-        },
-        {
-            id: 1,
-            title: "What is the usage to Consumer interface?",
-            note: [
-                {
-                    text1: `Use Java's Consumer interface to store a lambda expression in a variable: 
-          
-          <b>Consumer<T></b> is a built-in Functional Interface located in the java.util.function package.
-Here is the technical breakdown of what that means in practice:
-<b>1. Why is it called a "Functional Interface"?</b>
-A functional interface is an interface that has exactly one abstract method. This allows it to be used as the "target type" for <b>Lambda Expressions or Method References</b>.
-In the case of Consumer, that single method is:
-void accept(T t);
-
-<b>The Internal Code (Simplified) - (Ex : 2)</b>
-`,
-                    code1: `import java.util.ArrayList; // For ArrayList
-import java.util.function.Consumer; // For the Consumer interface
-
-public class Main {
-    public static void main(String[] args){
-        
-        ArrayList<Integer> numbers = new ArrayList<Integer>(); 
-        numbers.add(5); 
-        numbers.add(9); 
-        numbers.add(8); 
-        numbers.add(1); 
-        
-        // This is a Lambda expression being assigned to a Consumer
-        Consumer<Integer> method = (n) -> { System.out.println(n); }; 
-        numbers.forEach( method ); 
-    }
-}
-// ----------------  The Internal Code (Simplified) Ex : 2  ----------------
-// If you were to look at the Java source code, it looks roughly like this:
-
-Java
-@FunctionalInterface
-public interface Consumer<T> {
-    
-    // The main method you must implement (usually via Lambda)
-    void accept(T t);
-
-    // A default method to chain consumers together
-    default Consumer<T> andThen(Consumer<? super T> after) {
-        // ... implementation ...
-    }
-}
-
-// -------------  Functional Interface  --------------
-interface FuncInterface 
-{ 
-    // An abstract function 
-    void abstractFun(int x); 
-   
-    // A non-abstract (or default) function 
-    default void normalFun() 
-    { 
-       System.out.println("Hello"); 
-    } 
-} 
-   
-class Test 
-{ 
-    public static void main(String args[]) 
-    { 
-        // lambda expression to implement above 
-        // functional interface. This interface 
-        // by default implements abstractFun() 
-        FuncInterface fobj = (int x)->System.out.println(2*x); 
-   
-        // This calls above lambda expression and prints 10. 
-        fobj.abstractFun(5); 
-    } 
-} 
 `
                 }
             ]
