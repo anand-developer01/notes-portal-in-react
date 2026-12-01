@@ -42,7 +42,7 @@ const Home = () => {
               onClick={() => navigate(course.path)}
               style={{
                 ...styles.card,
-                background: course.color,
+                background: `${course.color}33`,
               }}
             >
               <div style={styles.cardTitle}>{course.icon} {course.title}</div>

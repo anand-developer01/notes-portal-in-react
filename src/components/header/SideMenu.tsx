@@ -5,6 +5,8 @@ import { reactData } from "../../notes-data/react-data";
 import { DevOpsData } from "../../notes-data/DevOps-notes";
 import { javascriptData } from "../../notes-data/javascript-notes";
 import { pythonData } from "../../notes-data/python-notes";
+import { pythonData as pythonAIData } from "../../notes-data/python-ai";
+import { langChainData } from "../../notes-data/LangChain";
 import { springBootData } from "../../notes-data/spring-boot-notes";
 import { EnglishList } from "../../notes-data/english-notes";
 
@@ -59,6 +61,8 @@ const SideMenu = ({
     if (course === "devops") return DevOpsData.DevOpsNotes;
     if (course === "javascript") return javascriptData.javascriptNote;
     if (course === "python") return pythonData.pythonNote;
+    if (course === "python-ai") return pythonAIData.pythonNote;
+    if (course === "langchain") return langChainData.langChainNote;
     if (course === "spring-boot") return springBootData.springBootNote;
     return [];
   }, [course]);

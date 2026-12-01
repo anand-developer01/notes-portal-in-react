@@ -9040,6 +9040,140 @@ export const EnglishList = {
                     type: "IT"
                 }
             ]
+        },
+        {
+            id: 1,
+            topic: "Boy and Girl Conversation – At the Bus Stop",
+            explain: "A conversation between a boy and a girl at a bus stop. The boy gets off at the wrong bus stop and asks the girl for directions to the railway station.",
+            formation: "Real-time English conversation using polite requests, asking for directions, giving suggestions, and expressing gratitude.",
+            content: [
+                {
+                    id: 1,
+                    eng: "Boy: Excuse me, could you help me?",
+                    tel: "క్షమించండి, మీరు నాకు సహాయం చేయగలరా?",
+                    tense: "Modal Verb (Could)",
+                    type: "Polite Request"
+                },
+                {
+                    id: 2,
+                    eng: "Girl: Sure, what happened?",
+                    tel: "తప్పకుండా, ఏమైంది?",
+                    tense: "Simple Past",
+                    type: "Asking About a Situation"
+                },
+                {
+                    id: 3,
+                    eng: "Boy: I think I got off at the wrong bus stop.",
+                    tel: "నేను పొరపాటున తప్పు బస్ స్టాప్‌లో దిగాననుకుంటున్నాను.",
+                    tense: "Simple Present + Simple Past",
+                    type: "Explaining a Situation"
+                },
+                {
+                    id: 4,
+                    eng: "Girl: Oh, where are you trying to go?",
+                    tel: "అవునా, మీరు ఎక్కడికి వెళ్లడానికి ప్రయత్నిస్తున్నారు?",
+                    tense: "Present Continuous",
+                    type: "Asking for Directions"
+                },
+                {
+                    id: 5,
+                    eng: "Boy: I am trying to get to the railway station.",
+                    tel: "నేను రైల్వే స్టేషన్‌కు వెళ్లడానికి ప్రయత్నిస్తున్నాను.",
+                    tense: "Present Continuous",
+                    type: "Explaining a Destination"
+                },
+                {
+                    id: 6,
+                    eng: "Girl: The railway station? You've come a little too far.",
+                    tel: "రైల్వే స్టేషనా? మీరు కొంచెం ఎక్కువ దూరం వచ్చేశారు.",
+                    tense: "Present Perfect",
+                    type: "Giving Information"
+                },
+                {
+                    id: 7,
+                    eng: "Boy: Oh no! I thought this was the right stop.",
+                    tel: "అయ్యో! ఇదే సరైన బస్ స్టాప్ అని అనుకున్నాను.",
+                    tense: "Simple Past",
+                    type: "Expressing a Mistake"
+                },
+                {
+                    id: 8,
+                    eng: "Girl: Don't worry. You can take another bus from here.",
+                    tel: "కంగారు పడకండి. మీరు ఇక్కడి నుండి మరో బస్సు ఎక్కవచ్చు.",
+                    tense: "Imperative + Modal Verb (Can)",
+                    type: "Giving Suggestions"
+                },
+                {
+                    id: 9,
+                    eng: "Boy: Okay, which bus should I take?",
+                    tel: "సరే, నేను ఏ బస్సు ఎక్కాలి?",
+                    tense: "Modal Verb (Should)",
+                    type: "Asking for Advice"
+                },
+                {
+                    id: 10,
+                    eng: "Girl: You need to take bus number twenty-five. It goes directly to the railway station.",
+                    tel: "మీరు 25వ నంబర్ బస్సు ఎక్కాలి. అది నేరుగా రైల్వే స్టేషన్‌కు వెళ్తుంది.",
+                    tense: "Simple Present",
+                    type: "Giving Directions"
+                },
+                {
+                    id: 11,
+                    eng: "Boy: How often does that bus come?",
+                    tel: "ఆ బస్సు ఎంత సమయానికి ఒకసారి వస్తుంది?",
+                    tense: "Simple Present",
+                    type: "Asking About Frequency"
+                },
+                {
+                    id: 12,
+                    eng: "Girl: It usually comes every 15 minutes.",
+                    tel: "ఆ బస్సు సాధారణంగా ప్రతి 15 నిమిషాలకు ఒకసారి వస్తుంది.",
+                    tense: "Simple Present",
+                    type: "Explaining Frequency"
+                },
+                {
+                    id: 13,
+                    eng: "Boy: That's good. Where should I catch it?",
+                    tel: "అది మంచిది. నేను ఆ బస్సును ఎక్కడ ఎక్కాలి?",
+                    tense: "Modal Verb (Should)",
+                    type: "Asking for Directions"
+                },
+                {
+                    id: 14,
+                    eng: "Girl: At the bus stop across the road.",
+                    tel: "రోడ్డుకు అవతలి వైపున ఉన్న బస్ స్టాప్‌లో.",
+                    tense: "Prepositional Phrase",
+                    type: "Giving Directions"
+                },
+                {
+                    id: 15,
+                    eng: "Boy: Do I need to cross the road to get there?",
+                    tel: "అక్కడికి వెళ్లడానికి నేను రోడ్డు దాటాలా?",
+                    tense: "Simple Present + Need to",
+                    type: "Asking for Confirmation"
+                },
+                {
+                    id: 16,
+                    eng: "Girl: Yes, just be careful while crossing.",
+                    tel: "అవును, రోడ్డు దాటేటప్పుడు జాగ్రత్తగా ఉండండి.",
+                    tense: "Imperative",
+                    type: "Giving Advice"
+                },
+                {
+                    id: 17,
+                    eng: "Boy: All right. Thank you so much for your help.",
+                    tel: "సరే. మీ సహాయానికి చాలా ధన్యవాదాలు.",
+                    tense: "Simple Present",
+                    type: "Expressing Gratitude"
+                },
+                {
+                    id: 18,
+                    eng: "Girl: You're welcome. Have a safe journey!",
+                    tel: "పర్లేదు. మీ ప్రయాణం సురక్షితంగా సాగాలి!",
+                    tense: "Imperative",
+                    type: "Responding Politely"
+                }
+            ]
         }
 
     ],

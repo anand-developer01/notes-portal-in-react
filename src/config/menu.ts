@@ -30,10 +30,24 @@ export const COURSE_MENU = [
     color: "#38bdf8",
   },
   {
+    title: "Python AI",
+    path: "/notes/python-ai",
+    icon: "🤖",
+    color: "#8b5cf6",
+  },
+  {
+    title: "LangChain",
+    path: "/notes/langchain",
+    icon: "🔗",
+    color: "#14b8a6",
+    disabled: true,
+  },
+  {
     title: "Spring Boot",
     path: "/notes/spring-boot",
     icon: "🍃",
     color: "#6db33f",
+    disabled: true,
   },
   {
     title: "Node JS",
