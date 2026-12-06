@@ -7,6 +7,7 @@ type NoteItem = {
   text1?: string;
   code1?: string;
   img?: string;
+  interview?: string;
   definition?: string;
 };
 
@@ -22,7 +23,7 @@ const CommonNotes = ({ data }: { data: NoteTopic[] }) => {
   const location = useLocation();
   const hash = location.hash.replace("#", "").toLowerCase();
   const [isMobile, setIsMobile] = useState(false);
-  const [definition, setDefinition] = useState<string | null>(null);
+  const [activeDialog, setActiveDialog] = useState<{ title: string; content: string } | null>(null);
 
   useEffect(() => {
     const updateMobileMode = () => setIsMobile(window.innerWidth < 768);
@@ -38,15 +39,15 @@ const CommonNotes = ({ data }: { data: NoteTopic[] }) => {
   }, [hash, data]);
 
   useEffect(() => {
-    if (!definition) return;
+    if (!activeDialog) return;
 
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setDefinition(null);
+      if (event.key === "Escape") setActiveDialog(null);
     };
 
     window.addEventListener("keydown", closeOnEscape);
     return () => window.removeEventListener("keydown", closeOnEscape);
-  }, [definition]);
+  }, [activeDialog]);
 
   const outerPadding = isMobile ? "12px" : "24px";
   const titlePadding = isMobile ? "8px 10px" : "14px 18px";
@@ -99,6 +100,8 @@ const CommonNotes = ({ data }: { data: NoteTopic[] }) => {
         <div>
           {/* <div style={{ display: "grid", gap: 16 }}> */}
           {topicNotes.map((item, index: any) => {
+            const definition = item.definition;
+            const interview = item.interview;
             const isImgExist = item.img ? (
               <img
                 src={item.img}
@@ -118,24 +121,43 @@ const CommonNotes = ({ data }: { data: NoteTopic[] }) => {
                   boxShadow: "0 6px 16px rgba(15, 23, 42, 0.04)",
                 }}
               >
-                {item.definition ? (
-                  <button
-                    type="button"
-                    onClick={() => setDefinition(item.definition ?? null)}
-                    style={{
-                      display: "block",
-                      marginTop: 14,
-                      border: 0,
-                      borderRadius: 8,
-                      padding: "9px 14px",
-                      background: "#0f766e",
-                      color: "#ffffff",
-                      cursor: "pointer",
-                      fontWeight: 600,
-                    }}
-                  >
-                    Definition
-                  </button>
+                {definition || interview ? (
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 14 }}>
+                    {definition ? (
+                      <button
+                        type="button"
+                        onClick={() => setActiveDialog({ title: "Definition", content: definition })}
+                        style={{
+                          border: 0,
+                          borderRadius: 8,
+                          padding: "9px 14px",
+                          background: "#0f766e",
+                          color: "#ffffff",
+                          cursor: "pointer",
+                          fontWeight: 600,
+                        }}
+                      >
+                        Definition
+                      </button>
+                    ) : null}
+                    {interview ? (
+                      <button
+                        type="button"
+                        onClick={() => setActiveDialog({ title: "Interview", content: interview })}
+                        style={{
+                          border: 0,
+                          borderRadius: 8,
+                          padding: "9px 14px",
+                          background: "#4f46e5",
+                          color: "#ffffff",
+                          cursor: "pointer",
+                          fontWeight: 600,
+                        }}
+                      >
+                        Interview
+                      </button>
+                    ) : null}
+                  </div>
                 ) : null}
 
                 <div
@@ -172,11 +194,11 @@ const CommonNotes = ({ data }: { data: NoteTopic[] }) => {
         </div>
       </div>
 
-      {definition ? (
+      {activeDialog ? (
         <div
           role="presentation"
           onClick={(event) => {
-            if (event.target === event.currentTarget) setDefinition(null);
+            if (event.target === event.currentTarget) setActiveDialog(null);
           }}
           style={{
             position: "fixed",
@@ -191,7 +213,7 @@ const CommonNotes = ({ data }: { data: NoteTopic[] }) => {
           <section
             role="dialog"
             aria-modal="true"
-            aria-labelledby="definition-title"
+            aria-labelledby="note-dialog-title"
             style={{
               width: "min(100%, 620px)",
               maxHeight: "min(80vh, 680px)",
@@ -203,13 +225,13 @@ const CommonNotes = ({ data }: { data: NoteTopic[] }) => {
             }}
           >
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16 }}>
-              <h2 id="definition-title" style={{ margin: 0, color: "#0f172a", fontSize: isMobile ? 16 : 18 }}>
-                Definition
+              <h2 id="note-dialog-title" style={{ margin: 0, color: "#0f172a", fontSize: isMobile ? 16 : 18 }}>
+                {activeDialog.title}
               </h2>
               <button
                 type="button"
-                aria-label="Close definition"
-                onClick={() => setDefinition(null)}
+                aria-label={`Close ${activeDialog.title.toLowerCase()}`}
+                onClick={() => setActiveDialog(null)}
                 style={{
                   border: 0,
                   borderRadius: 8,
@@ -227,7 +249,7 @@ const CommonNotes = ({ data }: { data: NoteTopic[] }) => {
             <div
               className="notes-text"
               style={{ color: "#334155", lineHeight: 1.8, marginTop: 18, whiteSpace: "pre-line" }}
-              dangerouslySetInnerHTML={{ __html: definition }}
+              dangerouslySetInnerHTML={{ __html: activeDialog.content }}
             />
           </section>
         </div>

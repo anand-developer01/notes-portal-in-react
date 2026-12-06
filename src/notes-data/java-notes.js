@@ -4,6 +4,554 @@ const Links2 = 'spring-boot-notes'
 const Links3 = 'java-practice'
 const Links4 = 'vue3-projects'
 
+const javaCodingInterviewQuestions = [
+    ["Q01. Reverse a string", "A payment system needs to reverse a reference string. How would you do it without manually swapping characters?", "Return the input characters in reverse order.", "StringBuilder provides a clear O(n) solution; it creates a reversed copy.", `static String reverseText(String value) {
+    return new StringBuilder(value).reverse().toString();
+}`, [`reverseText("Java") -> "avaJ"`, `reverseText("") -> ""`]],
+    ["Q02. Check for a palindrome", "A search feature should treat punctuation and letter case as irrelevant. Determine whether the cleaned text reads the same forward and backward.", "Ignore non-alphanumeric characters and case, then return whether the text is a palindrome.", "Use two pointers on a normalized string. Time O(n), extra space O(n) for normalization.", `static boolean isPalindrome(String value) {
+    String text = value.replaceAll("[^A-Za-z0-9]", "").toLowerCase();
+    int left = 0, right = text.length() - 1;
+    while (left < right) {
+        if (text.charAt(left++) != text.charAt(right--)) return false;
+    }
+    return true;
+}`, [`isPalindrome("A man, a plan, a canal: Panama") -> true`, `isPalindrome("Java") -> false`]],
+    ["Q03. Check whether two strings are anagrams", "A user registration flow needs to identify whether two words contain the same letters, ignoring case.", "Return true when both strings contain the same characters with the same frequencies.", "Normalize case, sort both character arrays, and compare them. Time O(n log n).", `static boolean areAnagrams(String first, String second) {
+    char[] a = first.toLowerCase().toCharArray();
+    char[] b = second.toLowerCase().toCharArray();
+    if (a.length != b.length) return false;
+    Arrays.sort(a);
+    Arrays.sort(b);
+    return Arrays.equals(a, b);
+}`, [`areAnagrams("Listen", "Silent") -> true`, `areAnagrams("Java", "Javascript") -> false`]],
+    ["Q04. Find the first non-repeating character", "A log analyzer needs the first character that appears exactly once, while preserving the original order.", "Return the first character with frequency one, or null when none exists.", "Count characters in a LinkedHashMap so insertion order is retained. Time O(n), space O(k).", `static Character firstUniqueChar(String value) {
+    Map<Character, Integer> counts = new LinkedHashMap<>();
+    for (char ch : value.toCharArray()) counts.put(ch, counts.getOrDefault(ch, 0) + 1);
+    for (Map.Entry<Character, Integer> entry : counts.entrySet())
+        if (entry.getValue() == 1) return entry.getKey();
+    return null;
+}`, [`firstUniqueChar("swiss") -> 'w'`, `firstUniqueChar("aabb") -> null`]],
+    ["Q05. Count character frequencies", "A support tool summarizes which characters occur in a submitted reference code.", "Return a map containing each character and its occurrence count.", "Scan once and increment a HashMap entry. Time O(n), space O(k).", `static Map<Character, Integer> charCounts(String value) {
+    Map<Character, Integer> counts = new HashMap<>();
+    for (char ch : value.toCharArray()) counts.put(ch, counts.getOrDefault(ch, 0) + 1);
+    return counts;
+}`, [`charCounts("aba") -> {a=2, b=1}`, `charCounts("") -> {}`]],
+    ["Q06. Find duplicate characters", "A data-quality check should report repeated characters in a customer code only once each.", "Return the distinct characters that occur more than once.", "Track seen and duplicate characters with sets. Time O(n), space O(k).", `static Set<Character> duplicateChars(String value) {
+    Set<Character> seen = new HashSet<>();
+    Set<Character> duplicates = new LinkedHashSet<>();
+    for (char ch : value.toCharArray())
+        if (!seen.add(ch)) duplicates.add(ch);
+    return duplicates;
+}`, [`duplicateChars("programming") -> [r, g, m]`, `duplicateChars("abc") -> []`]],
+    ["Q07. Remove duplicate characters", "A catalog import should keep the first occurrence of each character in a product code.", "Return a string with duplicate characters removed, preserving first-seen order.", "Append a character only when a HashSet has not seen it. Time O(n), space O(k).", `static String uniqueCharacters(String value) {
+    Set<Character> seen = new HashSet<>();
+    StringBuilder result = new StringBuilder();
+    for (char ch : value.toCharArray())
+        if (seen.add(ch)) result.append(ch);
+    return result.toString();
+}`, [`uniqueCharacters("banana") -> "ban"`, `uniqueCharacters("abcd") -> "abcd"`]],
+    ["Q08. Longest substring without repeated characters", "An analytics service measures the longest segment of a user token that contains no repeated character.", "Return the maximum length of a substring with all distinct characters.", "Use a sliding window and remember each character's latest index. Time O(n), space O(k).", `static int longestUniqueSubstring(String value) {
+    Map<Character, Integer> lastSeen = new HashMap<>();
+    int start = 0, best = 0;
+    for (int i = 0; i < value.length(); i++) {
+        char ch = value.charAt(i);
+        if (lastSeen.containsKey(ch)) start = Math.max(start, lastSeen.get(ch) + 1);
+        lastSeen.put(ch, i);
+        best = Math.max(best, i - start + 1);
+    }
+    return best;
+}`, [`longestUniqueSubstring("abcabcbb") -> 3`, `longestUniqueSubstring("bbbbb") -> 1`]],
+    ["Q09. Find the longest common prefix", "A product search groups names by their shared starting text. Find the longest common prefix in the names.", "Return the longest prefix shared by every string, or an empty string.", "Use the first string as a candidate and shorten it until every string starts with it. Time O(total characters).", `static String commonPrefix(String[] values) {
+    if (values.length == 0) return "";
+    String prefix = values[0];
+    for (int i = 1; i < values.length; i++) {
+        while (!values[i].startsWith(prefix)) {
+            prefix = prefix.substring(0, prefix.length() - 1);
+            if (prefix.isEmpty()) return "";
+        }
+    }
+    return prefix;
+}`, [`commonPrefix(new String[]{"interview", "internet", "internal"}) -> "inte"`, `commonPrefix(new String[]{"cat", "dog"}) -> ""`]],
+    ["Q10. Reverse the order of words", "A messaging feature needs to reverse a sentence's word order while normalizing extra spaces.", "Return words in reverse order separated by one space.", "Trim, split on whitespace, reverse the word list, and join. Time O(n).", `static String reverseWords(String value) {
+    if (value.trim().isEmpty()) return "";
+    String[] words = value.trim().split("\\\\s+");
+    Collections.reverse(Arrays.asList(words));
+    return String.join(" ", words);
+}`, [`reverseWords("Java is useful") -> "useful is Java"`, `reverseWords("  one   two ") -> "two one"`]],
+    ["Q11. Validate balanced brackets", "An API editor must reject request expressions with mismatched or incorrectly nested brackets.", "Return true if every opening bracket is closed in the correct order.", "Push opening brackets and match each closing bracket with the stack top. Time O(n), space O(n).", `static boolean hasBalancedBrackets(String value) {
+    Deque<Character> stack = new ArrayDeque<>();
+    for (char ch : value.toCharArray()) {
+        if (ch == '(' || ch == '[' || ch == '{') stack.push(ch);
+        else if (ch == ')' || ch == ']' || ch == '}') {
+            if (stack.isEmpty()) return false;
+            char open = stack.pop();
+            if ((ch == ')' && open != '(') || (ch == ']' && open != '[') ||
+                    (ch == '}' && open != '{')) return false;
+        }
+    }
+    return stack.isEmpty();
+}`, [`hasBalancedBrackets("{[()]}") -> true`, `hasBalancedBrackets("{[(])}") -> false`]],
+    ["Q12. Count vowels", "A text-processing service needs to count vowels in a user-provided message without case sensitivity.", "Return the number of English vowels in the string.", "Normalize each character to lowercase and test membership in the vowel set. Time O(n), space O(1).", `static int countVowels(String value) {
+    int count = 0;
+    for (char ch : value.toLowerCase().toCharArray())
+        if ("aeiou".indexOf(ch) >= 0) count++;
+    return count;
+}`, [`countVowels("Application") -> 5`, `countVowels("rhythm") -> 0`]],
+    ["Q13. Check whether one string is a rotation of another", "A cache key may arrive in a rotated form. Check if one string can be obtained by rotating the other.", "Return true when the strings have equal length and the second occurs in the first string doubled.", "Concatenate the first string with itself and search for the second. Time O(n) average for the search.", `static boolean isRotation(String first, String second) {
+    return first.length() == second.length() && (first + first).contains(second);
+}`, [`isRotation("waterbottle", "erbottlewat") -> true`, `isRotation("java", "javascript") -> false`]],
+    ["Q14. Run-length encode a string", "A telemetry pipeline wants a compact representation of consecutive repeated characters.", "Encode each run as its character followed by the run length.", "Scan contiguous runs and append each character and count. Time O(n).", `static String runLengthEncode(String value) {
+    StringBuilder result = new StringBuilder();
+    for (int i = 0; i < value.length();) {
+        int end = i + 1;
+        while (end < value.length() && value.charAt(end) == value.charAt(i)) end++;
+        result.append(value.charAt(i)).append(end - i);
+        i = end;
+    }
+    return result.toString();
+}`, [`runLengthEncode("aaabbc") -> "a3b2c1"`, `runLengthEncode("abcd") -> "a1b1c1d1"`]],
+    ["Q15. Count words in a message", "A reporting service needs a case-insensitive count of each word in a comment.", "Return a map from normalized word to occurrence count.", "Normalize to lowercase, split on whitespace, and accumulate counts. Time O(n).", `static Map<String, Integer> wordCounts(String value) {
+    Map<String, Integer> counts = new HashMap<>();
+    if (value.trim().isEmpty()) return counts;
+    for (String word : value.toLowerCase().trim().split("\\\\s+"))
+        counts.put(word, counts.getOrDefault(word, 0) + 1);
+    return counts;
+}`, [`wordCounts("Java is Java") -> {java=2, is=1}`, `wordCounts("") -> {}`]],
+    ["Q16. Two sum", "A checkout service needs the indexes of two transaction amounts that add up to a target.", "Return the two indexes, or {-1, -1} if no pair exists.", "Store previously seen values and look up the complement in one pass. Time O(n), space O(n).", `static int[] twoSum(int[] values, int target) {
+    Map<Integer, Integer> indexByValue = new HashMap<>();
+    for (int i = 0; i < values.length; i++) {
+        int complement = target - values[i];
+        if (indexByValue.containsKey(complement))
+            return new int[]{indexByValue.get(complement), i};
+        indexByValue.put(values[i], i);
+    }
+    return new int[]{-1, -1};
+}`, [`twoSum(new int[]{2, 7, 11}, 9) -> [0, 1]`, `twoSum(new int[]{1, 2}, 8) -> [-1, -1]`]],
+    ["Q17. Find minimum and maximum in one pass", "A monitoring dashboard needs the smallest and largest response times from a non-empty array.", "Return an array containing minimum first and maximum second.", "Update both values during one traversal. Time O(n), space O(1).", `static int[] minAndMax(int[] values) {
+    int min = values[0], max = values[0];
+    for (int value : values) {
+        min = Math.min(min, value);
+        max = Math.max(max, value);
+    }
+    return new int[]{min, max};
+}`, [`minAndMax(new int[]{8, 2, 9, 4}) -> [2, 9]`, `minAndMax(new int[]{-3}) -> [-3, -3]`]],
+    ["Q18. Find the second-largest distinct number", "An employee leaderboard needs the second-highest distinct score, not the second item after sorting.", "Return the second-largest distinct integer, or null if fewer than two distinct values exist.", "Track the largest and second-largest values in one pass. Time O(n), space O(1).", `static Integer secondLargest(int[] values) {
+    Integer first = null, second = null;
+    for (int value : values) {
+        if (first != null && value == first) continue;
+        if (first == null || value > first) {
+            second = first;
+            first = value;
+        } else if (second == null || value > second) second = value;
+    }
+    return second;
+}`, [`secondLargest(new int[]{5, 1, 5, 3}) -> 3`, `secondLargest(new int[]{7, 7}) -> null`]],
+    ["Q19. Find duplicate array values", "A batch validator should report each repeated numeric ID once, in the order duplicates are encountered.", "Return distinct values that appear more than once.", "Use a seen set and a linked set for duplicate results. Time O(n), space O(n).", `static Set<Integer> duplicateValues(int[] values) {
+    Set<Integer> seen = new HashSet<>();
+    Set<Integer> duplicates = new LinkedHashSet<>();
+    for (int value : values)
+        if (!seen.add(value)) duplicates.add(value);
+    return duplicates;
+}`, [`duplicateValues(new int[]{1, 2, 1, 3, 2}) -> [1, 2]`, `duplicateValues(new int[]{4, 5}) -> []`]],
+    ["Q20. Find the missing number from 1 through n", "A sequential import contains values from 1 to n with exactly one missing value.", "Given n-1 distinct values, return the missing number in 1..n.", "Subtract the observed sum from the expected arithmetic-series sum using long to avoid overflow. Time O(n).", `static int missingNumber(int[] values) {
+    long n = values.length + 1L;
+    long expected = n * (n + 1) / 2;
+    for (int value : values) expected -= value;
+    return (int) expected;
+}`, [`missingNumber(new int[]{1, 2, 4, 5}) -> 3`, `missingNumber(new int[]{2}) -> 1`]],
+    ["Q21. Move zeroes to the end", "A sensor batch should keep valid readings at the front and preserve their order while moving zeroes to the end.", "Modify the array in place and preserve the relative order of non-zero values.", "Compact non-zero values with a write pointer, then fill the remaining slots with zero. Time O(n), space O(1).", `static void moveZeroes(int[] values) {
+    int write = 0;
+    for (int value : values) if (value != 0) values[write++] = value;
+    while (write < values.length) values[write++] = 0;
+}`, [`moveZeroes([0, 1, 0, 3]) -> [1, 3, 0, 0]`, `moveZeroes([1, 2]) -> [1, 2]`]],
+    ["Q22. Rotate an array right by k", "A scheduling service rotates a circular list of shifts by k positions.", "Rotate the array in place to the right, treating k larger than the array length correctly.", "Reverse the full array, then the first k values and the remainder. Time O(n), space O(1).", `static void rotateRight(int[] values, int k) {
+    if (values.length == 0) return;
+    k %= values.length;
+    reverseRange(values, 0, values.length - 1);
+    reverseRange(values, 0, k - 1);
+    reverseRange(values, k, values.length - 1);
+}
+static void reverseRange(int[] values, int left, int right) {
+    while (left < right) {
+        int temp = values[left]; values[left++] = values[right]; values[right--] = temp;
+    }
+}`, [`rotateRight([1, 2, 3, 4, 5], 2) -> [4, 5, 1, 2, 3]`, `rotateRight([1, 2], 0) -> [1, 2]`]],
+    ["Q23. Merge two sorted arrays", "A reporting job combines two time-ordered lists of event IDs into a single sorted list.", "Return a sorted array containing every value from both sorted inputs.", "Use two pointers to select the smaller next value. Time O(m+n), space O(m+n).", `static int[] mergeSorted(int[] first, int[] second) {
+    int[] result = new int[first.length + second.length];
+    int i = 0, j = 0, k = 0;
+    while (i < first.length && j < second.length)
+        result[k++] = first[i] <= second[j] ? first[i++] : second[j++];
+    while (i < first.length) result[k++] = first[i++];
+    while (j < second.length) result[k++] = second[j++];
+    return result;
+}`, [`mergeSorted([1, 4], [2, 3]) -> [1, 2, 3, 4]`, `mergeSorted([], [5]) -> [5]`]],
+    ["Q24. Binary search", "A sorted product index needs an efficient lookup for a requested product ID.", "Return the index of the target in a sorted array, or -1 if absent.", "Repeatedly discard half the search range. Time O(log n), space O(1).", `static int binarySearch(int[] values, int target) {
+    int left = 0, right = values.length - 1;
+    while (left <= right) {
+        int middle = left + (right - left) / 2;
+        if (values[middle] == target) return middle;
+        if (values[middle] < target) left = middle + 1;
+        else right = middle - 1;
+    }
+    return -1;
+}`, [`binarySearch([1, 3, 5, 7], 5) -> 2`, `binarySearch([1, 3, 5], 4) -> -1`]],
+    ["Q25. Find the first and last position of a value", "A sorted event log contains repeated status codes. Find the inclusive range of a requested code.", "Return {firstIndex, lastIndex}, or {-1, -1} when the target is absent.", "Run lower-bound and upper-bound binary searches. Time O(log n), space O(1).", `static int[] searchRange(int[] values, int target) {
+    int first = bound(values, target, false);
+    if (first == values.length || values[first] != target) return new int[]{-1, -1};
+    return new int[]{first, bound(values, target, true) - 1};
+}
+static int bound(int[] values, int target, boolean after) {
+    int left = 0, right = values.length;
+    while (left < right) {
+        int middle = left + (right - left) / 2;
+        if (values[middle] < target || (after && values[middle] == target)) left = middle + 1;
+        else right = middle;
+    }
+    return left;
+}`, [`searchRange([1, 2, 2, 2, 4], 2) -> [1, 3]`, `searchRange([1, 3], 2) -> [-1, -1]`]],
+    ["Q26. Maximum subarray sum", "A trading report needs the contiguous period with the greatest net change.", "Return the largest sum among all non-empty contiguous subarrays.", "Kadane's algorithm tracks the best sum ending at each index. Time O(n), space O(1).", `static int maxSubarraySum(int[] values) {
+    int current = values[0], best = values[0];
+    for (int i = 1; i < values.length; i++) {
+        current = Math.max(values[i], current + values[i]);
+        best = Math.max(best, current);
+    }
+    return best;
+}`, [`maxSubarraySum([-2, 1, -3, 4, -1, 2]) -> 5`, `maxSubarraySum([-5, -2]) -> -2`]],
+    ["Q27. Best time to buy and sell once", "A finance dashboard analyzes daily prices and allows one buy followed by one sell.", "Return the maximum non-negative profit from one buy/sell pair.", "Track the lowest earlier price and the best profit so far. Time O(n), space O(1).", `static int maxProfit(int[] prices) {
+    int lowest = Integer.MAX_VALUE, best = 0;
+    for (int price : prices) {
+        lowest = Math.min(lowest, price);
+        best = Math.max(best, price - lowest);
+    }
+    return best;
+}`, [`maxProfit([7, 1, 5, 3, 6, 4]) -> 5`, `maxProfit([7, 6, 4]) -> 0`]],
+    ["Q28. Product of array except self", "A pricing service needs each item's product of all other values without using division.", "Return an array where each position is the product of every input except that position.", "Multiply prefix products in a forward pass and suffix products in a backward pass. Time O(n), output space O(n).", `static int[] productExceptSelf(int[] values) {
+    int[] result = new int[values.length];
+    int prefix = 1;
+    for (int i = 0; i < values.length; i++) { result[i] = prefix; prefix *= values[i]; }
+    int suffix = 1;
+    for (int i = values.length - 1; i >= 0; i--) { result[i] *= suffix; suffix *= values[i]; }
+    return result;
+}`, [`productExceptSelf([1, 2, 3, 4]) -> [24, 12, 8, 6]`, `productExceptSelf([2, 0, 3]) -> [0, 6, 0]`]],
+    ["Q29. Find the majority element", "A telemetry report needs the value that occurs more than half the time, if one is guaranteed to exist.", "Return the element that appears more than n/2 times.", "Boyer-Moore voting finds a candidate in O(n) time and O(1) space; verify it if existence is not guaranteed.", `static int majorityElement(int[] values) {
+    int candidate = 0, votes = 0;
+    for (int value : values) {
+        if (votes == 0) candidate = value;
+        votes += value == candidate ? 1 : -1;
+    }
+    return candidate;
+}`, [`majorityElement([2, 2, 1, 2]) -> 2`, `majorityElement([7]) -> 7`]],
+    ["Q30. Find the k most frequent values", "A monitoring dashboard needs the most common error codes in a batch.", "Return up to k values ordered by descending frequency.", "Count with a map and sort entries by count. Time O(n + u log u), where u is unique values.", `static List<Integer> topKFrequent(int[] values, int k) {
+    Map<Integer, Integer> counts = new HashMap<>();
+    for (int value : values) counts.put(value, counts.getOrDefault(value, 0) + 1);
+    return counts.entrySet().stream()
+            .sorted((a, b) -> Integer.compare(b.getValue(), a.getValue()))
+            .limit(k).map(Map.Entry::getKey).collect(Collectors.toList());
+}`, [`topKFrequent([1, 1, 1, 2, 2, 3], 2) -> [1, 2]`, `topKFrequent([4, 4, 5], 1) -> [4]`]],
+    ["Q31. Find the unique intersection of two arrays", "A reconciliation process needs the distinct IDs present in both input batches.", "Return common values without duplicates.", "Put one side in a set and add matches to a linked set. Average time O(n+m).", `static Set<Integer> intersection(int[] first, int[] second) {
+    Set<Integer> available = new HashSet<>();
+    for (int value : first) available.add(value);
+    Set<Integer> result = new LinkedHashSet<>();
+    for (int value : second) if (available.contains(value)) result.add(value);
+    return result;
+}`, [`intersection([1, 2, 2, 3], [2, 2, 4]) -> [2]`, `intersection([1], [5]) -> []`]],
+    ["Q32. Count subarrays whose sum equals k", "A transaction monitor needs the number of contiguous ranges whose total amount equals a target.", "Return the number of contiguous subarrays with sum k.", "Use prefix sums and count how often each prior prefix occurred. Time O(n), space O(n).", `static int countSubarraysWithSum(int[] values, int target) {
+    Map<Integer, Integer> prefixCounts = new HashMap<>();
+    prefixCounts.put(0, 1);
+    int prefix = 0, total = 0;
+    for (int value : values) {
+        prefix += value;
+        total += prefixCounts.getOrDefault(prefix - target, 0);
+        prefixCounts.put(prefix, prefixCounts.getOrDefault(prefix, 0) + 1);
+    }
+    return total;
+}`, [`countSubarraysWithSum([1, 1, 1], 2) -> 2`, `countSubarraysWithSum([1, -1, 1], 1) -> 3`]],
+    ["Q33. Longest consecutive sequence", "A batch processor needs the longest run of consecutive integer IDs, regardless of input order.", "Return the length of the longest consecutive-value sequence.", "Start counting only at values with no predecessor. Average time O(n), space O(n).", `static int longestConsecutive(int[] values) {
+    Set<Integer> numbers = new HashSet<>();
+    for (int value : values) numbers.add(value);
+    int best = 0;
+    for (int value : numbers) {
+        if (!numbers.contains(value - 1)) {
+            int current = value;
+            while (numbers.contains(current)) current++;
+            best = Math.max(best, current - value);
+        }
+    }
+    return best;
+}`, [`longestConsecutive([100, 4, 200, 1, 3, 2]) -> 4`, `longestConsecutive([]) -> 0`]],
+    ["Q34. Sort an array containing only 0, 1, and 2", "A device sends three status levels in arbitrary order; sort them in place without a library sort.", "Reorder the values in ascending order in one pass.", "Use the Dutch national flag low, middle, and high pointers. Time O(n), space O(1).", `static void sortColors(int[] values) {
+    int low = 0, middle = 0, high = values.length - 1;
+    while (middle <= high) {
+        if (values[middle] == 0) swap(values, low++, middle++);
+        else if (values[middle] == 1) middle++;
+        else swap(values, middle, high--);
+    }
+}
+static void swap(int[] values, int a, int b) {
+    int temp = values[a]; values[a] = values[b]; values[b] = temp;
+}`, [`sortColors([2, 0, 2, 1, 1, 0]) -> [0, 0, 1, 1, 2, 2]`, `sortColors([1, 0]) -> [0, 1]`]],
+    ["Q35. Trapping rain water", "A capacity calculator is given bar heights and needs to estimate the water retained between them.", "Return the total trapped units of water between the bars.", "Use left and right pointers and track the maximum height from each side. Time O(n), space O(1).", `static int trappedWater(int[] heights) {
+    int left = 0, right = heights.length - 1, leftMax = 0, rightMax = 0, water = 0;
+    while (left < right) {
+        if (heights[left] < heights[right]) {
+            leftMax = Math.max(leftMax, heights[left]);
+            water += leftMax - heights[left++];
+        } else {
+            rightMax = Math.max(rightMax, heights[right]);
+            water += rightMax - heights[right--];
+        }
+    }
+    return water;
+}`, [`trappedWater([0, 1, 0, 2, 1, 0, 1, 3]) -> 5`, `trappedWater([2, 0, 2]) -> 2`]],
+    ["Q36. Merge overlapping intervals", "A booking service receives time ranges and must combine ranges that overlap.", "Return non-overlapping intervals covering the same time ranges.", "Sort by start time and merge into the last output interval. Time O(n log n).", `static int[][] mergeIntervals(int[][] intervals) {
+    if (intervals.length == 0) return new int[0][];
+    Arrays.sort(intervals, Comparator.comparingInt(interval -> interval[0]));
+    List<int[]> merged = new ArrayList<>();
+    for (int[] interval : intervals) {
+        if (merged.isEmpty() || merged.get(merged.size() - 1)[1] < interval[0])
+            merged.add(interval.clone());
+        else merged.get(merged.size() - 1)[1] =
+                Math.max(merged.get(merged.size() - 1)[1], interval[1]);
+    }
+    return merged.toArray(new int[merged.size()][]);
+}`, [`mergeIntervals([[1, 3], [2, 6], [8, 10]]) -> [[1, 6], [8, 10]]`, `mergeIntervals([[1, 2], [3, 4]]) -> [[1, 2], [3, 4]]`]],
+    ["Q37. Find the kth-largest value", "A ranking service needs the kth-largest score without sorting the entire collection.", "Return the kth-largest value, counting duplicates as separate positions.", "Maintain a min-heap of at most k values. Time O(n log k), space O(k).", `static int kthLargest(int[] values, int k) {
+    PriorityQueue<Integer> smallestFirst = new PriorityQueue<>();
+    for (int value : values) {
+        smallestFirst.offer(value);
+        if (smallestFirst.size() > k) smallestFirst.poll();
+    }
+    return smallestFirst.peek();
+}`, [`kthLargest([3, 2, 1, 5, 6, 4], 2) -> 5`, `kthLargest([7, 7, 8], 2) -> 7`]],
+    ["Q38. Rotate a square matrix 90 degrees clockwise", "An image-processing service needs to rotate an n-by-n pixel matrix in place.", "Modify the square matrix to represent a clockwise 90-degree rotation.", "Transpose the matrix, then reverse each row. Time O(n^2), extra space O(1).", `static void rotateMatrix(int[][] matrix) {
+    int n = matrix.length;
+    for (int row = 0; row < n; row++)
+        for (int col = row + 1; col < n; col++) {
+            int temp = matrix[row][col]; matrix[row][col] = matrix[col][row];
+            matrix[col][row] = temp;
+        }
+    for (int[] row : matrix)
+        for (int left = 0, right = n - 1; left < right; left++, right--) {
+            int temp = row[left]; row[left] = row[right]; row[right] = temp;
+        }
+}`, [`rotateMatrix([[1, 2], [3, 4]]) -> [[3, 1], [4, 2]]`, `rotateMatrix([[1]]) -> [[1]]`]],
+    ["Q39. Traverse a matrix in spiral order", "A report exporter should read a grid from the outside inward in clockwise spiral order.", "Return all matrix elements in spiral order.", "Maintain top, bottom, left, and right boundaries and shrink them after each pass. Time O(rows*cols).", `static List<Integer> spiralOrder(int[][] matrix) {
+    List<Integer> result = new ArrayList<>();
+    int top = 0, bottom = matrix.length - 1, left = 0, right = matrix[0].length - 1;
+    while (top <= bottom && left <= right) {
+        for (int col = left; col <= right; col++) result.add(matrix[top][col]);
+        top++;
+        for (int row = top; row <= bottom; row++) result.add(matrix[row][right]);
+        right--;
+        if (top <= bottom) for (int col = right; col >= left; col--) result.add(matrix[bottom][col]);
+        bottom--;
+        if (left <= right) for (int row = bottom; row >= top; row--) result.add(matrix[row][left]);
+        left++;
+    }
+    return result;
+}`, [`spiralOrder([[1, 2], [3, 4]]) -> [1, 2, 4, 3]`, `spiralOrder([[1, 2, 3]]) -> [1, 2, 3]`]],
+    ["Q40. Search a row-major sorted matrix", "A product catalog stores IDs in a matrix where each row continues the previous row's sorted order.", "Return true if the target occurs in the matrix.", "Treat the matrix as a flattened sorted array and binary-search it. Time O(log(rows*cols)).", `static boolean searchMatrix(int[][] matrix, int target) {
+    if (matrix.length == 0 || matrix[0].length == 0) return false;
+    int cols = matrix[0].length, left = 0, right = matrix.length * cols - 1;
+    while (left <= right) {
+        int middle = left + (right - left) / 2;
+        int value = matrix[middle / cols][middle % cols];
+        if (value == target) return true;
+        if (value < target) left = middle + 1; else right = middle - 1;
+    }
+    return false;
+}`, [`searchMatrix([[1, 3], [5, 7]], 5) -> true`, `searchMatrix([[1, 3], [5, 7]], 4) -> false`]],
+    ["Q41. Remove duplicates from a sorted array", "A sorted customer-ID array should be compacted in place so every ID occurs once.", "Return the new logical length after moving unique values to the beginning.", "Use a write pointer to keep each value that differs from its predecessor. Time O(n), space O(1).", `static int removeSortedDuplicates(int[] values) {
+    if (values.length == 0) return 0;
+    int write = 1;
+    for (int read = 1; read < values.length; read++)
+        if (values[read] != values[read - 1]) values[write++] = values[read];
+    return write;
+}`, [`removeSortedDuplicates([1, 1, 2, 3, 3]) -> length 3, prefix [1, 2, 3]`, `removeSortedDuplicates([]) -> length 0`]],
+    ["Q42. Check for a pair with a given difference", "A fraud rule checks whether two recorded amounts differ by a specified non-negative amount.", "Return true if any pair has absolute difference k.", "Store prior values in a set and test both value-k and value+k using long arithmetic. Average time O(n).", `static boolean hasPairDifference(int[] values, int k) {
+    Set<Long> seen = new HashSet<>();
+    for (int value : values) {
+        long current = value;
+        if (seen.contains(current - k) || seen.contains(current + k)) return true;
+        seen.add(current);
+    }
+    return false;
+}`, [`hasPairDifference([1, 5, 3], 2) -> true`, `hasPairDifference([1, 2, 4], 5) -> false`]],
+    ["Q43. Longest common subsequence length", "A document comparison tool needs the length of the longest sequence shared by two strings without requiring adjacent characters.", "Return the length of their longest common subsequence.", "Use dynamic programming over prefixes. Time O(m*n), space O(m*n).", `static int lcsLength(String first, String second) {
+    int[][] dp = new int[first.length() + 1][second.length() + 1];
+    for (int i = 1; i <= first.length(); i++)
+        for (int j = 1; j <= second.length(); j++)
+            dp[i][j] = first.charAt(i - 1) == second.charAt(j - 1)
+                    ? dp[i - 1][j - 1] + 1 : Math.max(dp[i - 1][j], dp[i][j - 1]);
+    return dp[first.length()][second.length()];
+}`, [`lcsLength("abcde", "ace") -> 3`, `lcsLength("abc", "def") -> 0`]],
+    ["Q44. Minimum coins for an amount", "A billing service must return the fewest coins needed to make an amount, or report that it is impossible.", "Given coin denominations and an amount, return the minimum number of coins or -1.", "Dynamic programming computes each amount from smaller amounts. Time O(amount*coinTypes), space O(amount).", `static int minCoins(int[] coins, int amount) {
+    int[] dp = new int[amount + 1];
+    Arrays.fill(dp, amount + 1);
+    dp[0] = 0;
+    for (int value = 1; value <= amount; value++)
+        for (int coin : coins)
+            if (coin <= value) dp[value] = Math.min(dp[value], dp[value - coin] + 1);
+    return dp[amount] > amount ? -1 : dp[amount];
+}`, [`minCoins([1, 2, 5], 11) -> 3`, `minCoins([2], 3) -> -1`]],
+    ["Q45. Count ways to climb stairs", "A user can climb one or two steps at a time. Calculate the number of distinct ways to reach step n.", "Return the number of ordered step sequences for n steps.", "The recurrence is Fibonacci: ways(n)=ways(n-1)+ways(n-2). Time O(n), space O(1).", `static long climbWays(int n) {
+    if (n <= 2) return n;
+    long previous = 1, current = 2;
+    for (int step = 3; step <= n; step++) {
+        long next = previous + current;
+        previous = current; current = next;
+    }
+    return current;
+}`, [`climbWays(4) -> 5`, `climbWays(1) -> 1`]],
+    ["Q46. Calculate factorial safely", "A billing rule needs the factorial of a small non-negative integer without overflowing a 32-bit value.", "Return n! using an arbitrary-precision integer.", "Multiply BigInteger values iteratively. Time O(n) multiplications.", `static BigInteger factorial(int n) {
+    BigInteger result = BigInteger.ONE;
+    for (int value = 2; value <= n; value++)
+        result = result.multiply(BigInteger.valueOf(value));
+    return result;
+}`, [`factorial(5) -> 120`, `factorial(0) -> 1`]],
+    ["Q47. Generate the nth Fibonacci number", "A service needs the nth Fibonacci value while keeping memory usage constant.", "Return F(n), where F(0)=0 and F(1)=1; assume n is at most 92.", "Iteratively retain only the previous two values. Time O(n), space O(1).", `static long fibonacci(int n) {
+    if (n < 2) return n;
+    long previous = 0, current = 1;
+    for (int i = 2; i <= n; i++) {
+        long next = previous + current;
+        previous = current; current = next;
+    }
+    return current;
+}`, [`fibonacci(10) -> 55`, `fibonacci(0) -> 0`]],
+    ["Q48. Generate all primes up to n", "A scheduling utility needs every prime number up to a configured upper bound.", "Return primes less than or equal to n.", "Use the Sieve of Eratosthenes and mark multiples from p*p. Time O(n log log n), space O(n).", `static List<Integer> primesUpTo(int n) {
+    boolean[] composite = new boolean[n + 1];
+    for (int p = 2; p * p <= n; p++)
+        if (!composite[p]) for (int multiple = p * p; multiple <= n; multiple += p)
+            composite[multiple] = true;
+    List<Integer> primes = new ArrayList<>();
+    for (int value = 2; value <= n; value++) if (!composite[value]) primes.add(value);
+    return primes;
+}`, [`primesUpTo(10) -> [2, 3, 5, 7]`, `primesUpTo(1) -> []`]],
+    ["Q49. Find the greatest common divisor", "A payment service needs to reduce a numerator and denominator by their greatest common divisor.", "Return the non-negative GCD of two integers.", "Apply Euclid's remainder algorithm. Time O(log(min(a,b))).", `static long gcd(long first, long second) {
+    first = Math.abs(first); second = Math.abs(second);
+    while (second != 0) {
+        long remainder = first % second;
+        first = second; second = remainder;
+    }
+    return first;
+}`, [`gcd(54, 24) -> 6`, `gcd(17, 5) -> 1`]],
+    ["Q50. Merge two count maps", "Two independent services return item counts. Combine them by adding counts for matching keys.", "Return a new map containing the sum for each key from both inputs.", "Copy the first map and use Map.merge for each entry of the second. Time O(n+m).", `static Map<String, Integer> mergeCounts(Map<String, Integer> first,
+                                           Map<String, Integer> second) {
+    Map<String, Integer> result = new HashMap<>(first);
+    second.forEach((key, value) -> result.merge(key, value, Integer::sum));
+    return result;
+}`, [`mergeCounts({a=2}, {a=3,b=1}) -> {a=5,b=1}`, `mergeCounts({}, {x=4}) -> {x=4}`]],
+    ["Q51. Count values in a list using streams", "A reporting API should produce a map of product code to number of occurrences.", "Return a frequency map for all list values.", "Use groupingBy with counting, then convert Long counts to Integer if needed. Time O(n).", `static Map<String, Long> listFrequencies(List<String> values) {
+    return values.stream().collect(Collectors.groupingBy(
+            Function.identity(), Collectors.counting()));
+}`, [`listFrequencies(["A", "B", "A"]) -> {A=2, B=1}`, `listFrequencies([]) -> {}`]],
+    ["Q52. Group words by length", "A search index groups terms by their character count for faster lookup.", "Return a map from word length to words of that length.", "Use groupingBy with String::length. Time O(total characters).", `static Map<Integer, List<String>> groupByLength(List<String> words) {
+    return words.stream().collect(Collectors.groupingBy(String::length));
+}`, [`groupByLength(["pen", "book"]) -> {3=[pen], 4=[book]}`, `groupByLength(["a", "to"]) -> {1=[a], 2=[to]}`]],
+    ["Q53. Partition numbers into even and odd", "A batch job separates transaction sequence numbers into even and odd groups.", "Return both groups keyed by true for even and false for odd.", "Use Collectors.partitioningBy; it always produces the two Boolean groups. Time O(n).", `static Map<Boolean, List<Integer>> partitionEvenOdd(List<Integer> values) {
+    return values.stream().collect(Collectors.partitioningBy(value -> value % 2 == 0));
+}`, [`partitionEvenOdd([1, 2, 4]) -> {false=[1], true=[2, 4]}`, `partitionEvenOdd([]) -> {false=[], true=[]}`]],
+    ["Q54. Flatten nested lists", "An API response contains a list of lists of identifiers. Return one flat list in encounter order.", "Combine all child lists into one list.", "Use flatMap to convert each child list to a stream, then collect. Time O(total elements).", `static List<String> flatten(List<List<String>> nested) {
+    return nested.stream().flatMap(List::stream).collect(Collectors.toList());
+}`, [`flatten([["A", "B"], ["C"]]) -> [A, B, C]`, `flatten([[], ["X"]]) -> [X]`]],
+    ["Q55. Convert a list to a map with duplicate-key handling", "An import may contain repeated SKU values. Build a map that counts how often each SKU occurs.", "Return SKU-to-count mappings and handle duplicate keys without throwing.", "Use toMap with a merge function that sums repeated values. Time O(n).", `static Map<String, Integer> skuCounts(List<String> skus) {
+    return skus.stream().collect(Collectors.toMap(
+            Function.identity(), sku -> 1, Integer::sum));
+}`, [`skuCounts(["A", "B", "A"]) -> {A=2, B=1}`, `skuCounts(["X"]) -> {X=1}`]],
+    ["Q56. Join names for a display string", "A receipt should display product names separated by commas with a prefix and suffix.", "Join the strings as one formatted display value.", "Use Collectors.joining with delimiter, prefix, and suffix. Time O(total characters).", `static String joinNames(List<String> names) {
+    return names.stream().collect(Collectors.joining(", ", "Items: ", "."));
+}`, [`joinNames(["Pen", "Book"]) -> "Items: Pen, Book."`, `joinNames([]) -> "Items: ."`]],
+    ["Q57. Sort a map by its values", "A dashboard needs categories ordered by descending count, with key order as a deterministic tie-breaker.", "Return a LinkedHashMap ordered by value descending then key ascending.", "Stream the entries, sort with a comparator, and collect into LinkedHashMap. Time O(n log n).", `static Map<String, Integer> sortByCount(Map<String, Integer> counts) {
+    return counts.entrySet().stream()
+            .sorted(Map.Entry.<String, Integer>comparingByValue().reversed()
+                    .thenComparing(Map.Entry.comparingByKey()))
+            .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue,
+                    (a, b) -> a, LinkedHashMap::new));
+}`, [`sortByCount({b=2,a=2,c=5}) -> {c=5,a=2,b=2}`, `sortByCount({x=1}) -> {x=1}`]],
+    ["Q58. Find the second-highest distinct salary", "An HR report needs the second-highest distinct salary from a list of employee salaries.", "Return an Optional containing the second-highest distinct value.", "Remove duplicates, sort descending, skip the highest, and return the next value. Time O(n log n).", `static Optional<Integer> secondHighestSalary(List<Integer> salaries) {
+    return salaries.stream().distinct().sorted(Comparator.reverseOrder())
+            .skip(1).findFirst();
+}`, [`secondHighestSalary([80000, 90000, 90000]) -> Optional[80000]`, `secondHighestSalary([50000]) -> Optional.empty`]],
+    ["Q59. Implement an LRU cache", "An application needs a fixed-capacity cache that evicts the least recently used entry.", "Support get and put with O(1) average operations and a configurable capacity.", "Extend access-ordered LinkedHashMap and remove the eldest entry when over capacity.", `static class LruCache<K, V> extends LinkedHashMap<K, V> {
+    private final int capacity;
+    LruCache(int capacity) {
+        super(capacity, 0.75f, true);
+        this.capacity = capacity;
+    }
+    protected boolean removeEldestEntry(Map.Entry<K, V> eldest) {
+        return size() > capacity;
+    }
+}`, [`capacity=2; put(A,1), put(B,2), get(A), put(C,3) -> B is evicted`, `capacity=1; put(X,7), get(X) -> 7`]],
+    ["Q60. Count parallel events safely", "Multiple worker tasks increment a shared request counter. Avoid lost updates under concurrency.", "Return the total number of increments after parallel work completes.", "LongAdder is designed for high-contention counters. Parallel range processing is O(n).", `static long countParallelEvents(int total) {
+    LongAdder counter = new LongAdder();
+    IntStream.range(0, total).parallel().forEach(i -> counter.increment());
+    return counter.sum();
+}`, [`countParallelEvents(1000) -> 1000`, `countParallelEvents(0) -> 0`]],
+    ["Q61. Combine asynchronous service results", "A pricing endpoint fetches two independent integer values asynchronously and needs their sum.", "Return a CompletableFuture that completes with the sum of both results.", "Run independent suppliers asynchronously and combine their futures without blocking the caller.", `static CompletableFuture<Integer> sumAsync(
+        Supplier<Integer> first, Supplier<Integer> second) {
+    CompletableFuture<Integer> a = CompletableFuture.supplyAsync(first);
+    CompletableFuture<Integer> b = CompletableFuture.supplyAsync(second);
+    return a.thenCombine(b, Integer::sum);
+}`, [`sumAsync(() -> 10, () -> 20).join() -> 30`, `sumAsync(() -> 0, () -> 5).join() -> 5`]],
+    ["Q62. Use a bounded producer-consumer queue", "A producer and consumer exchange work items while the queue limits memory usage.", "Use a thread-safe bounded queue so producers block when it is full and consumers wait when it is empty.", "ArrayBlockingQueue provides bounded capacity and safe blocking put/take operations.", `static int transferOneItem() throws InterruptedException {
+    BlockingQueue<Integer> queue = new ArrayBlockingQueue<>(2);
+    Thread producer = new Thread(() -> {
+        try { queue.put(42); }
+        catch (InterruptedException ex) { Thread.currentThread().interrupt(); }
+    });
+    producer.start();
+    int item = queue.take();
+    producer.join();
+    return item;
+}`, [`transferOneItem() -> 42`, `new ArrayBlockingQueue<>(2) -> capacity is limited to 2`]],
+    ["Q63. Reverse a singly linked list", "A service maintains a singly linked chain of jobs and needs to reverse the links in place.", "Return the new head of the reversed list.", "Iteratively redirect each next pointer while retaining the next node. Time O(n), space O(1).", `static class ListNode {
+    int value; ListNode next;
+    ListNode(int value) { this.value = value; }
+}
+static ListNode reverseList(ListNode head) {
+    ListNode previous = null, current = head;
+    while (current != null) {
+        ListNode next = current.next;
+        current.next = previous;
+        previous = current;
+        current = next;
+    }
+    return previous;
+}`, [`1 -> 2 -> 3 becomes 3 -> 2 -> 1`, `null becomes null`]],
+    ["Q64. Detect a cycle in a linked list", "A workflow inspector should detect whether a corrupted linked list loops back to an earlier node.", "Return true when the list contains a cycle.", "Use Floyd's slow and fast pointers. Time O(n), space O(1).", `static class ListNode {
+    int value; ListNode next;
+    ListNode(int value) { this.value = value; }
+}
+static boolean hasCycle(ListNode head) {
+    ListNode slow = head, fast = head;
+    while (fast != null && fast.next != null) {
+        slow = slow.next;
+        fast = fast.next.next;
+        if (slow == fast) return true;
+    }
+    return false;
+}`, [`1 -> 2 -> 3 -> 2 -> ... returns true`, `1 -> 2 -> null returns false`]],
+    ["Q65. Find the maximum depth of a binary tree", "A category service needs the maximum number of nodes from the root to any leaf.", "Return the number of nodes on the longest root-to-leaf path; an empty tree has depth zero.", "Recursively take one plus the greater depth of the left and right subtrees. Time O(n).", `static class TreeNode {
+    int value; TreeNode left, right;
+    TreeNode(int value) { this.value = value; }
+}
+static int maxDepth(TreeNode root) {
+    if (root == null) return 0;
+    return 1 + Math.max(maxDepth(root.left), maxDepth(root.right));
+}`, [`maxDepth(root of 1 -> children 2,3) -> 2`, `maxDepth(null) -> 0`]
+    ]].map(([title, prompt, task, approach, solution, examples]) => ({
+        interview: `<b>${title}</b><br>${prompt}`,
+        definition: `<b>Task:</b> ${task}`,
+        text1: `<b>${title}</b><br><b>Approach:</b> ${approach}`,
+        code1: `${solution}
+
+// --------------- Ex1 : ---------------
+// ${examples[0]}
+
+// --------------- Ex2 : ---------------
+// ${examples[1]}`
+    }));
+
 export const javaData = {
     javaNote: [
         {
@@ -6546,6 +7094,1324 @@ public class ZomatoWebhookServer {
 //     }
 // }
 // Expected server output: "Order ZOM123 marked PAID" once, then 3 job lines. The second send is ignored.`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "Java Streams",
+            note: [
+                {
+                    interview: `In an order-processing system, I use <b>filter()</b> to keep only orders that match a condition, such as paid orders. It is an intermediate operation, so it returns another stream and is usually followed by a terminal operation.`,
+                    definition: `<b>filter(Predicate)</b> keeps the stream elements for which the supplied condition returns true.`,
+                    text1: `<b>filter() - Keep matching elements</b>
+Use <b>filter</b> when a collection needs to be narrowed down without changing the matching elements. It is <b>lazy</b> and <b>does not modify the original collection</b>.`,
+                    code1: `// --------------- Ex1 : ---------------
+List<Integer> paidOrderAmounts = Arrays.asList(1200, 0, 850, 0);
+
+List<Integer> paidOrders = paidOrderAmounts.stream()
+        .filter(amount -> amount > 0)
+        .collect(Collectors.toList());
+
+System.out.println(paidOrders); // [1200, 850]
+
+// --------------- Ex2 : ---------------
+List<Integer> orderAmounts = Arrays.asList(1200, 2500, 800);
+List<Integer> largeOrders = orderAmounts.stream()
+        .filter(amount -> amount >= 1000)
+        .collect(Collectors.toList());
+System.out.println(largeOrders); // [1200, 2500]`
+                },
+                {
+                    interview: `I use <b>map()</b> when I need to transform each item, for example converting customer names to uppercase or extracting an order ID. It produces one output value for each input value.`,
+                    definition: `<b>map(Function)</b> applies a one-to-one transformation to every stream element.`,
+                    text1: `<b>map() - Transform each element</b>
+map is an <b>intermediate operation</b>. The function <b>changes the shape or value</b> of each element, while the <b>number of elements stays the same</b> unless a later operation filters them.`,
+                    code1: `// --------------- Ex1 : ---------------
+List<String> customerNames = Arrays.asList("Asha", "Ravi");
+
+List<String> displayNames = customerNames.stream()
+        .map(name -> name.toUpperCase())
+        .collect(Collectors.toList());
+
+System.out.println(displayNames); // [ASHA, RAVI]
+
+// --------------- Ex2 : ---------------
+List<Integer> productPrices = Arrays.asList(25, 80);
+List<String> priceLabels = productPrices.stream()
+        .map(price -> "$" + price)
+        .collect(Collectors.toList());
+System.out.println(priceLabels); // [$25, $80]`
+                },
+                {
+                    interview: `I use <b>flatMap()</b> when each item can contain multiple values, such as a customer with a list of order IDs. It maps each item to a stream and flattens those streams into one stream.`,
+                    definition: `<b>flatMap(Function)</b> transforms each element into a stream and combines the resulting streams into one flat stream.`,
+                    text1: `<b>flatMap() - Flatten nested streams</b>
+Unlike <b>map</b>, which would produce a nested structure such as a list of lists, <b>flatMap</b> is useful for processing all child elements as <b>one sequence</b>.`,
+                    code1: `// --------------- Ex1 : ---------------
+List<List<String>> orderIdsByCustomer = Arrays.asList(
+        Arrays.asList("O-101", "O-102"),
+        Arrays.asList("O-201"));
+
+List<String> allOrderIds = orderIdsByCustomer.stream()
+        .flatMap(customerOrders -> customerOrders.stream())
+        .collect(Collectors.toList());
+
+System.out.println(allOrderIds); // [O-101, O-102, O-201]
+
+// --------------- Ex2 : ---------------
+List<List<String>> tagsByProduct = Arrays.asList(
+        Arrays.asList("new", "sale"), Arrays.asList("popular"));
+List<String> allTags = tagsByProduct.stream()
+        .flatMap(tags -> tags.stream())
+        .collect(Collectors.toList());
+System.out.println(allTags); // [new, sale, popular]`
+                },
+                {
+                    interview: `I use <b>sorted()</b> to present results in a predictable order, such as showing product prices from lowest to highest. For custom ordering, I provide a Comparator.`,
+                    definition: `<b>sorted()</b> returns a stream ordered by natural order, or by a supplied <b>Comparator</b>.`,
+                    text1: `<b>sorted() - Order the results</b>
+<b>sorted is an intermediate operation</b>. Natural ordering requires elements to be comparable; a <b>Comparator</b> lets the application define a <b>business-specific order</b>.`,
+                    code1: `// --------------- Ex1 : ---------------
+List<Integer> prices = Arrays.asList(900, 250, 600);
+
+List<Integer> sortedPrices = prices.stream()
+        .sorted()
+        .collect(Collectors.toList());
+
+System.out.println(sortedPrices); // [250, 600, 900]
+
+// --------------- Ex2 : ---------------
+List<Integer> productIds = Arrays.asList(12, 45, 28);
+List<Integer> descendingIds = productIds.stream()
+        .sorted(Comparator.reverseOrder())
+        .collect(Collectors.toList());
+System.out.println(descendingIds); // [45, 28, 12]`
+                },
+                {
+                    interview: `I use <b>distinct()</b> to remove duplicate values, for example showing each product category only once. It determines duplicates using equals() and hashCode().`,
+                    definition: `<b>distinct()</b> returns a stream containing only distinct elements.`,
+                    text1: `<b>distinct() - Remove duplicates</b>
+<b>distinct is an intermediate operation</b>. For ordered streams it <b>preserves the first occurrence order</b>. For custom objects, implement <b>equals() and hashCode()</b> consistently for the desired notion of equality.`,
+                    code1: `// --------------- Ex1 : ---------------
+List<String> categories = Arrays.asList(
+        "Books", "Games", "Books", "Music");
+
+List<String> uniqueCategories = categories.stream()
+        .distinct()
+        .collect(Collectors.toList());
+
+System.out.println(uniqueCategories); // [Books, Games, Music]
+
+// --------------- Ex2 : ---------------
+List<Integer> scannedIds = Arrays.asList(101, 102, 101, 103);
+List<Integer> uniqueIds = scannedIds.stream()
+        .distinct()
+        .collect(Collectors.toList());
+System.out.println(uniqueIds); // [101, 102, 103]`
+                },
+                {
+                    interview: `I use <b>reduce()</b> when I need to combine stream values into one result, such as calculating a total. I provide an identity value and an associative combining operation.`,
+                    definition: `<b>reduce(identity, accumulator)</b> repeatedly combines elements and returns one result.`,
+                    text1: `<b>reduce() - Combine values into one result</b>
+<b>reduce is a terminal operation</b>. The <b>identity</b> is the starting value and should be a valid neutral value for the operation (for example, 0 for addition). For ordinary numeric totals, <b>mapToInt().sum()</b> can also be clearer.`,
+                    code1: `// --------------- Ex1 : ---------------
+List<Integer> orderAmounts = Arrays.asList(120, 80, 200);
+
+int total = orderAmounts.stream()
+        .reduce(0, (subtotal, amount) -> subtotal + amount);
+
+System.out.println(total); // 400
+
+// --------------- Ex2 : ---------------
+List<Integer> quantities = Arrays.asList(2, 3, 4);
+int combinations = quantities.stream()
+        .reduce(1, (product, quantity) -> product * quantity);
+System.out.println(combinations); // 24`
+                },
+                {
+                    interview: `I use <b>groupingBy()</b> to organize records by a key, such as grouping orders by status or employees by department. The result is a Map whose values are collections by default.`,
+                    definition: `<b>Collectors.groupingBy(classifier)</b> groups stream elements by the key returned from the classifier function.`,
+                    text1: `<b>Collectors.groupingBy() - Group by a key</b>
+<b>groupingBy</b> is a downstream collector used with <b>collect()</b>. It can be combined with collectors such as <b>counting(), mapping(), or summingInt()</b> to aggregate each group.`,
+                    code1: `// --------------- Ex1 : ---------------
+List<String> orderStatuses = Arrays.asList(
+        "PAID", "PENDING", "PAID", "CANCELLED");
+
+Map<String, List<String>> ordersByStatus = orderStatuses.stream()
+        .collect(Collectors.groupingBy(status -> status));
+
+System.out.println(ordersByStatus.get("PAID")); // [PAID, PAID]
+
+// --------------- Ex2 : ---------------
+List<String> statuses = Arrays.asList("PAID", "PENDING", "PAID");
+Map<String, Long> statusCounts = statuses.stream()
+        .collect(Collectors.groupingBy(status -> status, Collectors.counting()));
+System.out.println(statusCounts); // {PAID=2, PENDING=1}`
+                },
+                {
+                    interview: `I use <b>partitioningBy()</b> when I need exactly two groups based on a yes-or-no condition, for example separating orders above a minimum value from the rest.`,
+                    definition: `<b>Collectors.partitioningBy(predicate)</b> partitions elements into a Map with Boolean keys: true and false.`,
+                    text1: `<b>Collectors.partitioningBy() - Split into two groups</b>
+Unlike groupingBy, which can create many groups, <b>partitioningBy</b> <b>always represents both predicate outcomes</b>. Each value is a list by default, or can be produced with a <b>downstream collector</b>.`,
+                    code1: `// --------------- Ex1 : ---------------
+List<Integer> orderAmounts = Arrays.asList(120, 650, 300, 900);
+
+Map<Boolean, List<Integer>> orderGroups = orderAmounts.stream()
+        .collect(Collectors.partitioningBy(amount -> amount >= 500));
+
+System.out.println(orderGroups.get(true));  // [650, 900]
+System.out.println(orderGroups.get(false)); // [120, 300]
+
+// --------------- Ex2 : ---------------
+List<Integer> amounts = Arrays.asList(200, 700, 900);
+Map<Boolean, Long> amountCounts = amounts.stream()
+        .collect(Collectors.partitioningBy(amount -> amount >= 500,
+                Collectors.counting()));
+System.out.println(amountCounts); // {false=1, true=2}`
+                },
+                {
+                    interview: `I use <b>anyMatch()</b> to check whether at least one item meets a condition, such as whether any order needs urgent processing. It can stop as soon as it finds a match.`,
+                    definition: `<b>anyMatch(Predicate)</b> is a short-circuiting terminal operation that returns true if any element matches the predicate.`,
+                    text1: `<b>anyMatch() - Check whether any element matches</b>
+<b>anyMatch returns false for an empty stream</b>. Because it <b>short-circuits</b>, it does not necessarily evaluate the predicate for every element.`,
+                    code1: `// --------------- Ex1 : ---------------
+List<String> orderStatuses = Arrays.asList("PAID", "PENDING");
+
+boolean hasPendingOrder = orderStatuses.stream()
+        .anyMatch(status -> status.equals("PENDING"));
+
+System.out.println(hasPendingOrder); // true
+
+// --------------- Ex2 : ---------------
+List<Integer> balances = Arrays.asList(120, 450, 900);
+boolean hasLargeBalance = balances.stream()
+        .anyMatch(balance -> balance > 800);
+System.out.println(hasLargeBalance); // true`
+                },
+                {
+                    interview: `I use <b>allMatch()</b> to validate that every item satisfies a rule, such as confirming every cart item has a positive quantity. It stops early when an item fails.`,
+                    definition: `<b>allMatch(Predicate)</b> is a short-circuiting terminal operation that returns true when all elements match the predicate.`,
+                    text1: `<b>allMatch() - Check whether every element matches</b>
+<b>allMatch returns true for an empty stream</b> (vacuous truth). For non-empty streams it <b>returns false as soon as the predicate fails</b> for an element.`,
+                    code1: `// --------------- Ex1 : ---------------
+List<Integer> quantities = Arrays.asList(1, 3, 2);
+
+boolean allQuantitiesValid = quantities.stream()
+        .allMatch(quantity -> quantity > 0);
+
+System.out.println(allQuantitiesValid); // true
+
+// --------------- Ex2 : ---------------
+List<Integer> ratings = Arrays.asList(4, 5, 3);
+boolean allRatingsValid = ratings.stream()
+        .allMatch(rating -> rating >= 3);
+System.out.println(allRatingsValid); // true`
+                },
+                {
+                    interview: `I use <b>noneMatch()</b> to confirm that no item violates a rule, such as checking that a batch contains no cancelled orders. It short-circuits when a match is found.`,
+                    definition: `<b>noneMatch(Predicate)</b> is a short-circuiting terminal operation that returns true if no elements match the predicate.`,
+                    text1: `<b>noneMatch() - Check whether no element matches</b>
+<b>noneMatch returns true for an empty stream</b>. It is useful for <b>negative checks</b> and is equivalent to asking whether the predicate matches zero elements.`,
+                    code1: `// --------------- Ex1 : ---------------
+List<String> orderStatuses = Arrays.asList("PAID", "SHIPPED");
+
+boolean hasNoCancelledOrders = orderStatuses.stream()
+        .noneMatch(status -> status.equals("CANCELLED"));
+
+System.out.println(hasNoCancelledOrders); // true
+
+// --------------- Ex2 : ---------------
+List<String> paymentStatuses = Arrays.asList("PAID", "PENDING");
+boolean noFailures = paymentStatuses.stream()
+        .noneMatch(status -> status.equals("FAILED"));
+System.out.println(noFailures); // true`
+                },
+                {
+                    interview: `I use <b>findFirst()</b> when the first matching item in encounter order matters, such as selecting the first available delivery slot. It returns an Optional because there may be no match.`,
+                    definition: `<b>findFirst()</b> is a short-circuiting terminal operation that returns an Optional containing the first element, or an empty Optional.`,
+                    text1: `<b>findFirst() - Get the first matching element</b>
+On an ordered stream, <b>findFirst respects encounter order</b>, including for parallel streams. It is useful with filter() when selecting the first item that meets a condition.`,
+                    code1: `// --------------- Ex1 : ---------------
+List<String> deliverySlots = Arrays.asList(
+        "FULL", "09:00", "11:00");
+
+Optional<String> firstAvailableSlot = deliverySlots.stream()
+        .filter(slot -> !slot.equals("FULL"))
+        .findFirst();
+
+System.out.println(firstAvailableSlot.orElse("No slot")); // 09:00
+
+// --------------- Ex2 : ---------------
+List<Integer> deliveryMinutes = Arrays.asList(0, 35, 50);
+Optional<Integer> firstAvailable = deliveryMinutes.stream()
+        .filter(minutes -> minutes > 0)
+        .findFirst();
+System.out.println(firstAvailable.orElse(-1)); // 35`
+                },
+                {
+                    interview: `I use <b>findAny()</b> when any matching result is acceptable, for example retrieving one eligible record from a parallel search. It returns an Optional and may be more flexible than findFirst().`,
+                    definition: `<b>findAny()</b> is a short-circuiting terminal operation that returns an Optional containing some element, or an empty Optional.`,
+                    text1: `<b>findAny() - Get any matching element</b>
+For sequential streams <b>findAny</b> often returns the first encountered match, but that is <b>not guaranteed</b>. In parallel processing, the selected matching element <b>may vary between runs</b>.`,
+                    code1: `// --------------- Ex1 : ---------------
+List<String> availableSlots = Arrays.asList("09:00", "11:00", "14:00");
+
+Optional<String> oneAvailableSlot = availableSlots.stream()
+        .filter(slot -> !slot.isEmpty())
+        .findAny();
+
+System.out.println(oneAvailableSlot.orElse("No slot")); // one available slot
+
+// --------------- Ex2 : ---------------
+List<String> eligibleIds = Arrays.asList("C-10", "C-20", "X-30");
+Optional<String> oneEligibleId = eligibleIds.parallelStream()
+        .filter(id -> id.startsWith("C-"))
+        .findAny();
+System.out.println(oneEligibleId.orElse("None")); // C-10 or C-20`
+                },
+                {
+                    interview: `I use <b>max()</b> to select the greatest value according to natural order or a Comparator, such as finding the highest order amount. It returns an Optional because the stream could be empty.`,
+                    definition: `<b>max(Comparator)</b> is a terminal operation that returns the maximum stream element according to the supplied Comparator.`,
+                    text1: `<b>max() - Find the greatest element</b>
+Provide a <b>Comparator</b> when the natural ordering does not match the business rule. Handle the <b>Optional</b> result so an empty input is represented safely.`,
+                    code1: `// --------------- Ex1 : ---------------
+List<Integer> orderAmounts = Arrays.asList(120, 650, 300);
+
+Optional<Integer> largestOrder = orderAmounts.stream()
+        .max(Comparator.naturalOrder());
+
+System.out.println(largestOrder.orElse(0)); // 650
+
+// --------------- Ex2 : ---------------
+List<String> namesForMax = Arrays.asList("Pen", "Notebook", "Bag");
+Optional<String> longestName = namesForMax.stream()
+        .max(Comparator.comparingInt(name -> name.length()));
+System.out.println(longestName.orElse("None")); // Notebook`
+                },
+                {
+                    interview: `I use <b>min()</b> to find the smallest value according to natural order or a Comparator, such as choosing the lowest-priced eligible product. It returns an Optional for the empty-stream case.`,
+                    definition: `<b>min(Comparator)</b> is a terminal operation that returns the minimum stream element according to the supplied Comparator.`,
+                    text1: `<b>min() - Find the smallest element</b>
+min uses the same <b>Comparator</b> ordering as sorted(). It <b>does not sort the whole stream</b>; it returns only the <b>smallest element</b> found.`,
+                    code1: `// --------------- Ex1 : ---------------
+List<Integer> deliveryFees = Arrays.asList(75, 25, 50);
+
+Optional<Integer> lowestFee = deliveryFees.stream()
+        .min(Comparator.naturalOrder());
+
+System.out.println(lowestFee.orElse(0)); // 25
+
+// --------------- Ex2 : ---------------
+List<String> productNames = Arrays.asList("Pen", "Notebook", "Bag");
+Optional<String> shortestName = productNames.stream()
+        .min(Comparator.comparingInt(name -> name.length()));
+System.out.println(shortestName.orElse("None")); // Pen`
+                },
+                {
+                    interview: `I use <b>Collectors.toMap()</b> to build a lookup map, such as mapping each product ID to its name. If keys can repeat, I provide a merge function to define how duplicate-key values are combined.`,
+                    definition: `<b>Collectors.toMap(keyMapper, valueMapper)</b> collects stream elements into a Map using functions to create each key and value.`,
+                    text1: `<b>Collectors.toMap() - Create a lookup map</b>
+The two-argument overload <b>throws IllegalStateException</b> if duplicate keys occur. Use the overload with a <b>merge function</b> when duplicates are valid, and optionally provide a <b>map supplier</b> when a specific map type is needed.`,
+                    code1: `// --------------- Ex1 : ---------------
+List<String> productIds = Arrays.asList("P-10", "P-20", "P-10");
+
+Map<String, Integer> occurrences = productIds.stream()
+        .collect(Collectors.toMap(
+                id -> id,
+                id -> 1,
+                (existingCount, newCount) -> existingCount + newCount));
+
+System.out.println(occurrences); // {P-10=2, P-20=1}
+
+// --------------- Ex2 : ---------------
+List<String> uniqueProductIds = Arrays.asList("P-10", "P-20");
+Map<String, Integer> idLengths = uniqueProductIds.stream()
+        .collect(Collectors.toMap(id -> id, id -> id.length()));
+System.out.println(idLengths); // {P-10=4, P-20=4}`
+                },
+                {
+                    interview: `I use <b>Collectors.joining()</b> to combine strings into a single display value, such as formatting product names for a receipt. It can add a delimiter, prefix, and suffix.`,
+                    definition: `<b>Collectors.joining()</b> collects CharSequence elements into one String, optionally using a delimiter, prefix, and suffix.`,
+                    text1: `<b>Collectors.joining() - Join strings</b>
+joining is a <b>downstream collector</b> used with collect(). It is convenient for <b>display formatting</b>; for structured data such as JSON, use a <b>proper serializer</b> instead of manually joining values.`,
+                    code1: `// --------------- Ex1 : ---------------
+List<String> productNames = Arrays.asList("Notebook", "Pen", "Bag");
+
+String receiptItems = productNames.stream()
+        .collect(Collectors.joining(", ", "Items: ", "."));
+
+System.out.println(receiptItems); // Items: Notebook, Pen, Bag.
+
+// --------------- Ex2 : ---------------
+List<String> namesForJoining = Arrays.asList("Notebook", "Pen", "Bag");
+String searchText = namesForJoining.stream()
+        .collect(Collectors.joining(" | "));
+System.out.println(searchText); // Notebook | Pen | Bag`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "Java Coding Interview Questions - 4 Years Experience",
+            note: javaCodingInterviewQuestions
+        },
+        {
+            id: 1,
+            title: "Senior Java Stream Coding Questions - 4 Years Experience",
+            note: [
+                {
+                    interview: `<b>Q01. Filter paid orders</b><br>An order service stores paid, pending, and cancelled orders. Return only orders that can be sent to fulfillment.`,
+                    definition: `<b>Task:</b> Given Order objects with a status, return a list containing only orders whose status is PAID.`,
+                    text1: `<b>Approach:</b> Use filter with a predicate and collect the matching values. Streams do not mutate the source list; this pipeline is lazy until collection.`,
+                    code1: `// Assume Order has getStatus().
+List<Order> paid = orders.stream()
+        .filter(order -> order.getStatus() == Status.PAID)
+        .collect(Collectors.toList());
+
+// --------------- Ex1 : ---------------
+// [PAID, PENDING, PAID] -> [PAID, PAID]
+
+// --------------- Ex2 : ---------------
+// [] -> []`
+                },
+                {
+                    interview: `<b>Q02. Map order entities to response DTOs</b><br>An API should expose only order ID and amount instead of returning persistence entities.`,
+                    definition: `<b>Task:</b> Transform each Order into an OrderSummary while preserving encounter order.`,
+                    text1: `<b>Approach:</b> Use map for the one-to-one transformation. Keep mapping logic side-effect-free so it remains safe in a parallel pipeline.`,
+                    code1: `List<OrderSummary> summaries = orders.stream()
+        .map(order -> new OrderSummary(order.getId(), order.getAmount()))
+        .collect(Collectors.toList());
+
+// --------------- Ex1 : ---------------
+// [(id=10, amount=25), (id=11, amount=40)] -> [(10,25), (11,40)]
+
+// --------------- Ex2 : ---------------
+// [] -> []`
+                },
+                {
+                    interview: `<b>Q03. Flatten order line items</b><br>A report needs one stream of every item across all customer orders.`,
+                    definition: `<b>Task:</b> Convert List&lt;Order&gt; where each order has a list of items into one List&lt;OrderItem&gt;.`,
+                    text1: `<b>Approach:</b> Use flatMap to map each order to its item stream and flatten the nested streams. The result contains all items in encounter order.`,
+                    code1: `List<OrderItem> items = orders.stream()
+        .flatMap(order -> order.getItems().stream())
+        .collect(Collectors.toList());
+
+// --------------- Ex1 : ---------------
+// [[A, B], [C]] -> [A, B, C]
+
+// --------------- Ex2 : ---------------
+// [[], [X]] -> [X]`
+                },
+                {
+                    interview: `<b>Q04. Find distinct product categories</b><br>A product page should show each category once, preserving the first-seen order.`,
+                    definition: `<b>Task:</b> Return unique category names from a list of products.`,
+                    text1: `<b>Approach:</b> Map to the category and use distinct. For custom objects, distinct relies on equals() and hashCode(); mapping to a key is often clearer.`,
+                    code1: `List<String> categories = products.stream()
+        .map(Product::getCategory)
+        .distinct()
+        .collect(Collectors.toList());
+
+// --------------- Ex1 : ---------------
+// [Books, Games, Books] -> [Books, Games]
+
+// --------------- Ex2 : ---------------
+// [Music, Music] -> [Music]`
+                },
+                {
+                    interview: `<b>Q05. Sort products by price then name</b><br>A catalog must sort products from cheapest to most expensive and use the name as a tie-breaker.`,
+                    definition: `<b>Task:</b> Return products ordered by ascending price, then ascending product name.`,
+                    text1: `<b>Approach:</b> Compose comparators with thenComparing. Use comparingDouble for a numeric price and avoid subtraction-based comparators because subtraction can overflow.`,
+                    code1: `List<Product> sorted = products.stream()
+        .sorted(Comparator.comparingDouble(Product::getPrice)
+                .thenComparing(Product::getName))
+        .collect(Collectors.toList());
+
+// --------------- Ex1 : ---------------
+// [(Pen,2), (Bag,2), (Book,5)] -> [(Bag,2), (Pen,2), (Book,5)]
+
+// --------------- Ex2 : ---------------
+// [] -> []`
+                },
+                {
+                    interview: `<b>Q06. Group employees by department</b><br>An HR report needs each department mapped to its employees.`,
+                    definition: `<b>Task:</b> Return Map&lt;String, List&lt;Employee&gt;&gt; grouped by department name.`,
+                    text1: `<b>Approach:</b> Use groupingBy with the department classifier. The default downstream collector stores each group as a List.`,
+                    code1: `Map<String, List<Employee>> byDepartment = employees.stream()
+        .collect(Collectors.groupingBy(Employee::getDepartment));
+
+// --------------- Ex1 : ---------------
+// [Ada/Engineering, Lin/Support] -> {Engineering=[Ada], Support=[Lin]}
+
+// --------------- Ex2 : ---------------
+// [] -> {}`
+                },
+                {
+                    interview: `<b>Q07. Count orders by status</b><br>A dashboard needs the number of orders in each processing state.`,
+                    definition: `<b>Task:</b> Return a status-to-count map without first building lists for each status.`,
+                    text1: `<b>Approach:</b> Use groupingBy with counting as the downstream collector. This directly aggregates each group to a Long count.`,
+                    code1: `Map<Status, Long> counts = orders.stream()
+        .collect(Collectors.groupingBy(Order::getStatus, Collectors.counting()));
+
+// --------------- Ex1 : ---------------
+// [PAID, PAID, NEW] -> {PAID=2, NEW=1}
+
+// --------------- Ex2 : ---------------
+// [] -> {}`
+                },
+                {
+                    interview: `<b>Q08. Calculate average salary by department</b><br>A compensation report needs each department's mean salary.`,
+                    definition: `<b>Task:</b> Return Map&lt;String, Double&gt; containing each department's average salary.`,
+                    text1: `<b>Approach:</b> Group by department and use averagingDouble downstream. If no employees exist, the result is an empty map rather than a fabricated average.`,
+                    code1: `Map<String, Double> averageSalary = employees.stream()
+        .collect(Collectors.groupingBy(Employee::getDepartment,
+                Collectors.averagingDouble(Employee::getSalary)));
+
+// --------------- Ex1 : ---------------
+// Engineering salaries [80, 100] -> Engineering=90.0
+
+// --------------- Ex2 : ---------------
+// [] -> {}`
+                },
+                {
+                    interview: `<b>Q09. Sum revenue by product category</b><br>A finance service needs total sales amount for each category.`,
+                    definition: `<b>Task:</b> Group order lines by category and sum their line totals.`,
+                    text1: `<b>Approach:</b> Use groupingBy with summingDouble. Keep currency in integer minor units in production to avoid floating-point rounding.`,
+                    code1: `Map<String, Double> revenueByCategory = orderItems.stream()
+        .collect(Collectors.groupingBy(OrderItem::getCategory,
+                Collectors.summingDouble(OrderItem::getLineTotal)));
+
+// --------------- Ex1 : ---------------
+// Books [10, 15], Games [8] -> {Books=25.0, Games=8.0}
+
+// --------------- Ex2 : ---------------
+// [] -> {}`
+                },
+                {
+                    interview: `<b>Q10. Find the highest-paid employee per department</b><br>An HR endpoint needs one highest-paid employee for every department.`,
+                    definition: `<b>Task:</b> Return a map from department to its employee with the maximum salary.`,
+                    text1: `<b>Approach:</b> Combine groupingBy with maxBy and a salary comparator. The value is Optional because a maximum may be absent for an empty group.`,
+                    code1: `Map<String, Optional<Employee>> highestByDepartment = employees.stream()
+        .collect(Collectors.groupingBy(Employee::getDepartment,
+                Collectors.maxBy(Comparator.comparingDouble(Employee::getSalary))));
+
+// --------------- Ex1 : ---------------
+// Engineering [80, 100] -> Engineering=employee earning 100
+
+// --------------- Ex2 : ---------------
+// [] -> {}`
+                },
+                {
+                    interview: `<b>Q11. Find the second-highest distinct salary</b><br>A payroll report should return the second salary level, not the second employee after sorting.`,
+                    definition: `<b>Task:</b> Return the second-highest distinct salary as an OptionalDouble.`,
+                    text1: `<b>Approach:</b> Map to primitive doubles, remove duplicate salary values, sort descending, skip the highest, and select the next. Sorting costs O(n log n).`,
+                    code1: `OptionalDouble secondSalary = employees.stream()
+        .mapToDouble(Employee::getSalary)
+        .distinct()
+        .boxed()
+        .sorted(Comparator.reverseOrder())
+        .skip(1)
+        .mapToDouble(Double::doubleValue)
+        .findFirst();
+
+// --------------- Ex1 : ---------------
+// [90000, 90000, 80000] -> OptionalDouble[80000]
+
+// --------------- Ex2 : ---------------
+// [50000] -> OptionalDouble.empty`
+                },
+                {
+                    interview: `<b>Q12. Get the top three employees by salary</b><br>A management dashboard needs the three highest-paid employees, with deterministic tie ordering by employee ID.`,
+                    definition: `<b>Task:</b> Return at most three employees ordered by descending salary and ascending ID.`,
+                    text1: `<b>Approach:</b> Compose a reversed salary comparator with an ID tie-breaker, then use limit. For very large streams, a bounded priority queue can reduce sorting work.`,
+                    code1: `List<Employee> topThree = employees.stream()
+        .sorted(Comparator.comparingDouble(Employee::getSalary).reversed()
+                .thenComparing(Employee::getId))
+        .limit(3)
+        .collect(Collectors.toList());
+
+// --------------- Ex1 : ---------------
+// salaries [70, 90, 80, 60] -> [90, 80, 70]
+
+// --------------- Ex2 : ---------------
+// [] -> []`
+                },
+                {
+                    interview: `<b>Q13. Partition orders by a value threshold</b><br>A review queue separates large-value orders from regular orders.`,
+                    definition: `<b>Task:</b> Return a Boolean-keyed map where true contains orders at or above the threshold.`,
+                    text1: `<b>Approach:</b> Use partitioningBy for exactly two groups. Unlike groupingBy, the result always has true and false keys.`,
+                    code1: `Map<Boolean, List<Order>> partitions = orders.stream()
+        .collect(Collectors.partitioningBy(order -> order.getAmount() >= 1000));
+
+// --------------- Ex1 : ---------------
+// amounts [500, 1200] -> true=[1200], false=[500]
+
+// --------------- Ex2 : ---------------
+// [] -> {false=[], true=[]}`
+                },
+                {
+                    interview: `<b>Q14. Count valid and invalid records</b><br>A batch processor needs counts for records on both sides of a validation predicate.`,
+                    definition: `<b>Task:</b> Return Boolean-to-count results using a downstream collector.`,
+                    text1: `<b>Approach:</b> Combine partitioningBy with counting to avoid materializing both record lists when only counts are required.`,
+                    code1: `Map<Boolean, Long> validCounts = records.stream()
+        .collect(Collectors.partitioningBy(Record::isValid, Collectors.counting()));
+
+// --------------- Ex1 : ---------------
+// [valid, invalid, valid] -> {false=1, true=2}
+
+// --------------- Ex2 : ---------------
+// [] -> {false=0, true=0}`
+                },
+                {
+                    interview: `<b>Q15. Calculate an order total with reduce</b><br>A receipt calculation combines line totals into one amount.`,
+                    definition: `<b>Task:</b> Reduce a list of decimal line amounts to a total with a correct identity value.`,
+                    text1: `<b>Approach:</b> Use reduce with zero as the additive identity. For primitive numeric values, mapToDouble().sum() is often simpler and avoids custom accumulation.`,
+                    code1: `double total = lineTotals.stream()
+        .reduce(0.0, Double::sum);
+
+// --------------- Ex1 : ---------------
+// [12.5, 7.5] -> 20.0
+
+// --------------- Ex2 : ---------------
+// [] -> 0.0`
+                },
+                {
+                    interview: `<b>Q16. Produce numeric summary statistics</b><br>A monitoring report needs count, sum, minimum, maximum, and average from response times.`,
+                    definition: `<b>Task:</b> Compute all common integer summary statistics in one traversal.`,
+                    text1: `<b>Approach:</b> Convert to IntStream and use summaryStatistics. The returned statistics object handles the empty-stream case explicitly.`,
+                    code1: `IntSummaryStatistics stats = responseTimes.stream()
+        .mapToInt(Integer::intValue)
+        .summaryStatistics();
+
+// --------------- Ex1 : ---------------
+// [20, 40, 60] -> count=3, sum=120, min=20, max=60, average=40.0
+
+// --------------- Ex2 : ---------------
+// [] -> count=0; average is 0.0`
+                },
+                {
+                    interview: `<b>Q17. Average transaction amount with primitive streams</b><br>A payment service reports average transaction amount without boxing each numeric value.`,
+                    definition: `<b>Task:</b> Return OptionalDouble average for the input amounts.`,
+                    text1: `<b>Approach:</b> Use mapToDouble to avoid boxed numeric intermediates, then average. OptionalDouble represents empty input safely.`,
+                    code1: `OptionalDouble average = amounts.stream()
+        .mapToDouble(Transaction::getAmount)
+        .average();
+
+// --------------- Ex1 : ---------------
+// amounts [10, 20] -> OptionalDouble[15.0]
+
+// --------------- Ex2 : ---------------
+// no transactions -> OptionalDouble.empty`
+                },
+                {
+                    interview: `<b>Q18. Create an SKU frequency map</b><br>An inventory import can contain repeated SKUs, and the result should count every occurrence.`,
+                    definition: `<b>Task:</b> Convert a list of SKU strings into a map of SKU to count.`,
+                    text1: `<b>Approach:</b> Use toMap with a value mapper that returns one and a merge function that sums duplicates. The two-argument overload would throw for duplicate keys.`,
+                    code1: `Map<String, Integer> skuCounts = skus.stream()
+        .collect(Collectors.toMap(Function.identity(), sku -> 1, Integer::sum));
+
+// --------------- Ex1 : ---------------
+// [A, B, A] -> {A=2, B=1}
+
+// --------------- Ex2 : ---------------
+// [X] -> {X=1}`
+                },
+                {
+                    interview: `<b>Q19. Keep the latest value for duplicate keys</b><br>A customer event feed may contain multiple updates per customer. Build a map containing the latest event.`,
+                    definition: `<b>Task:</b> Map customer ID to event, choosing the event with the later timestamp on collision.`,
+                    text1: `<b>Approach:</b> Use toMap with a merge function that compares timestamps. Ensure timestamps use a comparable, consistent time representation.`,
+                    code1: `Map<String, Event> latestByCustomer = events.stream()
+        .collect(Collectors.toMap(Event::getCustomerId, Function.identity(),
+                (left, right) -> left.getTime().isAfter(right.getTime()) ? left : right));
+
+// --------------- Ex1 : ---------------
+// customer C has 09:00 and 10:00 events -> keep 10:00
+
+// --------------- Ex2 : ---------------
+// unique customer IDs -> each event is retained`
+                },
+                {
+                    interview: `<b>Q20. Build a sorted map from a stream</b><br>A report requires order IDs in natural key order after the collection is complete.`,
+                    definition: `<b>Task:</b> Collect ID/value pairs into a TreeMap.`,
+                    text1: `<b>Approach:</b> Use the four-argument toMap overload with TreeMap::new as the map supplier. Include a merge function if duplicate IDs are possible.`,
+                    code1: `Map<String, Order> ordersById = orders.stream()
+        .collect(Collectors.toMap(Order::getId, Function.identity(),
+                (first, duplicate) -> first, TreeMap::new));
+
+// --------------- Ex1 : ---------------
+// IDs [B-2, A-1] -> keys [A-1, B-2]
+
+// --------------- Ex2 : ---------------
+// [] -> {}`
+                },
+                {
+                    interview: `<b>Q21. Count words in support tickets</b><br>A text analytics job needs case-insensitive word frequencies from ticket comments.`,
+                    definition: `<b>Task:</b> Normalize whitespace and case, then return each word's count.`,
+                    text1: `<b>Approach:</b> Split normalized text into words and collect with groupingBy and counting. Guard blank input before splitting.`,
+                    code1: `Map<String, Long> wordCounts = comments.stream()
+        .flatMap(text -> Arrays.stream(text.toLowerCase().trim().split("\\\\s+")))
+        .filter(word -> !word.isEmpty())
+        .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()));
+
+// --------------- Ex1 : ---------------
+// ["Java streams", "Java"] -> {java=2, streams=1}
+
+// --------------- Ex2 : ---------------
+// [""] -> {}`
+                },
+                {
+                    interview: `<b>Q22. Find repeated words with streams</b><br>A moderation report should list words appearing more than once, ordered by frequency.`,
+                    definition: `<b>Task:</b> Return words with counts greater than one, sorted by descending count.`,
+                    text1: `<b>Approach:</b> First group and count; then stream the map entries, filter duplicates, sort, and collect. This uses an intermediate frequency map.`,
+                    code1: `List<Map.Entry<String, Long>> repeated = words.stream()
+        .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()))
+        .entrySet().stream()
+        .filter(entry -> entry.getValue() > 1)
+        .sorted(Map.Entry.<String, Long>comparingByValue().reversed())
+        .collect(Collectors.toList());
+
+// --------------- Ex1 : ---------------
+// [api, cache, api] -> [api=2]
+
+// --------------- Ex2 : ---------------
+// [one, two] -> []`
+                },
+                {
+                    interview: `<b>Q23. Find the first non-repeating character</b><br>A parser needs the earliest character that appears once, preserving encounter order.`,
+                    definition: `<b>Task:</b> Return an Optional character that is unique and appears first in the string.`,
+                    text1: `<b>Approach:</b> Use a LinkedHashMap collector to preserve first-seen order, count each character, and select the first count of one.`,
+                    code1: `Optional<Character> firstUnique = input.chars().mapToObj(ch -> (char) ch)
+        .collect(Collectors.groupingBy(Function.identity(), LinkedHashMap::new, Collectors.counting()))
+        .entrySet().stream()
+        .filter(entry -> entry.getValue() == 1)
+        .map(Map.Entry::getKey).findFirst();
+
+// --------------- Ex1 : ---------------
+// "swiss" -> Optional[w]
+
+// --------------- Ex2 : ---------------
+// "aabb" -> Optional.empty`
+                },
+                {
+                    interview: `<b>Q24. Group product names by starting letter</b><br>A directory groups product names alphabetically for navigation.`,
+                    definition: `<b>Task:</b> Group each non-empty name under its first uppercase character.`,
+                    text1: `<b>Approach:</b> Use groupingBy with a classifier derived from the first character. Validate or filter empty names before calling charAt(0).`,
+                    code1: `Map<Character, List<String>> byInitial = names.stream()
+        .filter(name -> !name.isEmpty())
+        .collect(Collectors.groupingBy(name -> Character.toUpperCase(name.charAt(0))));
+
+// --------------- Ex1 : ---------------
+// [pen, pencil, book] -> {P=[pen, pencil], B=[book]}
+
+// --------------- Ex2 : ---------------
+// [] -> {}`
+                },
+                {
+                    interview: `<b>Q25. Join product names for a receipt</b><br>A receipt should display names with a delimiter, prefix, and suffix.`,
+                    definition: `<b>Task:</b> Join product names as one formatted string.`,
+                    text1: `<b>Approach:</b> Use Collectors.joining with delimiter, prefix, and suffix. Use a proper serializer instead of joining when producing structured JSON.`,
+                    code1: `String receipt = products.stream().map(Product::getName)
+        .collect(Collectors.joining(", ", "Items: ", "."));
+
+// --------------- Ex1 : ---------------
+// [Pen, Book] -> "Items: Pen, Book."
+
+// --------------- Ex2 : ---------------
+// [] -> "Items: ."`
+                },
+                {
+                    interview: `<b>Q26. Check whether any order is overdue</b><br>A dispatch service should quickly determine whether at least one order missed its due date.`,
+                    definition: `<b>Task:</b> Return true when any order has a due date before the current time.`,
+                    text1: `<b>Approach:</b> Use anyMatch, a short-circuiting terminal operation. It may stop after the first overdue order.`,
+                    code1: `boolean hasOverdue = orders.stream()
+        .anyMatch(order -> order.getDueAt().isBefore(now));
+
+// --------------- Ex1 : ---------------
+// one due date before now -> true
+
+// --------------- Ex2 : ---------------
+// no orders -> false`
+                },
+                {
+                    interview: `<b>Q27. Validate every payment record</b><br>A payment batch can be posted only if every record has a positive amount and an account ID.`,
+                    definition: `<b>Task:</b> Return true only if all payment records satisfy both validations.`,
+                    text1: `<b>Approach:</b> Combine the checks in allMatch. Remember allMatch returns true for an empty stream, so enforce non-empty input separately if required.`,
+                    code1: `boolean allValid = payments.stream()
+        .allMatch(p -> p.getAmount() > 0 && p.getAccountId() != null);
+
+// --------------- Ex1 : ---------------
+// [valid, valid] -> true
+
+// --------------- Ex2 : ---------------
+// [] -> true (empty-stream semantics)`
+                },
+                {
+                    interview: `<b>Q28. Confirm that no transaction is rejected</b><br>A reconciliation job should pass only when it finds no rejected transaction.`,
+                    definition: `<b>Task:</b> Return true when none of the records has REJECTED status.`,
+                    text1: `<b>Approach:</b> Use noneMatch for a negative predicate. It short-circuits as soon as a rejected record is found.`,
+                    code1: `boolean noRejected = transactions.stream()
+        .noneMatch(tx -> tx.getStatus() == Status.REJECTED);
+
+// --------------- Ex1 : ---------------
+// [PAID, PENDING] -> true
+
+// --------------- Ex2 : ---------------
+// [PAID, REJECTED] -> false`
+                },
+                {
+                    interview: `<b>Q29. Find the first eligible delivery slot</b><br>A booking page must select the earliest available slot in the provided encounter order.`,
+                    definition: `<b>Task:</b> Return the first slot whose available capacity is greater than zero.`,
+                    text1: `<b>Approach:</b> Filter and call findFirst. The result is Optional because there may be no eligible slot.`,
+                    code1: `Optional<Slot> firstAvailable = slots.stream()
+        .filter(slot -> slot.getCapacity() > 0)
+        .findFirst();
+
+// --------------- Ex1 : ---------------
+// [full, available-9am, available-11am] -> available-9am
+
+// --------------- Ex2 : ---------------
+// [full] -> Optional.empty`
+                },
+                {
+                    interview: `<b>Q30. Find any eligible record in parallel</b><br>A large unordered dataset is searched in parallel and any eligible record is acceptable.`,
+                    definition: `<b>Task:</b> Return an Optional containing any record matching a predicate.`,
+                    text1: `<b>Approach:</b> Use findAny on a parallel stream only when encounter order is irrelevant. The chosen value can vary between runs.`,
+                    code1: `Optional<Record> match = records.parallelStream()
+        .filter(Record::isEligible)
+        .findAny();
+
+// --------------- Ex1 : ---------------
+// several eligible records -> any one may be returned
+
+// --------------- Ex2 : ---------------
+// no eligible records -> Optional.empty`
+                },
+                {
+                    interview: `<b>Q31. Provide a fallback for an optional result</b><br>A profile lookup may not find a nickname, so the UI needs a default label.`,
+                    definition: `<b>Task:</b> Map an optional nickname to uppercase and return "GUEST" when absent.`,
+                    text1: `<b>Approach:</b> Transform the Optional with map and use orElse for the fallback. Prefer orElseGet when fallback creation is expensive.`,
+                    code1: `String label = nickname
+        .map(String::toUpperCase)
+        .orElse("GUEST");
+
+// --------------- Ex1 : ---------------
+// Optional["sam"] -> "SAM"
+
+// --------------- Ex2 : ---------------
+// Optional.empty -> "GUEST"`
+                },
+                {
+                    interview: `<b>Q32. Flatten optional lookup results</b><br>A collection of IDs is resolved to optional customers. Remove missing customers and return the found values.`,
+                    definition: `<b>Task:</b> Flatten Stream&lt;Optional&lt;Customer&gt;&gt; into a stream of present Customer values.`,
+                    text1: `<b>Approach:</b> With Java 8, use flatMap and Optional.map(Stream::of).orElseGet(Stream::empty). Optional.stream() is available from Java 9.`,
+                    code1: `List<Customer> found = ids.stream()
+        .map(this::findCustomer)
+        .flatMap(optional -> optional.map(Stream::of).orElseGet(Stream::empty))
+        .collect(Collectors.toList());
+
+// --------------- Ex1 : ---------------
+// [found-A, missing, found-B] -> [A, B]
+
+// --------------- Ex2 : ---------------
+// [] -> []`
+                },
+                {
+                    interview: `<b>Q33. Flatten nested tags and remove blanks</b><br>Each product has a list of tags. Create one normalized list of non-blank tags.`,
+                    definition: `<b>Task:</b> Flatten all tag lists, trim values, discard blanks, and return the remaining tags.`,
+                    text1: `<b>Approach:</b> Use flatMap to flatten, map to normalize, and filter to remove empty values. Keep each transformation free of side effects.`,
+                    code1: `List<String> tags = products.stream()
+        .flatMap(product -> product.getTags().stream())
+        .map(String::trim)
+        .filter(tag -> !tag.isEmpty())
+        .collect(Collectors.toList());
+
+// --------------- Ex1 : ---------------
+// [["new", " sale "], [""]] -> [new, sale]
+
+// --------------- Ex2 : ---------------
+// [[], ["popular"]] -> [popular]`
+                },
+                {
+                    interview: `<b>Q34. Handle nullable nested lists safely</b><br>Legacy API data may contain null lists of tags. Collect all available tags without a NullPointerException.`,
+                    definition: `<b>Task:</b> Flatten tag lists while treating a null list as empty.`,
+                    text1: `<b>Approach:</b> Convert each nullable list to Optional, then stream its contents or an empty stream. Define how null elements inside the list should be handled separately.`,
+                    code1: `List<String> tags = products.stream()
+        .flatMap(product -> Optional.ofNullable(product.getTags())
+                .map(List::stream).orElseGet(Stream::empty))
+        .collect(Collectors.toList());
+
+// --------------- Ex1 : ---------------
+// [tags=[a,b], tags=null] -> [a, b]
+
+// --------------- Ex2 : ---------------
+// [] -> []`
+                },
+                {
+                    interview: `<b>Q35. Keep one product per product ID</b><br>A feed contains duplicate product snapshots. Keep the first snapshot for each ID.`,
+                    definition: `<b>Task:</b> Return a list containing one product per ID, preserving first occurrence order.`,
+                    text1: `<b>Approach:</b> Use a LinkedHashMap keyed by ID and a merge function that keeps the existing value. This makes the deduplication rule explicit.`,
+                    code1: `List<Product> uniqueProducts = new ArrayList<>(
+        products.stream().collect(Collectors.toMap(Product::getId, Function.identity(),
+                (first, duplicate) -> first, LinkedHashMap::new)).values());
+
+// --------------- Ex1 : ---------------
+// [P1-old, P1-new, P2] -> [P1-old, P2]
+
+// --------------- Ex2 : ---------------
+// [] -> []`
+                },
+                {
+                    interview: `<b>Q36. Sort orders by date and amount</b><br>An operations page sorts orders by creation time, then by amount for equal timestamps.`,
+                    definition: `<b>Task:</b> Return orders in ascending creation time and descending amount within the same time.`,
+                    text1: `<b>Approach:</b> Chain comparators with thenComparing and reverse only the secondary comparator. Be explicit about null timestamps if they are allowed.`,
+                    code1: `List<Order> sorted = orders.stream()
+        .sorted(Comparator.comparing(Order::getCreatedAt)
+                .thenComparing(Comparator.comparingDouble(Order::getAmount).reversed()))
+        .collect(Collectors.toList());
+
+// --------------- Ex1 : ---------------
+// same time, amounts [10, 30] -> [30, 10]
+
+// --------------- Ex2 : ---------------
+// earlier timestamp always comes first`
+                },
+                {
+                    interview: `<b>Q37. Implement pagination with a stream</b><br>A repository has already loaded a bounded list and needs to return one page of records.`,
+                    definition: `<b>Task:</b> Given zero-based page and positive page size, return only that page.`,
+                    text1: `<b>Approach:</b> Use skip(page * size) and limit(size). Validate page and size and beware integer overflow in the offset calculation.`,
+                    code1: `List<Order> page = orders.stream()
+        .skip((long) pageNumber * pageSize)
+        .limit(pageSize)
+        .collect(Collectors.toList());
+
+// --------------- Ex1 : ---------------
+// [A, B, C, D], page=1, size=2 -> [C, D]
+
+// --------------- Ex2 : ---------------
+// page beyond end -> []`
+                },
+                {
+                    interview: `<b>Q38. Find the three most expensive products</b><br>A catalog endpoint needs the top three products by price and name as a stable tie-breaker.`,
+                    definition: `<b>Task:</b> Return at most three products ordered by descending price, then ascending name.`,
+                    text1: `<b>Approach:</b> Sort with a composed comparator and limit to three. For large inputs, compare a bounded heap to full sorting.`,
+                    code1: `List<Product> topProducts = products.stream()
+        .sorted(Comparator.comparingDouble(Product::getPrice).reversed()
+                .thenComparing(Product::getName))
+        .limit(3)
+        .collect(Collectors.toList());
+
+// --------------- Ex1 : ---------------
+// prices [5, 20, 10, 15] -> [20, 15, 10]
+
+// --------------- Ex2 : ---------------
+// [] -> []`
+                },
+                {
+                    interview: `<b>Q39. Get min, max, and average price</b><br>A product analytics response needs minimum, maximum, average, and count without traversing the source repeatedly.`,
+                    definition: `<b>Task:</b> Compute summary statistics for product prices in one pass.`,
+                    text1: `<b>Approach:</b> Use mapToDouble and summaryStatistics. The statistics object reports count zero when the input is empty.`,
+                    code1: `DoubleSummaryStatistics stats = products.stream()
+        .mapToDouble(Product::getPrice)
+        .summaryStatistics();
+
+// --------------- Ex1 : ---------------
+// prices [10, 20, 30] -> min=10, max=30, average=20
+
+// --------------- Ex2 : ---------------
+// [] -> count=0`
+                },
+                {
+                    interview: `<b>Q40. Sort a map of status counts</b><br>A report displays statuses by descending count and status name alphabetically for ties.`,
+                    definition: `<b>Task:</b> Return a LinkedHashMap ordered by count descending and key ascending.`,
+                    text1: `<b>Approach:</b> Stream entrySet, apply a deterministic comparator, then collect with a LinkedHashMap supplier to retain the sorted order.`,
+                    code1: `Map<String, Long> sorted = counts.entrySet().stream()
+        .sorted(Map.Entry.<String, Long>comparingByValue().reversed()
+                .thenComparing(Map.Entry.comparingByKey()))
+        .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue,
+                (a, b) -> a, LinkedHashMap::new));
+
+// --------------- Ex1 : ---------------
+// {B=2, A=2, C=5} -> {C=5, A=2, B=2}
+
+// --------------- Ex2 : ---------------
+// one entry -> same entry`
+                },
+                {
+                    interview: `<b>Q41. Group employees by department and active status</b><br>HR needs a nested summary for active and inactive employees within each department.`,
+                    definition: `<b>Task:</b> Create Map&lt;Department, Map&lt;Boolean, List&lt;Employee&gt;&gt;&gt;.`,
+                    text1: `<b>Approach:</b> Use nested groupingBy collectors: the outer classifier selects department and the downstream grouping selects active status.`,
+                    code1: `Map<String, Map<Boolean, List<Employee>>> grouped = employees.stream()
+        .collect(Collectors.groupingBy(Employee::getDepartment,
+                Collectors.groupingBy(Employee::isActive)));
+
+// --------------- Ex1 : ---------------
+// Eng: [active Ada, inactive Ben] -> Eng={true=[Ada], false=[Ben]}
+
+// --------------- Ex2 : ---------------
+// [] -> {}`
+                },
+                {
+                    interview: `<b>Q42. Group transactions by month</b><br>A finance report needs monthly transaction totals based on each transaction's date.`,
+                    definition: `<b>Task:</b> Return YearMonth-to-total mappings.`,
+                    text1: `<b>Approach:</b> Derive YearMonth from LocalDate and use groupingBy with summingLong. Use the business time zone when converting timestamps to dates.`,
+                    code1: `Map<YearMonth, Long> monthlyTotals = transactions.stream()
+        .collect(Collectors.groupingBy(
+                tx -> YearMonth.from(tx.getDate()),
+                Collectors.summingLong(Transaction::getAmountInCents)));
+
+// --------------- Ex1 : ---------------
+// Jan amounts [100, 200], Feb [50] -> Jan=300, Feb=50
+
+// --------------- Ex2 : ---------------
+// [] -> {}`
+                },
+                {
+                    interview: `<b>Q43. Sum revenue by category with a downstream mapping</b><br>Each product has a category and a list of sales. Return total revenue by category.`,
+                    definition: `<b>Task:</b> Group products by category and sum each product's revenue.`,
+                    text1: `<b>Approach:</b> Use groupingBy with summingLong or summingDouble downstream. Choose integer minor units for monetary values when possible.`,
+                    code1: `Map<String, Long> totals = products.stream()
+        .collect(Collectors.groupingBy(Product::getCategory,
+                Collectors.summingLong(Product::getRevenueInCents)));
+
+// --------------- Ex1 : ---------------
+// Books [120, 80], Games [300] -> {Books=200, Games=300}
+
+// --------------- Ex2 : ---------------
+// [] -> {}`
+                },
+                {
+                    interview: `<b>Q44. Group search terms by length</b><br>A search service groups normalized terms by their character count.`,
+                    definition: `<b>Task:</b> Return a map from term length to terms, preserving encounter order within each group.`,
+                    text1: `<b>Approach:</b> Use groupingBy with String::length. If key iteration order matters, supply LinkedHashMap::new.`,
+                    code1: `Map<Integer, List<String>> byLength = terms.stream()
+        .collect(Collectors.groupingBy(String::length, LinkedHashMap::new,
+                Collectors.toList()));
+
+// --------------- Ex1 : ---------------
+// [pen, book, bag] -> 3=[pen, bag], 4=[book]
+
+// --------------- Ex2 : ---------------
+// [] -> {}`
+                },
+                {
+                    interview: `<b>Q45. Preserve group encounter order</b><br>A report should list status groups in the order each status first appears in the source.`,
+                    definition: `<b>Task:</b> Group the records by status using insertion order for map keys.`,
+                    text1: `<b>Approach:</b> Use the groupingBy overload that accepts a map supplier and provide LinkedHashMap::new. Do not assume HashMap iteration order.`,
+                    code1: `Map<Status, List<Order>> byStatus = orders.stream()
+        .collect(Collectors.groupingBy(Order::getStatus, LinkedHashMap::new,
+                Collectors.toList()));
+
+// --------------- Ex1 : ---------------
+// [PAID, NEW, PAID] -> key order [PAID, NEW]
+
+// --------------- Ex2 : ---------------
+// [] -> {}`
+                },
+                {
+                    interview: `<b>Q46. Count orders in both partition groups</b><br>A fraud report needs the number of flagged and unflagged orders but not the order objects.`,
+                    definition: `<b>Task:</b> Partition by the flag and collect counts for both outcomes.`,
+                    text1: `<b>Approach:</b> Use partitioningBy with counting. This avoids collecting each partition into a list and always yields both Boolean keys.`,
+                    code1: `Map<Boolean, Long> counts = orders.stream()
+        .collect(Collectors.partitioningBy(Order::isFlagged, Collectors.counting()));
+
+// --------------- Ex1 : ---------------
+// [flagged, clear, flagged] -> {false=1, true=2}
+
+// --------------- Ex2 : ---------------
+// [] -> {false=0, true=0}`
+                },
+                {
+                    interview: `<b>Q47. Combine two event feeds and sort</b><br>Two services return event lists that must be combined and ordered by timestamp.`,
+                    definition: `<b>Task:</b> Produce one list of events sorted by ascending timestamp.`,
+                    text1: `<b>Approach:</b> Use Stream.concat and sort once. If both input streams are already sorted and very large, a two-way merge may be more efficient.`,
+                    code1: `List<Event> merged = Stream.concat(feedA.stream(), feedB.stream())
+        .sorted(Comparator.comparing(Event::getTimestamp))
+        .collect(Collectors.toList());
+
+// --------------- Ex1 : ---------------
+// times A=[1,4], B=[2,3] -> [1,2,3,4]
+
+// --------------- Ex2 : ---------------
+// one empty feed -> sorted contents of the other`
+                },
+                {
+                    interview: `<b>Q48. Parse valid CSV-like rows with a stream</b><br>A batch contains rows with an ID and amount. Ignore blank or malformed rows and convert valid rows.`,
+                    definition: `<b>Task:</b> Return parsed records from rows with exactly two comma-separated fields and a numeric amount.`,
+                    text1: `<b>Approach:</b> Filter structural errors before parsing. In production, capture parse failures as validation results rather than silently discarding them.`,
+                    code1: `List<Payment> parsed = rows.stream()
+        .filter(row -> row != null && row.split(",", -1).length == 2)
+        .map(row -> row.split(",", -1))
+        .filter(parts -> !parts[0].trim().isEmpty() && parts[1].matches("\\\\d+"))
+        .map(parts -> new Payment(parts[0].trim(), Long.parseLong(parts[1])))
+        .collect(Collectors.toList());
+
+// --------------- Ex1 : ---------------
+// ["P1,250", "P2,nope"] -> [Payment(P1,250)]
+
+// --------------- Ex2 : ---------------
+// [] -> []`
+                },
+                {
+                    interview: `<b>Q49. Parse numeric strings safely</b><br>A configuration import contains valid and invalid integer strings. Keep valid values and calculate their sum.`,
+                    definition: `<b>Task:</b> Convert valid integer strings to an IntStream and sum them without throwing on malformed input.`,
+                    text1: `<b>Approach:</b> Use a parsing helper that returns OptionalInt, then flatMapToInt. Avoid broad exception catches; catch only NumberFormatException at the parsing boundary.`,
+                    code1: `static OptionalInt parseInteger(String value) {
+    try { return OptionalInt.of(Integer.parseInt(value)); }
+    catch (NumberFormatException ex) { return OptionalInt.empty(); }
+}
+int total = values.stream().map(MyClass::parseInteger)
+        .flatMapToInt(optional -> optional.isPresent()
+                ? IntStream.of(optional.getAsInt()) : IntStream.empty())
+        .sum();
+
+// --------------- Ex1 : ---------------
+// ["10", "bad", "5"] -> 15
+
+// --------------- Ex2 : ---------------
+// ["x"] -> 0`
+                },
+                {
+                    interview: `<b>Q50. Flatten and count product tags</b><br>A merchandising report needs a frequency map for tags across all products.`,
+                    definition: `<b>Task:</b> Flatten product tag lists and count each normalized tag.`,
+                    text1: `<b>Approach:</b> Use flatMap, normalize consistently, then group by identity and count. Decide whether matching is case-sensitive.`,
+                    code1: `Map<String, Long> tagCounts = products.stream()
+        .flatMap(product -> product.getTags().stream())
+        .map(String::toLowerCase)
+        .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()));
+
+// --------------- Ex1 : ---------------
+// [["sale", "new"], ["sale"]] -> {sale=2, new=1}
+
+// --------------- Ex2 : ---------------
+// no tags -> {}`
+                },
+                {
+                    interview: `<b>Q51. Find the most frequent product ID</b><br>An analytics endpoint needs the most frequently ordered product ID and should define a deterministic tie-breaker.`,
+                    definition: `<b>Task:</b> Return the most frequent ID; for equal counts choose the lexicographically smallest ID.`,
+                    text1: `<b>Approach:</b> Count with groupingBy and counting, then select the maximum with a comparator that reverses the key tie-breaker appropriately.`,
+                    code1: `Optional<String> mostFrequent = ids.stream()
+        .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()))
+        .entrySet().stream()
+        .sorted(Map.Entry.<String, Long>comparingByValue().reversed()
+                .thenComparing(Map.Entry.comparingByKey()))
+        .map(Map.Entry::getKey).findFirst();
+
+// --------------- Ex1 : ---------------
+// [B, A, B, A] -> Optional[A]
+
+// --------------- Ex2 : ---------------
+// [] -> Optional.empty`
+                },
+                {
+                    interview: `<b>Q52. Count distinct customers per department</b><br>A staffing dashboard needs the number of distinct customers handled by each department.`,
+                    definition: `<b>Task:</b> Return a department-to-distinct-customer-count map.`,
+                    text1: `<b>Approach:</b> Group by department and collect customer IDs into a Set, then map each set to its size. This makes the distinct rule explicit.`,
+                    code1: `Map<String, Long> customerCounts = tickets.stream()
+        .collect(Collectors.groupingBy(Ticket::getDepartment,
+                Collectors.mapping(Ticket::getCustomerId, Collectors.toSet())))
+        .entrySet().stream()
+        .collect(Collectors.toMap(Map.Entry::getKey, e -> (long) e.getValue().size()));
+
+// --------------- Ex1 : ---------------
+// Eng customer IDs [C1, C1, C2] -> Eng=2
+
+// --------------- Ex2 : ---------------
+// no tickets -> {}`
+                },
+                {
+                    interview: `<b>Q53. Keep the latest event per customer</b><br>A customer event stream may contain retries and old updates. Retain the newest event for each customer.`,
+                    definition: `<b>Task:</b> Return a map of customer ID to event with the latest timestamp.`,
+                    text1: `<b>Approach:</b> Use toMap with a merge function that selects the event with the greater timestamp. The merge rule makes duplicate-key behavior explicit.`,
+                    code1: `Map<String, Event> latest = events.stream()
+        .collect(Collectors.toMap(Event::getCustomerId, Function.identity(),
+                BinaryOperator.maxBy(Comparator.comparing(Event::getTimestamp))));
+
+// --------------- Ex1 : ---------------
+// C1 at 09:00 and 11:00 -> keep 11:00
+
+// --------------- Ex2 : ---------------
+// one event per customer -> retain all events`
+                },
+                {
+                    interview: `<b>Q54. Calculate earliest and latest order dates by customer</b><br>A customer history summary needs the time range of orders for every customer.`,
+                    definition: `<b>Task:</b> Return each customer mapped to its earliest and latest order date.`,
+                    text1: `<b>Approach:</b> Group orders by customer, then compute minimum and maximum dates. A dedicated range type makes the result clearer than an unlabelled pair.`,
+                    code1: `Map<String, List<Order>> grouped = orders.stream()
+        .collect(Collectors.groupingBy(Order::getCustomerId));
+Map<String, DateRange> ranges = grouped.entrySet().stream()
+        .collect(Collectors.toMap(Map.Entry::getKey, e -> new DateRange(
+                e.getValue().stream().map(Order::getCreatedAt).min(Comparator.naturalOrder()).get(),
+                e.getValue().stream().map(Order::getCreatedAt).max(Comparator.naturalOrder()).get())));
+
+// --------------- Ex1 : ---------------
+// C1 dates [3, 1, 5] -> range [1, 5]
+
+// --------------- Ex2 : ---------------
+// [] -> {}`
+                },
+                {
+                    interview: `<b>Q55. Build a set of sorted unique IDs</b><br>A synchronization job needs sorted, unique IDs from multiple source lists.`,
+                    definition: `<b>Task:</b> Combine IDs, remove duplicates, and return them in natural order.`,
+                    text1: `<b>Approach:</b> Stream.concat combines both sources and TreeSet collection provides uniqueness and sorted order.`,
+                    code1: `Set<String> ids = Stream.concat(primaryIds.stream(), backupIds.stream())
+        .collect(Collectors.toCollection(TreeSet::new));
+
+// --------------- Ex1 : ---------------
+// [B, A] + [A, C] -> [A, B, C]
+
+// --------------- Ex2 : ---------------
+// [] + [] -> []`
+                },
+                {
+                    interview: `<b>Q56. Sum values with a parallel stream safely</b><br>A CPU-bound calculation processes many independent numeric records. Show a safe parallel reduction.`,
+                    definition: `<b>Task:</b> Calculate the total from an immutable list without shared mutable accumulator state.`,
+                    text1: `<b>Approach:</b> Use a primitive stream sum or reduction. Do not update an external ArrayList or counter from parallel forEach; first verify parallelism helps this workload.`,
+                    code1: `long total = amounts.parallelStream()
+        .mapToLong(Long::longValue)
+        .sum();
+
+// --------------- Ex1 : ---------------
+// [10, 20, 30] -> 60
+
+// --------------- Ex2 : ---------------
+// [] -> 0`
+                },
+                {
+                    interview: `<b>Q57. Collect sorted unique values</b><br>A report needs unique case-insensitive identifiers in alphabetical order.`,
+                    definition: `<b>Task:</b> Normalize identifiers, remove duplicates, and return them sorted.`,
+                    text1: `<b>Approach:</b> Normalize before collecting into a TreeSet. Use a case-insensitive comparator if case-insensitive ordering and equality are both required.`,
+                    code1: `Set<String> uniqueSorted = ids.stream()
+        .map(String::toLowerCase)
+        .collect(Collectors.toCollection(TreeSet::new));
+
+// --------------- Ex1 : ---------------
+// [A, b, a] -> [a, b]
+
+// --------------- Ex2 : ---------------
+// [] -> []`
+                },
+                {
+                    interview: `<b>Q58. Return an immutable result list</b><br>A service must expose a filtered result without allowing callers to modify the collected list.`,
+                    definition: `<b>Task:</b> Filter and map records, then return an unmodifiable list.`,
+                    text1: `<b>Approach:</b> Collect to a list and wrap it with collectingAndThen. This is an unmodifiable view of the newly collected list, not a deep immutable copy of its elements.`,
+                    code1: `List<String> names = users.stream()
+        .filter(User::isActive)
+        .map(User::getName)
+        .collect(Collectors.collectingAndThen(Collectors.toList(),
+                Collections::unmodifiableList));
+
+// --------------- Ex1 : ---------------
+// active [Ada, Lin] -> [Ada, Lin], mutation throws UnsupportedOperationException
+
+// --------------- Ex2 : ---------------
+// [] -> immutable empty list`
+                },
+                {
+                    interview: `<b>Q59. Group employees and collect only their names</b><br>A directory response needs department keys and employee-name lists, not full employee objects.`,
+                    definition: `<b>Task:</b> Return Map&lt;String, List&lt;String&gt;&gt; grouped by department.`,
+                    text1: `<b>Approach:</b> Use groupingBy with mapping as a downstream collector to avoid creating intermediate employee lists.`,
+                    code1: `Map<String, List<String>> namesByDepartment = employees.stream()
+        .collect(Collectors.groupingBy(Employee::getDepartment,
+                Collectors.mapping(Employee::getName, Collectors.toList())));
+
+// --------------- Ex1 : ---------------
+// Eng [Ada, Lin] -> Eng=[Ada, Lin]
+
+// --------------- Ex2 : ---------------
+// [] -> {}`
+                },
+                {
+                    interview: `<b>Q60. Create an immutable map of employee IDs to names</b><br>A configuration response should contain a read-only ID-to-name lookup.`,
+                    definition: `<b>Task:</b> Collect employee IDs and names to a map and prevent callers from modifying it.`,
+                    text1: `<b>Approach:</b> Collect toMap, define duplicate-key behavior, then wrap the result as unmodifiable. Validate uniqueness if duplicates indicate bad source data.`,
+                    code1: `Map<Long, String> names = employees.stream()
+        .collect(Collectors.collectingAndThen(
+                Collectors.toMap(Employee::getId, Employee::getName, (a, b) -> a),
+                Collections::unmodifiableMap));
+
+// --------------- Ex1 : ---------------
+// [(1,Ada), (2,Lin)] -> {1=Ada, 2=Lin}
+
+// --------------- Ex2 : ---------------
+// [] -> immutable empty map`
+                },
+                {
+                    interview: `<b>Q61. Generate filtered sequence values with IntStream</b><br>A scheduler needs all multiples of three in a bounded integer range.`,
+                    definition: `<b>Task:</b> Return multiples of three between start and end, inclusive.`,
+                    text1: `<b>Approach:</b> Use IntStream.rangeClosed, filter, and box only when a List&lt;Integer&gt; is required.`,
+                    code1: `List<Integer> multiples = IntStream.rangeClosed(start, end)
+        .filter(value -> value % 3 == 0)
+        .boxed()
+        .collect(Collectors.toList());
+
+// --------------- Ex1 : ---------------
+// start=1, end=10 -> [3, 6, 9]
+
+// --------------- Ex2 : ---------------
+// start=4, end=5 -> []`
+                },
+                {
+                    interview: `<b>Q62. Sum squared line-item quantities</b><br>A capacity estimate uses the sum of squared quantities and must avoid boxed intermediate results.`,
+                    definition: `<b>Task:</b> Return the sum of squares as a long.`,
+                    text1: `<b>Approach:</b> Convert to LongStream and use map followed by sum. Promote before multiplication to avoid int overflow.`,
+                    code1: `long sumSquares = quantities.stream()
+        .mapToLong(Integer::longValue)
+        .map(value -> value * value)
+        .sum();
+
+// --------------- Ex1 : ---------------
+// [2, 3] -> 13
+
+// --------------- Ex2 : ---------------
+// [] -> 0`
+                },
+                {
+                    interview: `<b>Q63. Choose joining instead of reduce for strings</b><br>A team review asks you to combine many labels with a delimiter efficiently and explain the collector choice.`,
+                    definition: `<b>Task:</b> Join labels using a comma and space without repeated immutable string concatenation.`,
+                    text1: `<b>Approach:</b> Use Collectors.joining, which is designed for CharSequence aggregation. Avoid reduce with string concatenation because it may repeatedly allocate intermediate strings.`,
+                    code1: `String labels = values.stream()
+        .collect(Collectors.joining(", "));
+
+// --------------- Ex1 : ---------------
+// [red, green, blue] -> "red, green, blue"
+
+// --------------- Ex2 : ---------------
+// [] -> ""`
+                },
+                {
+                    interview: `<b>Q64. Split a list into fixed-size batches</b><br>A downstream API accepts at most batchSize records per request. Create ordered chunks from an in-memory list.`,
+                    definition: `<b>Task:</b> Return consecutive sublists of size batchSize, with a possibly smaller final batch.`,
+                    text1: `<b>Approach:</b> Streams have no built-in chunking collector in Java 8. Use IntStream indexes and a TreeMap grouping, or a clear loop; validate batchSize is positive.`,
+                    code1: `static <T> List<List<T>> chunks(List<T> values, int batchSize) {
+    if (batchSize <= 0) throw new IllegalArgumentException("batchSize must be positive");
+    return IntStream.range(0, values.size()).boxed()
+            .collect(Collectors.groupingBy(index -> index / batchSize, TreeMap::new,
+                    Collectors.mapping(values::get, Collectors.toList())))
+            .values().stream().collect(Collectors.toList());
+}
+
+// --------------- Ex1 : ---------------
+// [A, B, C], size=2 -> [[A, B], [C]]
+
+// --------------- Ex2 : ---------------
+// [], size=2 -> []`
+                },
+                {
+                    interview: `<b>Q65. Calculate the median with a stream and discuss trade-offs</b><br>A report needs the median response time. Explain why this requires more work than a simple average.`,
+                    definition: `<b>Task:</b> Return the median of a non-empty list of integer values as a double.`,
+                    text1: `<b>Approach:</b> Sort the primitive values and select the middle value(s). This costs O(n log n); for large datasets, use a selection algorithm or an external statistics system.`,
+                    code1: `static double median(List<Integer> values) {
+    int[] sorted = values.stream().mapToInt(Integer::intValue).sorted().toArray();
+    int middle = sorted.length / 2;
+    return sorted.length % 2 == 1 ? sorted[middle]
+            : ((long) sorted[middle - 1] + sorted[middle]) / 2.0;
+}
+
+// --------------- Ex1 : ---------------
+// [1, 9, 3] -> 3.0
+
+// --------------- Ex2 : ---------------
+// [1, 3, 8, 10] -> 5.5`
                 }
             ]
         },
