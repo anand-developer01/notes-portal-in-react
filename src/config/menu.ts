@@ -30,6 +30,12 @@ export const COURSE_MENU = [
     color: "#38bdf8",
   },
   {
+    title: "Polyglot Practice",
+    path: "/practice/polyglot",
+    icon: "🧩",
+    color: "#818cf8",
+  },
+  {
     title: "Python AI",
     path: "/notes/python-ai",
     icon: "🤖",

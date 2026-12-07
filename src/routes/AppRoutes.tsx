@@ -5,6 +5,7 @@ import NotesLayout from "./NotesLayout";
 
 import Home from "../pages/Home";
 import NotFound from "../pages/NotFound";
+import PolyglotPractice from "../pages/PolyglotPractice";
 
 
 export const router = createHashRouter([
@@ -17,6 +18,10 @@ export const router = createHashRouter([
       {
         index: true,
         element: <Home />,
+      },
+      {
+        path: "practice/polyglot",
+        element: <PolyglotPractice />,
       },
       // Dynamic Course Route
       {

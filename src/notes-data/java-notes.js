@@ -4240,6 +4240,21 @@ Runnable r = () -> System.out.println("Hello");
             title: "Functional Interface in Java",
             note: [
                 {
+                    definition: `<b>Functional interface:</b> An interface with exactly one abstract method (SAM: Single Abstract Method). It can also contain any number of default, static, or private methods. The <code>@FunctionalInterface</code> annotation is optional, but asks the compiler to verify this rule. Functional interfaces are the target types for lambda expressions and method references.`,
+                    interview : `<b>Interview question:</b> What is a functional interface in Java, and how is it related to lambda expressions?
+
+<b>Answer:</b> A functional interface has exactly one abstract method, so a lambda expression can provide that method's implementation. It may also declare default, static, or private methods, since those do not add another abstract method. The <code>@FunctionalInterface</code> annotation is optional but makes the compiler report an error if the interface no longer meets the functional-interface rules.
+
+<b>Example:</b>
+<pre><code>@FunctionalInterface
+interface Calculator {
+    int calculate(int first, int second);
+}
+
+Calculator add = (first, second) -> first + second;
+int result = add.calculate(3, 4); // 7</code></pre>
+
+Java's built-in functional interfaces include <code>Predicate&lt;T&gt;</code>, <code>Function&lt;T, R&gt;</code>, <code>Consumer&lt;T&gt;</code>, and <code>Supplier&lt;T&gt;</code>.`,
                     text1: `A <b>Functional Interface</b> is an interface that contains <b>exactly one abstract method.</b>
         A functional interface can have:
 -> Only <b>one abstract method</b>
@@ -8412,6 +8427,2022 @@ Map<String, DateRange> ranges = grouped.entrySet().stream()
 
 // --------------- Ex2 : ---------------
 // [1, 3, 8, 10] -> 5.5`
+                }
+            ]
+        },
+        {
+            id: 1,
+            section:`all topics`,
+            title: "Java Syntax, Operators and Control Flow",
+            note: [
+                {
+                    definition: `<b>Java fundamentals</b> describe how Java declares variables, evaluates expressions, controls execution, and repeats operations. Correct use of primitives, operators, branches, and loops is the foundation for every other Java topic.`,
+                    text1: `<b>Primitive data types</b>
+byte, short, int, and long are integer types with 8, 16, 32, and 64 bits respectively. float and double are floating-point types, char stores one UTF-16 code unit, and boolean stores true or false. Use int for normal integer values, long for large identifiers or totals, char for characters, and double only for measured floating-point values.
+
+<b>Operators</b>
+Arithmetic: +, -, *, /, %. Relational: ==, !=, <, <=, >, >=. Logical: &&, ||, !. Assignment: =, +=, -=, *=, /=, %=. Bitwise: &, |, ^, ~, <<, >>, >>>. Increment and decrement: ++ and --.
+
+<b>Control flow</b>
+Use if/else for conditions, switch for selecting a case, for when the iteration count is known, while for a condition-driven loop, and do-while when the body must execute once. Use break to exit a loop or switch and continue to skip the remaining current iteration.
+
+<b>Modern switch</b>
+Switch expressions can return values directly and use arrow labels. Include a default case unless a sealed enum or type hierarchy makes all cases exhaustive.
+
+<b>Best practices</b>
+Use braces consistently, avoid deeply nested conditions, extract meaningful boolean methods, and prefer enum constants over arbitrary integers or strings.`,
+                    code1: `int count = 0;
+
+if (count < 0) {
+    count = 0;
+} else if (count == 0) {
+    count++;
+} else {
+    count += 2;
+}
+
+String result = switch (count) {
+    case 0 -> "empty";
+    case 1 -> "single";
+    default -> "multiple";
+};
+
+for (int i = 0; i < 5; i++) {
+    if (i == 2) continue;
+    if (i == 4) break;
+    System.out.println(i);
+}
+
+int[] values = {10, 20, 30};
+for (int value : values) {
+    System.out.println(value);
+}`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "Arrays and Multidimensional Arrays",
+            note: [
+                {
+                    definition: `An <b>array</b> is a fixed-size, indexed collection of elements of one type. Arrays are objects and support fast indexed access, but their size cannot change after creation.`,
+                    text1: `<b>Important behavior</b>
+Array indexes start at zero. The last valid index is length - 1. Reading an invalid index throws ArrayIndexOutOfBoundsException. An array of objects contains references and is initialized with null entries; primitive arrays are initialized with 0, false, or 0.0 depending on type.
+
+<b>Common operations</b>
+Use java.util.Arrays for sorting, searching, copying, filling, comparing, converting, and creating streams. For a dynamically sized collection, prefer ArrayList.`,
+                    code1: `int[] numbers = {5, 1, 4, 2};
+Arrays.sort(numbers);
+
+int index = Arrays.binarySearch(numbers, 4);
+int[] copy = Arrays.copyOf(numbers, numbers.length);
+
+int[][] matrix = {
+    {1, 2, 3},
+    {4, 5, 6}
+};
+
+for (int row = 0; row < matrix.length; row++) {
+    for (int column = 0; column < matrix[row].length; column++) {
+        System.out.print(matrix[row][column] + " ");
+    }
+    System.out.println();
+}`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "Enums and EnumSet",
+            note: [
+                {
+                    definition: `<b>enum</b> represents a fixed set of named constants. It can contain fields, constructors, and methods, making invalid states difficult to represent.`,
+                    text1: `Use enums instead of integer or string constants when a value belongs to a closed set. Enums are type-safe and can have behavior. EnumSet provides compact and efficient storage for enum combinations. EnumMap provides a fast map whose keys are enum constants.`,
+                    code1: `enum OrderStatus {
+    NEW("New"),
+    PAID("Paid"),
+    SHIPPED("Shipped"),
+    CANCELLED("Cancelled");
+
+    private final String label;
+
+    OrderStatus(String label) {
+        this.label = label;
+    }
+
+    public String getLabel() {
+        return label;
+    }
+}
+
+EnumSet<OrderStatus> actionable =
+        EnumSet.of(OrderStatus.NEW, OrderStatus.PAID);
+
+Map<OrderStatus, Integer> counts = new EnumMap<>(OrderStatus.class);
+counts.merge(OrderStatus.PAID, 1, Integer::sum);`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "Records, Sealed Classes and Pattern Matching",
+            note: [
+                {
+                    definition: `<b>Records</b> are transparent data carriers that provide a canonical constructor, accessors, equals(), hashCode(), and toString(). <b>Sealed classes</b> restrict inheritance. <b>Pattern matching</b> simplifies type checks and value extraction.`,
+                    text1: `Use records for immutable DTO-like data. They can declare static fields and methods, validate constructor arguments, and implement interfaces, but they cannot extend a class. Use sealed hierarchies for a known set of implementations. Pattern matching for instanceof removes explicit casting, and switch pattern matching can safely dispatch based on type or shape.`,
+                    code1: `public record Customer(String id, String name) {
+    public Customer {
+        Objects.requireNonNull(id);
+        Objects.requireNonNull(name);
+    }
+}
+
+sealed interface Payment permits CardPayment, UpiPayment {}
+record CardPayment(String token, double amount) implements Payment {}
+record UpiPayment(String vpa, double amount) implements Payment {}
+
+static double amount(Payment payment) {
+    return switch (payment) {
+        case CardPayment card -> card.amount();
+        case UpiPayment upi -> upi.amount();
+    };
+}
+
+static String describe(Object value) {
+    if (value instanceof String text && !text.isBlank()) {
+        return text.toUpperCase();
+    }
+    return "UNKNOWN";
+}`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "Object Class, equals and hashCode",
+            note: [
+                {
+                    definition: `Every Java class inherits from <b>Object</b>. Its equals(), hashCode(), toString(), and other methods define object identity and collection behavior.`,
+                    text1: `<b>equals() contract</b>
+An equals implementation must be reflexive, symmetric, transitive, consistent, and return false for null. Most domain objects compare relevant immutable fields rather than object references.
+
+<b>equals() and hashCode()</b>
+Equal objects must have equal hash codes. If the hash codes differ, HashSet and HashMap can treat equal objects as different. When overriding one method, always override the other.
+
+<b>toString()</b>
+Use for diagnostics and logs, not for parsing or business decisions.`
+                    ,
+                    code1: `class Product {
+    private final String id;
+    private final String name;
+
+    Product(String id, String name) {
+        this.id = id;
+        this.name = name;
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        if (this == other) return true;
+        if (!(other instanceof Product product)) return false;
+        return id.equals(product.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return id.hashCode();
+    }
+
+    @Override
+    public String toString() {
+        return "Product{id='" + id + "', name='" + name + "'}";
+    }
+}`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "Comparable and Comparator",
+            note: [
+                {
+                    definition: `<b>Comparable</b> defines a class's natural ordering. <b>Comparator</b> defines external or alternative ordering rules.`,
+                    text1: `Implement Comparable when one obvious natural order exists. Implement Comparator for sorting by a field, multiple fields, locale, or descending order. Do not implement a comparator by subtracting integers or decimals because overflow and precision can create incorrect ordering.
+
+Use method references and reversed() or nullsFirst()/nullsLast() for readable composed comparisons.`,
+                    code1: `record Employee(String id, String name, double salary)
+        implements Comparable<Employee> {
+
+    @Override
+    public int compareTo(Employee other) {
+        return id.compareTo(other.id);
+    }
+}
+
+Comparator<Employee> bySalaryThenName =
+        Comparator.comparingDouble(Employee::salary)
+                  .reversed()
+                  .thenComparing(Employee::name);
+
+List<Employee> employees = new ArrayList<>();
+employees.sort(bySalaryThenName);
+Collections.sort(employees); // natural id order`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "Optional",
+            note: [
+                {
+                    definition: `<b>Optional<T></b> represents a value that may or may not exist. It is primarily a return-type container and should not replace ordinary fields or method parameters.`,
+                    text1: `Use Optional for results that can legitimately be absent. Avoid Optional.isPresent()/get() because it does not improve null checking. Use orElse(), orElseGet(), orElseThrow(), map(), flatMap(), filter(), or ifPresent(). Use orElseGet() for lazy default creation and orElseThrow() for validation failures.
+
+Never return Optional for primitive values when OptionalInt, OptionalLong, or OptionalDouble can avoid boxing.`,
+                    code1: `Optional<Employee> findById(String id) {
+    return employees.stream()
+            .filter(employee -> employee.id().equals(id))
+            .findFirst();
+}
+
+String name = findById("E1")
+        .map(Employee::name)
+        .orElse("Unknown");
+
+Employee employee = findById("E1")
+        .orElseThrow(() -> new NoSuchElementException("Employee not found"));
+
+Optional.ofNullable(null)
+        .filter(value -> value.length() > 3)
+        .ifPresent(System.out::println);`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "Java Time API",
+            note: [
+                {
+                    definition: `The <b>java.time</b> API provides immutable and thread-safe date, time, timezone, instant, duration, and period types. It replaces much of the old Date and Calendar API.`,
+                    text1: `Use LocalDate for a date without time or zone, LocalTime for time only, LocalDateTime for date and time without zone, ZonedDateTime for a zone-aware date and time, and Instant for an absolute timeline moment. Use Duration for machine-oriented elapsed time and Period for calendar-based date differences.
+
+Store timestamps as UTC Instant or ZonedDateTime when zone information is important. Format dates using DateTimeFormatter instead of manual string conversion.`,
+                    code1: `LocalDate today = LocalDate.now();
+LocalDate deliveryDate = today.plusDays(3);
+
+LocalDateTime local = LocalDateTime.now();
+ZonedDateTime zoned = local.atZone(ZoneId.of("Asia/Kolkata"));
+Instant instant = zoned.toInstant();
+
+Duration elapsed = Duration.between(Instant.now().minusSeconds(10),
+                                   Instant.now());
+
+DateTimeFormatter formatter =
+        DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
+String formatted = LocalDateTime.now().format(formatter);`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "Regular Expressions and Text Processing",
+            note: [
+                {
+                    definition: `<b>Regular expressions</b> describe textual patterns. Java provides Pattern for compiled expressions and Matcher for applying an expression to text.`,
+                    text1: `Compile frequently used patterns once rather than creating them repeatedly. Use matches() for complete text matching and find() for searching within text. Matcher.group() retrieves matched or captured text, while replaceAll() performs substitutions.
+
+Prefer named validation methods for readability. Escape untrusted input with Pattern.quote() when it should be treated literally.`,
+                    code1: `Pattern email = Pattern.compile(
+        "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$");
+boolean valid = email.matcher("user@example.com").matches();
+
+Pattern digits = Pattern.compile("(\\\\d+)-(\\\\d+)");
+Matcher matcher = digits.matcher("A10-25B");
+if (matcher.find()) {
+    String full = matcher.group();
+    String left = matcher.group(1);
+    String right = matcher.group(2);
+}
+
+String cleaned = "Java, Java!!"
+        .replaceAll("[^A-Za-z0-9 ]", "")
+        .replaceAll("\\s+", " ")
+        .trim();`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "Advanced Generics and Wildcards",
+            note: [
+                {
+                    definition: `<b>Generics</b> provide compile-time type safety for classes and methods. <b>Wildcard types</b> express flexible relationships between parameterized types.`,
+                    text1: `<b>PECS rule</b>
+Producer extends, consumer super.
+
+Use ? extends T when reading values produced by a collection. Use ? super T when inserting values consumed by a collection. Generic types are invariant: List<String> is not a subtype of List<Object>.
+
+<b>Type erasure</b>
+Java generics are mostly enforced at compile time and erased to bytecode types. You cannot overload methods solely by generic parameter types or create generic arrays easily.
+
+<b>Bounded types</b>
+Use <T extends Number> for upper bounds and <T super X> as a wildcard consumer bound.`,
+                    code1: `static <T extends Number> double sum(List<? extends T> values) {
+    double total = 0;
+    for (T value : values) total += value.doubleValue();
+    return total;
+}
+
+static void addIntegers(List<? super Integer> values) {
+    values.add(10);
+    values.add(20);
+}
+
+List<Integer> integers = new ArrayList<>();
+addIntegers(integers);
+double result = sum(integers);
+
+class Box<T> {
+    private T value;
+
+    void set(T value) { this.value = value; }
+    T get() { return value; }
+}`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "Collection Internals and Performance",
+            note: [
+                {
+                    definition: `Collection implementations differ in storage, ordering, lookup cost, mutation cost, thread safety, and memory usage. The correct implementation should follow the application's access pattern.`,
+                    text1: `ArrayList uses an array and has fast indexed access, but inserting or removing near the start shifts elements. LinkedList is not necessarily faster for iteration or random access and has higher object overhead.
+
+HashMap averages O(1) for get and put, with a worst-case O(n) in older collisions or poor hash implementations. Modern implementations use trees for highly collided hash buckets. HashMap does not preserve insertion order. LinkedHashMap preserves insertion or access order. TreeMap keeps keys sorted in O(log n) operations.
+
+HashSet uses a HashMap internally. Choose LinkedHashSet when unique elements must preserve encounter order and TreeSet when elements must remain sorted.`,
+                    code1: `List<String> ordered = new ArrayList<>();
+Set<String> unique = new LinkedHashSet<>();
+Map<String, Integer> lookup = new HashMap<>();
+Map<String, Integer> sortedLookup = new TreeMap<>();
+
+lookup.put("Java", 21);
+lookup.put("Python", 3);
+
+// O(1) average lookup
+Integer version = lookup.get("Java");
+
+List<String> snapshot = List.copyOf(ordered);`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "Iterator, Deque and PriorityQueue",
+            note: [
+                {
+                    definition: `An <b>Iterator</b> traverses a collection and supports safe removal. <b>Deque</b> supports operations at both ends. <b>PriorityQueue</b> retrieves elements according to priority instead of insertion order.`,
+                    text1: `Use Iterator.remove() when modifying a collection during iteration. Modifying a collection directly while using its iterator can throw ConcurrentModificationException.
+
+ArrayDeque is a common stack and double-ended queue implementation. PriorityQueue stores the smallest element at the head by natural order. Supply a Comparator for custom priorities.`,
+                    code1: `List<String> names = new ArrayList<>(List.of("Ana", "Bob", "Amy"));
+Iterator<String> iterator = names.iterator();
+while (iterator.hasNext()) {
+    if (iterator.next().startsWith("A")) {
+        iterator.remove();
+    }
+}
+
+Deque<String> stack = new ArrayDeque<>();
+stack.push("first");
+stack.push("second");
+System.out.println(stack.pop()); // second
+
+PriorityQueue<Integer> urgent = new PriorityQueue<>();
+urgent.offer(30);
+urgent.offer(10);
+urgent.offer(20);
+System.out.println(urgent.poll()); // 10`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "Java I/O and File Handling",
+            note: [
+                {
+                    definition: `<b>Java I/O</b> reads and writes bytes, characters, and file-system data. Java NIO provides modern Path, Files, channels, and buffer APIs.`,
+                    text1: `Use Path and Files for most file operations. Use try-with-resources to close streams and readers automatically. Use readers and writers for text and streams for binary data. Choose BufferedReader or BufferedWriter for efficient sequential text processing.
+
+Do not construct paths by concatenating strings. Use Path.resolve() and validate external paths before reading or writing to avoid path traversal vulnerabilities.`,
+                    code1: `Path source = Path.of("input.txt");
+Path target = Path.of("output.txt");
+
+try (BufferedReader reader = Files.newBufferedReader(source);
+     BufferedWriter writer = Files.newBufferedWriter(target)) {
+    String line;
+    while ((line = reader.readLine()) != null) {
+        writer.write(line.toUpperCase());
+        writer.newLine();
+    }
+}
+
+List<String> lines = Files.readAllLines(source);
+Files.copy(source, target, StandardCopyOption.REPLACE_EXISTING);
+
+try (Stream<Path> paths = Files.walk(Path.of("."))) {
+    paths.filter(Files::isRegularFile)
+         .filter(path -> path.toString().endsWith(".java"))
+         .forEach(System.out::println);
+}`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "Serialization and Deserialization",
+            note: [
+                {
+                    definition: `<b>Serialization</b> converts an object graph into a byte or text representation. <b>Deserialization</b> reconstructs it. Java object serialization and formats such as JSON have different compatibility and security considerations.`,
+                    text1: `Implement Serializable only when Java object serialization is explicitly required. Add serialVersionUID for compatibility. Mark transient fields that must not be stored. Keep serialized formats minimal and validate all deserialized data.
+
+Do not deserialize untrusted Java object streams. Java deserialization gadgets can execute code. Prefer structured formats such as JSON and define explicit DTO schemas.`,
+                    code1: `class UserSnapshot implements Serializable {
+    private static final long serialVersionUID = 1L;
+
+    private final String id;
+    private final String name;
+    private transient String passwordToken;
+
+    UserSnapshot(String id, String name) {
+        this.id = id;
+        this.name = name;
+    }
+}
+
+try (ObjectOutputStream output =
+             new ObjectOutputStream(Files.newOutputStream(
+                     Path.of("user.ser")));
+     ObjectInputStream input =
+             new ObjectInputStream(Files.newInputStream(
+                     Path.of("user.ser")))) {
+    output.writeObject(new UserSnapshot("U1", "Asha"));
+    UserSnapshot snapshot = (UserSnapshot) input.readObject();
+}`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "Advanced Exceptions and Error Handling",
+            note: [
+                {
+                    definition: `Exceptions represent recoverable failures, while Errors indicate serious JVM or resource failures that applications normally should not catch or recover from.`,
+                    text1: `Prefer specific catch clauses over broad Exception catches. Catch exceptions when the current method can recover or add useful context. Use throws when the caller is better positioned to decide. Suppressed exceptions preserve failures from resource closing.
+
+Do not log and rethrow the same exception repeatedly. Do not catch Throwable. Do not use exceptions for normal control flow. Translate low-level exceptions into domain exceptions at API boundaries and preserve the cause.`,
+                    code1: `class InsufficientFundsException extends Exception {
+    private final long missingAmount;
+
+    InsufficientFundsException(long missingAmount) {
+        super("Insufficient funds. Missing: " + missingAmount);
+        this.missingAmount = missingAmount;
+    }
+
+    long getMissingAmount() {
+        return missingAmount;
+    }
+}
+
+void withdraw(long amount) throws InsufficientFundsException {
+    if (amount > balance) {
+        throw new InsufficientFundsException(amount - balance);
+    }
+    balance -= amount;
+}
+
+try {
+    withdraw(500);
+} catch (InsufficientFundsException exception) {
+    throw new IllegalStateException("Withdrawal rejected",
+                                    exception);
+}`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "Executor Framework and Thread Pools",
+            note: [
+                {
+                    definition: `The <b>Executor framework</b> separates task submission from thread creation and execution. Thread pools reuse worker threads and control concurrency.`,
+                    text1: `Use ExecutorService instead of creating a Thread for every task. A fixed pool limits parallelism, a cached pool creates threads on demand, and scheduled executors run delayed or recurring tasks. Sized thread pools require understanding CPU-bound versus I/O-bound work.
+
+Always shut down executor services. Future exposes asynchronous results and exceptions. Callable can return a value and throw checked exceptions, while Runnable cannot.`,
+                    code1: `ExecutorService pool =
+        Executors.newFixedThreadPool(4);
+
+try {
+    Callable<Integer> task = () -> 21 * 2;
+    Future<Integer> result = pool.submit(task);
+    System.out.println(result.get(2, TimeUnit.SECONDS));
+
+    pool.submit(() ->
+            System.out.println("Async work"));
+} catch (ExecutionException |
+         TimeoutException |
+         InterruptedException exception) {
+    Thread.currentThread().interrupt();
+} finally {
+    pool.shutdown();
+}`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "CompletableFuture",
+            note: [
+                {
+                    definition: `<b>CompletableFuture</b> represents an asynchronous result and supports composition of dependent asynchronous stages.`,
+                    text1: `Use supplyAsync() to calculate a value asynchronously and runAsync() for side-effect-only work. thenApply() transforms a result, thenCompose() flattens nested futures, thenCombine() combines independent futures, and exceptionally()/handle() recover or inspect failures.
+
+Remember that common-pool work and application-thread work are different. For bounded I/O work, provide a dedicated executor and avoid blocking an entire common pool.`,
+                    code1: `CompletableFuture<String> customer =
+        CompletableFuture.supplyAsync(
+                () -> "customer-101");
+
+CompletableFuture<Integer> orders =
+        CompletableFuture.supplyAsync(
+                () -> 12);
+
+CompletableFuture<String> summary =
+        customer.thenCombine(orders,
+                (id, count) -> id + ":" + count);
+
+String value = summary
+        .exceptionally(exception -> "fallback")
+        .join();
+
+CompletableFuture<Integer> parsed =
+        CompletableFuture.completedFuture("42")
+                .thenApply(Integer::parseInt);`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "Locks, Atomics and Concurrent Collections",
+            note: [
+                {
+                    definition: `Advanced concurrency utilities support atomic updates, explicit locking, thread-safe collections, and coordination between threads.`,
+                    text1: `Use AtomicInteger or AtomicReference for independent lock-free updates. Use ReentrantLock when explicit tryLock(), timed locking, fairness, or interruptible acquisition is required. Always release a lock in finally.
+
+ConcurrentHashMap supports concurrent reads and writes, but compound operations such as check-then-put need atomic methods such as putIfAbsent(), compute(), merge(), or computeIfAbsent(). CopyOnWriteArrayList is suitable for read-heavy lists with rare modifications.`,
+                    code1: `AtomicInteger counter = new AtomicInteger();
+int value = counter.incrementAndGet();
+
+Lock lock = new ReentrantLock();
+try {
+    if (lock.tryLock(100, TimeUnit.MILLISECONDS)) {
+        try {
+            // guarded work
+        } finally {
+            lock.unlock();
+        }
+    }
+} catch (InterruptedException exception) {
+    Thread.currentThread().interrupt();
+}
+
+ConcurrentMap<String, Integer> counts =
+        new ConcurrentHashMap<>();
+counts.merge("Java", 1, Integer::sum);
+
+BlockingQueue<String> queue =
+        new LinkedBlockingQueue<>(100);
+queue.put("job");
+String job = queue.take();`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "Java Memory Model and Synchronization",
+            note: [
+                {
+                    definition: `The <b>Java Memory Model</b> defines how threads interact with memory and guarantees visibility and ordering when synchronization primitives are used.`,
+                    text1: `A volatile variable guarantees visibility and ordering for reads and writes, but it does not make compound operations atomic. Synchronization on a shared monitor provides mutual exclusion and establishes happens-before relationships.
+
+Shared mutable state should be immutable or guarded. Use final fields for safe publication. Avoid locking on public or interned objects because unrelated code can use the same monitor.`,
+                    code1: `class SafeState {
+    private volatile boolean running = true;
+
+    void stop() {
+        running = false;
+    }
+
+    boolean isRunning() {
+        return running;
+    }
+}
+
+class Counter {
+    private int value;
+
+    synchronized void increment() {
+        value++;
+    }
+
+    synchronized int getValue() {
+        return value;
+    }
+}`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "Deadlock, Starvation and Livelock",
+            note: [
+                {
+                    definition: `Deadlock, starvation, and livelock are concurrency failures that prevent work from completing in a useful or timely way.`,
+                    text1: `<b>Deadlock</b>
+Threads wait on locks held by each other. Prevent it by using a consistent lock order, timed or tryLock acquisition, and keeping critical sections small.
+
+<b>Starvation</b>
+A thread repeatedly cannot obtain a required resource. Use fair queues or separate pools and avoid monopolizing shared locks.
+
+<b>Livelock</b>
+Threads remain active but repeatedly respond to each other without making progress. Add backoff and randomization or a state-changing termination rule.`,
+                    code1: `// Acquire locks in a consistent order.
+synchronized (lockA) {
+    synchronized (lockB) {
+        // work
+    }
+}
+
+// Better for tryLock:
+ReentrantLock first = new ReentrantLock(true);
+ReentrantLock second = new ReentrantLock(true);
+
+if (first.tryLock()) {
+    try {
+        if (second.tryLock()) {
+            try {
+                // work
+            } finally {
+                second.unlock();
+            }
+        }
+    } finally {
+        first.unlock();
+    }
+}`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "Virtual Threads",
+            note: [
+                {
+                    definition: `<b>Virtual threads</b> are lightweight JVM-managed threads designed for applications with many concurrent tasks that spend much of their time waiting.`,
+                    text1: `Virtual threads allow a simple thread-per-task structure without the high cost of platform threads. They are suitable for blocking I/O workloads. They do not make CPU-bound algorithms faster, and applications should avoid pooling virtual threads.
+
+Use virtual thread executors when the JDK version and runtime support them. Keep platform threads for workloads that require precise OS-thread identity or native constraints.`,
+                    code1: `try (ExecutorService executor =
+             Executors.newVirtualThreadPerTaskExecutor()) {
+
+    for (int i = 0; i < 10_000; i++) {
+        int taskId = i;
+        executor.submit(() -> {
+            // blocking I/O work
+            System.out.println(taskId);
+        });
+    }
+}
+
+Thread virtual = Thread.ofVirtual()
+        .name("worker")
+        .start(() -> System.out.println("Virtual thread"));`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "Reflection and Annotations",
+            note: [
+                {
+                    definition: `<b>Reflection</b> inspects and interacts with classes at runtime. <b>Annotations</b> attach metadata to Java declarations and may affect compilation or runtime behavior.`,
+                    text1: `Reflection can access classes, constructors, fields, and methods that may not be known at compile time. It is slower and bypasses some compile-time type checking, so it should be avoided in normal application logic.
+
+Use annotations for framework metadata, validation, configuration, code generation, and documentation. An annotation's retention determines whether it exists in source, class files, or at runtime. Reflection frameworks and modules may require additional access configuration.`,
+                    code1: `@Retention(RetentionPolicy.RUNTIME)
+@Target(ElementType.FIELD)
+@interface Column {
+    String name();
+}
+
+class EmployeeRow {
+    @Column(name = "employee_id")
+    private String id;
+}
+
+Field field = EmployeeRow.class
+        .getDeclaredField("id");
+Column column = field.getAnnotation(Column.class);
+
+if (column != null) {
+    System.out.println(column.name());
+}`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "Java Modules (JPMS)",
+            note: [
+                {
+                    definition: `The <b>Java Platform Module System</b> organizes code and dependencies into named modules with explicit exports and service relationships.`,
+                    text1: `A module descriptor is module-info.java. requires declares dependencies, exports exposes packages to all modules, exports ... to exposes packages only to named modules, opens allows reflective access, and uses/provides configure services.
+
+Unnamed modules remain for classpath applications, but modular applications gain stronger encapsulation and more predictable dependencies. Migration typically starts with a stable module-info and automatic module names for third-party jars.`,
+                    code1: `module com.example.orders {
+    requires java.sql;
+    requires com.example.catalog;
+
+    exports com.example.orders.api;
+
+    provides com.example.orders.spi.OrderProcessor
+            with com.example.orders.internal.StandardProcessor;
+}`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "JVM, Class Loading and Garbage Collection",
+            note: [
+                {
+                    definition: `The <b>JVM</b> loads classes, verifies and executes bytecode, manages memory, compiles hot code, and coordinates garbage collection.`,
+                    text1: `The heap stores objects, the stack stores frames and primitive method-local values, and metaspace stores class metadata. Garbage collection identifies unreachable objects and reclaims heap memory.
+
+Common collectors include G1, ZGC, Shenandoah, and generational throughput collectors; available collectors depend on the JDK. JIT compilation converts frequently executed bytecode into native code.
+
+Class loading commonly involves bootstrap, platform, and application class loaders. A memory leak is often live-but-unneeded object retention, not simply allocation. Use heap dumps and flight recordings for investigation.
+
+Key JVM areas:
+<br>- heap and garbage collection
+<br>- stack and native frames
+<br>- metaspace
+<br>- JIT and tiered compilation
+<br>- class loading
+<br>- bytecode verification
+<br>- thread and OS resource limits`,
+                    code1: `// Launch examples (adjust values for the application):
+// java -Xms512m -Xmx2g -Xlog:gc*:file=gc.log MyApplication
+
+// Add class dependencies and inspect runtime details:
+// java -XshowSettings:vm -verbose:class MyApplication
+
+Runtime runtime = Runtime.getRuntime();
+long heapMax = runtime.maxMemory();
+long heapUsed =
+        runtime.totalMemory() - runtime.freeMemory();
+
+System.out.println("Max heap: " + heapMax);
+System.out.println("Used heap: " + heapUsed);`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "JDBC and Database Programming",
+            note: [
+                {
+                    definition: `<b>JDBC</b> is Java's standard API for connecting to relational databases. It manages drivers, connections, statements, transactions, and result sets.`,
+                    text1: `Always use PreparedStatement for parameterized SQL to prevent SQL injection and enable parameter and statement reuse. Use try-with-resources for connections, statements, and result sets.
+
+Use connection pools in server applications. Manage transaction boundaries explicitly and keep them short. Use batch operations for bulk writes and select only required columns.
+
+Never catch a transaction exception after partially committing work. Roll back using a transaction-management framework or an explicit rollback in the catch/finally block.`,
+                    code1: `try (Connection connection =
+             DriverManager.getConnection(url, username, password);
+     PreparedStatement statement = connection.prepareStatement(
+             "SELECT id, name FROM employees WHERE department_id = ?")) {
+
+    connection.setAutoCommit(false);
+    statement.setInt(1, 10);
+
+    try (ResultSet result = statement.executeQuery()) {
+        while (result.next()) {
+            System.out.println(
+                    result.getLong("id") + " " +
+                    result.getString("name"));
+        }
+    }
+
+    connection.commit();
+} catch (SQLException exception) {
+    exception.printStackTrace();
+}`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "JUnit and Mockito Testing",
+            note: [
+                {
+                    definition: `<b>JUnit</b> defines test lifecycle and assertions. <b>Mockito</b> creates test doubles for collaborators such as repositories or external services.`,
+                    text1: `Test behavior rather than implementation details. Keep tests independent, deterministic, and fast. Use Arrange-Act-Assert or Given-When-Then. Cover happy paths, boundary conditions, invalid input, and failure propagation.
+
+JUnit 5 provides @Test, lifecycle callbacks, parameterized tests, nested tests, and assertions. Mockito is useful when isolation requires stubbing or verification, but avoid testing implementation with excessive mocks.`,
+                    code1: `class DiscountServiceTest {
+
+    @Test
+    void appliesPercentageDiscount() {
+        DiscountService service = new DiscountService();
+        double result = service.discount(1000, 10);
+        assertEquals(900.0, result);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"0, 1000", "-1, 1000"})
+    void rejectsInvalidPercentage(double percent, double amount) {
+        DiscountService service = new DiscountService();
+        assertThrows(IllegalArgumentException.class,
+                () -> service.discount(amount, percent));
+    }
+}
+
+@ExtendWith(MockitoExtension.class)
+class OrderServiceTest {
+    @Mock
+    OrderRepository repository;
+
+    @InjectMocks
+    OrderService service;
+
+    @Test
+    void findsOrder() {
+        when(repository.findById("O1"))
+                .thenReturn(Optional.of(new Order("O1")));
+
+        assertTrue(service.findById("O1").isPresent());
+        verify(repository).findById("O1");
+    }
+}`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "Maven and Gradle Build Systems",
+            note: [
+                {
+                    definition: `<b>Maven</b> and <b>Gradle</b> build Java projects, resolve dependencies, run tests, package applications, and execute plugin or task workflows.`,
+                    text1: `<b>Maven</b>
+Uses pom.xml and a lifecycle: validate, compile, test, package, verify, install, and deploy. Plugins define behavior such as compiling, testing, and packaging.
+
+<b>Gradle</b>
+Uses Groovy or Kotlin build scripts and tasks. It supports incremental builds and flexible multi-project structures.
+
+Both tools should pin dependency versions, avoid snapshot dependencies in production builds, scan dependencies for vulnerabilities, and use wrapper scripts for reproducible builds.`,
+                    code1: `// Maven
+// mvn clean test
+// mvn clean package
+
+// Gradle
+// ./gradlew test
+// ./gradlew clean build
+
+// Maven dependency example
+// <dependency>
+//   <groupId>org.junit.jupiter</groupId>
+//   <artifactId>junit-jupiter</artifactId>
+//   <version>5.11.0</version>
+//   <scope>test</scope>
+// </dependency>
+
+// Gradle dependency example
+// testImplementation "org.junit.jupiter:junit-jupiter:5.11.0"`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "SOLID and Clean Code Principles",
+            note: [
+                {
+                    definition: `<b>SOLID</b> is a set of object-oriented design principles that help systems remain understandable, extensible, and testable.`,
+                    text1: `Single Responsibility: one reason to change.
+<br>Open/Closed: extend behavior without modifying stable code.
+<br>Liskov Substitution: subtypes must honor their base contracts.
+<br>Interface Segregation: avoid forcing implementations to depend on unnecessary methods.
+<br>Dependency Inversion: depend on abstractions rather than concrete infrastructure.
+
+Keep classes and methods small, use names that describe intent, avoid boolean parameter ambiguity, remove dead code, and make invalid states difficult to construct.`,
+                    code1: `interface TaxCalculator {
+    double calculate(double amount);
+}
+
+class GstCalculator implements TaxCalculator {
+    public double calculate(double amount) {
+        return amount * 0.18;
+    }
+}
+
+class InvoiceService {
+    private final TaxCalculator taxCalculator;
+
+    InvoiceService(TaxCalculator taxCalculator) {
+        this.taxCalculator = taxCalculator;
+    }
+
+    double total(double amount) {
+        return amount + taxCalculator.calculate(amount);
+    }
+}`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "Creational, Structural and Behavioral Design Patterns",
+            note: [
+                {
+                    definition: `<b>Design patterns</b> are reusable solutions for recurring software design problems. Patterns are not mandatory templates and should be used only when the problem warrants them.`,
+                    text1: `Creational patterns create objects: Singleton, Factory Method, Abstract Factory, Builder, and Prototype.
+<br>Structural patterns compose objects: Adapter, Facade, Decorator, Composite, Proxy, and Bridge.
+<br>Behavioral patterns coordinate behavior: Strategy, Observer, Template Method, Command, Chain of Responsibility, State, and Iterator.
+
+Prefer composition and dependency injection over Singleton and inheritance-heavy designs. A pattern that reduces no complexity or coupling is unnecessary.`,
+                    code1: `interface PaymentStrategy {
+    void pay(long amount);
+}
+
+class CardPayment implements PaymentStrategy {
+    public void pay(long amount) {
+        System.out.println("Paid " + amount + " by card");
+    }
+}
+
+class UpiPayment implements PaymentStrategy {
+    public void pay(long amount) {
+        System.out.println("Paid " + amount + " by UPI");
+    }
+}
+
+class Checkout {
+    private final PaymentStrategy strategy;
+
+    Checkout(PaymentStrategy strategy) {
+        this.strategy = strategy;
+    }
+
+    void complete(long amount) {
+        strategy.pay(amount);
+    }
+}
+
+new Checkout(new UpiPayment()).complete(500);`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "Data Structures for Java Interviews",
+            note: [
+                {
+                    definition: `Java interview data structures include arrays, linked structures, stacks, queues, maps, sets, heaps, trees, graphs, and tries.`,
+                    text1: `Choose based on required operations:
+<br>- ArrayList: index access and iteration
+<br>- LinkedList or ArrayDeque: queue and stack operations
+<br>- HashMap: average O(1) key lookup
+<br>- TreeMap: sorted keys
+<br>- PriorityQueue: minimum or maximum priority
+<br>- HashSet: membership with unique values
+<br>- Array/Matrix: contiguous indexed data
+<br>- Graph: relationships or reachable nodes
+<br>- Trie: prefix operations
+<br>- Heap: top-k and scheduling
+
+For each problem, identify the data structure, operation complexity, mutation behavior, edge cases, and memory requirement.`,
+                    code1: `// Top K largest values
+PriorityQueue<Integer> smallestFirst = new PriorityQueue<>();
+
+for (int value : new int[]{8, 2, 10, 5, 9}) {
+    smallestFirst.offer(value);
+    if (smallestFirst.size() > 3) {
+        smallestFirst.poll();
+    }
+}
+
+// Top 3: 8, 9, 10
+List<Integer> topThree =
+        new ArrayList<>(smallestFirst);
+
+Deque<Integer> stack = new ArrayDeque<>();
+stack.push(10);
+stack.push(20);
+int popped = stack.pop();`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "Recursion and Dynamic Programming",
+            note: [
+                {
+                    definition: `<b>Recursion</b> solves a problem through a function call on a smaller subproblem. <b>Dynamic programming</b> avoids repeated subproblem computation using memoization or tabulation.`,
+                    text1: `Every recursive method needs a base case and a progress rule. Deep recursion can overflow the call stack. Memoization caches recursive results and preserves the recursive structure. Tabulation fills iterative state arrays or tables.
+
+For dynamic programming, identify the state, transitions, initial values, answer location, and whether the solution can reduce memory complexity.`,
+                    code1: `// Fibonacci with memoization
+class Fibonacci {
+    private final Map<Integer, Long> memo =
+            new HashMap<>();
+
+    long calculate(int n) {
+        if (n <= 1) return n;
+        if (memo.containsKey(n)) return memo.get(n);
+
+        long value = calculate(n - 1) + calculate(n - 2);
+        memo.put(n, value);
+        return value;
+    }
+}
+
+// Fibonacci with tabulation
+long fib(int n) {
+    if (n <= 1) return n;
+    long previousTwo = 0;
+    long previousOne = 1;
+    for (int i = 2; i <= n; i++) {
+        long current = previousTwo + previousOne;
+        previousTwo = previousOne;
+        previousOne = current;
+    }
+    return previousOne;
+}`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "Graph Algorithms",
+            note: [
+                {
+                    definition: `Graph algorithms process nodes and edges for reachability, shortest paths, dependencies, cycles, and connected components.`,
+                    text1: `Represent graphs with adjacency lists for sparse graphs or matrices for dense, small graphs. BFS explores in layers and is useful for shortest paths in unweighted graphs. DFS explores deep paths and is useful for cycle detection and path exploration.
+
+Use Dijkstra for non-negative weighted graphs, Bellman-Ford when negative edges exist, and topological sort for directed acyclic dependencies.`,
+                    code1: `Map<Integer, List<Integer>> graph =
+        new HashMap<>();
+graph.put(0, List.of(1, 2));
+graph.put(1, List.of(3));
+graph.put(2, List.of(3));
+graph.put(3, List.of());
+
+void breadthFirstSearch(int start) {
+    Queue<Integer> queue = new ArrayDeque<>();
+    Set<Integer> visited = new HashSet<>();
+    queue.offer(start);
+    visited.add(start);
+
+    while (!queue.isEmpty()) {
+        int node = queue.poll();
+        System.out.println(node);
+        for (int neighbor : graph.getOrDefault(node, List.of())) {
+            if (visited.add(neighbor)) {
+                queue.offer(neighbor);
+            }
+        }
+    }
+}`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "Java Networking and HTTP",
+            note: [
+                {
+                    definition: `Java networking APIs communicate over sockets and HTTP. The modern <b>java.net.http.HttpClient</b> provides synchronous and asynchronous HTTP operations.`,
+                    text1: `Use HttpClient for outbound HTTP requests. Configure connection timeouts, request timeouts, redirect behavior, and HTTP/2 support. Handle InterruptedException by restoring the thread interrupt status.
+
+For services, validate and sanitize input, limit request sizes, protect against SSRF and header injection, use TLS, and never place secrets in URLs or logs. Use Sockets only for low-level protocols.`,
+                    code1: `HttpClient client = HttpClient.newBuilder()
+        .connectTimeout(Duration.ofSeconds(5))
+        .build();
+
+HttpRequest request = HttpRequest.newBuilder()
+        .uri(URI.create("https://api.example.com/orders/1"))
+        .timeout(Duration.ofSeconds(10))
+        .header("Accept", "application/json")
+        .GET()
+        .build();
+
+try {
+    HttpResponse<String> response =
+            client.send(request,
+                        HttpResponse.BodyHandlers.ofString());
+    int status = response.statusCode();
+    String body = response.body();
+} catch (InterruptedException exception) {
+    Thread.currentThread().interrupt();
+} catch (IOException exception) {
+    throw new IllegalStateException(
+            "HTTP request failed", exception);
+}`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "Security Basics for Java Applications",
+            note: [
+                {
+                    definition: `Java application security protects data, identities, infrastructure boundaries, and code execution from accidental misuse or hostile input.`,
+                    text1: `Validate input at system boundaries and encode output for its destination. Use prepared SQL statements. Avoid Java object deserialization of untrusted data. Externalize secrets from source code and logs.
+
+Use secure random values, approved cryptographic algorithms, least-privilege database accounts, TLS, and secure cookie or session settings. Prevent path traversal, SSRF, command injection, XML entity attacks, and unsafe reflection.
+
+Keep dependencies updated and run dependency, static, and container vulnerability scans.`,
+                    code1: `SecureRandom random = new SecureRandom();
+byte[] bytes = new byte[32];
+random.nextBytes(bytes);
+String secret = Base64.getUrlEncoder()
+        .withoutPadding()
+        .encodeToString(bytes);
+
+// Use Path containment for uploaded files:
+Path base = Path.of("/var/app/uploads").toAbsolutePath();
+Path destination = base.resolve(fileName).normalize();
+if (!destination.startsWith(base)) {
+    throw new IllegalArgumentException(
+            "Invalid file path");
+}`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "Logging and Observability",
+            note: [
+                {
+                    definition: `<b>Observability</b> combines logs, metrics, and distributed traces so production behavior can be diagnosed.`,
+                    text1: `Use structured or framework-defined logging. Log useful events and state transitions, but never passwords, access tokens, card numbers, or personal secrets. Avoid logging exception details repeatedly.
+
+Use request and correlation IDs to trace operations. Export metrics for latency, throughput, errors, queue depth, and resource use. Use distributed tracing for cross-service dependencies.
+
+Choose log levels consistently: ERROR for failure, WARN for recoverable or unexpected conditions, INFO for important application events, DEBUG for diagnostics, and TRACE for highly detailed data.`,
+                    code1: `private static final Logger LOGGER =
+        LoggerFactory.getLogger(OrderService.class);
+
+void processOrder(String orderId) {
+    try {
+        LOGGER.info("Processing order {}", orderId);
+        // processing logic
+        LOGGER.info("Order {} processed", orderId);
+    } catch (Exception exception) {
+        LOGGER.error("Failed to process order {}", orderId,
+                     exception);
+        throw new IllegalStateException(
+                "Order processing failed", exception);
+    }
+}`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "Build, Package and Runtime Deployment",
+            note: [
+                {
+                    definition: `A Java application must be compiled, packaged, configured, deployed, monitored, and upgraded safely.`,
+                    text1: `Package applications as executable JARs, layered container images, native executables, or modular runtime images as appropriate. Externalize configuration using environment variables or a configuration provider.
+
+Use immutable container images, health and readiness endpoints, graceful shutdown, and startup probes. Configure memory based on container limits rather than relying on host totals. Use rolling or blue-green deployments for availability.
+
+Validate startup, database connectivity, external dependencies, metrics, logs, and shutdown behavior.`,
+                    code1: `// Build an executable Spring Boot JAR:
+// mvn clean package
+// java -jar target/application.jar
+
+// Container startup:
+// java -XX:MaxRAMPercentage=75.0 -jar application.jar
+
+Runtime runtime = Runtime.getRuntime();
+System.out.println(
+        "Available processors: " +
+        runtime.availableProcessors());
+System.out.println(
+        "Max memory: " +
+        runtime.maxMemory());`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "Java Coding Interview Patterns",
+            note: [
+                {
+                    definition: `Interview patterns describe reusable approaches for solving algorithm problems efficiently and explaining trade-offs clearly.`,
+                    text1: `Main patterns:
+<br>- Two pointers
+<br>- Sliding window
+<br>- Fast and slow pointers
+<br>- Prefix sums
+<br>- Binary search
+<br>- Backtracking
+<br>- Divide and conquer
+<br>- Greedy
+<br>- Dynamic programming
+<br>- Hashing
+<br>- Stack and monotonic stack
+<br>- Queue and BFS
+<br>- DFS
+<br>- Heaps
+<br>- Union-find
+<br>- Trie
+<br>- Topological sort
+<br>- Interval merging
+
+Before coding, state assumptions, edge cases, expected complexity, and whether the input may contain duplicates or be empty.`,
+                    code1: `// Sliding-window maximum sum
+static int maxWindowSum(int[] values, int size) {
+    if (values.length == 0 || size <= 0 ||
+            size > values.length) {
+        throw new IllegalArgumentException();
+    }
+
+    int window = 0;
+    for (int i = 0; i < size; i++) {
+        window += values[i];
+    }
+
+    int maximum = window;
+    for (int i = size; i < values.length; i++) {
+        window += values[i] - values[i - size];
+        maximum = Math.max(maximum, window);
+    }
+    return maximum;
+}`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "Binary Search and Binary Search Trees",
+            note: [
+                {
+                    definition: `<b>Binary search</b> finds values in sorted search spaces. A <b>binary search tree</b> organizes comparable keys for ordered lookup and traversal.`,
+                    text1: `Binary search requires a monotonic predicate or sorted data. Use left <= right or left < right consistently to prevent missed values and infinite loops. Binary search takes O(log n) time.
+
+A BST has a left key smaller than the node and a right key larger. Standard BST operations can degrade to O(n) if the tree becomes skewed. Balanced trees such as red-black or AVL trees maintain O(log n) operations.
+
+Common BST traversals are inorder for sorted keys, preorder for structural serialization, and postorder for child-first processing.`,
+                    code1: `static int lowerBound(int[] values, int target) {
+    int left = 0;
+    int right = values.length;
+
+    while (left < right) {
+        int middle = left + (right - left) / 2;
+        if (values[middle] < target) {
+            left = middle + 1;
+        } else {
+            right = middle;
+        }
+    }
+    return left;
+}`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "Backtracking and Combinatorial Problems",
+            note: [
+                {
+                    definition: `<b>Backtracking</b> explores possible choices recursively and reverses choices when a branch cannot lead to a valid solution.`,
+                    text1: `Use a choice, constraint, goal, and undo model. Prune invalid branches early. Track used indexes or values when duplicates or visited states exist.
+
+Common problems include permutations, combinations, subsets, N-Queens, sudoku, and word search.`,
+                    code1: `static void combinations(
+            int[] values, int start, int size,
+            Deque<Integer> chosen, List<List<Integer>> result) {
+    if (chosen.size() == size) {
+        result.add(new ArrayList<>(chosen));
+        return;
+    }
+
+    for (int i = start; i < values.length; i++) {
+        chosen.addLast(values[i]);
+        combinations(values, i + 1, size, chosen, result);
+        chosen.removeLast();
+    }
+}`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "Time and Space Complexity",
+            note: [
+                {
+                    definition: `Complexity analysis estimates how resource use grows as input size grows. Big-O notation describes an upper-growth trend, while Ω and Θ provide lower and tight bounds.`,
+                    text1: `Common complexities:
+<br>- O(1): constant
+<br>- O(log n): logarithmic
+<br>- O(n): linear
+<br>- O(n log n): sorting and efficient divide-and-conquer
+<br>- O(n^2): nested scans
+<br>- O(2^n): subset or exhaustive recursive choices
+<br>- O(n!): permutations
+
+State whether the complexity is average or worst case. Count extra storage separately from input storage. Stream laziness, boxing, sorting, copying, recursive call stacks, and hash collision costs can affect practical performance.`,
+                    code1: `// O(n) time, O(1) extra space
+static int largest(int[] values) {
+    if (values.length == 0) {
+        throw new IllegalArgumentException("empty");
+    }
+
+    int largest = values[0];
+    for (int value : values) {
+        largest = Math.max(largest, value);
+    }
+    return largest;
+}
+
+// O(n) time, O(n) extra space
+static Set<Integer> distinct(int[] values) {
+    Set<Integer> result = new HashSet<>();
+    for (int value : values) result.add(value);
+    return result;
+}`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "Java 17, 21 and 25 Feature Overview",
+            note: [
+                {
+                    definition: `Modern Java releases add language, library, runtime, concurrency, and performance features while retaining application compatibility.`,
+                    text1: `<b>Java 17</b>
+Sealed classes, pattern matching for instanceof, strong encapsulation, text blocks, records, and modern garbage collectors.
+
+<b>Java 21</b>
+Virtual threads, sequenced collections, string templates remained in preview and later changed across releases, pattern matching enhancements, record patterns, and structured concurrency concepts in preview/incubator at release.
+
+<b>Java 25 direction</b>
+Project Amber, Loom, Panama, Valhalla, and JDK runtime improvements continue to mature. Developers should verify preview and final status against the exact JDK vendor and release notes instead of assuming feature availability.
+
+Avoid using preview APIs in stable production code unless the feature status and upgrade risk are explicitly accepted.`,
+                    code1: `record Point(int x, int y) {}
+
+sealed interface Shape permits Circle, Rectangle {}
+record Circle(double radius) implements Shape {}
+record Rectangle(double width, double height) implements Shape {}
+
+static double area(Shape shape) {
+    return switch (shape) {
+        case Circle circle -> Math.PI *
+                              circle.radius() *
+                              circle.radius();
+        case Rectangle rectangle ->
+                rectangle.width() * rectangle.height();
+    };
+}
+
+try (var executor =
+             Executors.newVirtualThreadPerTaskExecutor()) {
+    executor.submit(() -> System.out.println("Modern Java"));
+}`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "BigDecimal and BigInteger",
+            note: [
+                {
+                    definition: `<b>BigDecimal</b> represents arbitrary-precision decimal values and is useful when decimal rounding must be controlled, such as currency calculations. <b>BigInteger</b> represents integers larger than the range of long.`,
+                    interview: `<b>Interview question:</b> Why should financial calculations use BigDecimal instead of double?
+
+<b>Answer:</b> Binary floating-point types such as double cannot represent many decimal fractions exactly. BigDecimal stores decimal values with explicit precision and scale, allowing predictable rounding. Construct it from a decimal string or use BigDecimal.valueOf(double), rather than new BigDecimal(double), which captures the double's binary approximation.
+
+<b>Important detail:</b> compareTo() compares numeric value while equals() also considers scale, so 2.0 and 2.00 compare as numerically equal but are not equal according to equals().`,
+                    text1: `BigDecimal stores a decimal value with a scale and arbitrary precision; BigInteger stores integers without a fixed primitive-width limit. Arithmetic operations return new immutable values. Choose an explicit rounding mode when dividing or setting a scale, and use compareTo() when numeric equality should ignore scale.`,
+                    code1: `BigDecimal price = new BigDecimal("19.99");
+BigDecimal quantity = BigDecimal.valueOf(3);
+BigDecimal total = price.multiply(quantity);
+BigDecimal rounded = total.setScale(2, RoundingMode.HALF_UP);
+
+BigInteger large = new BigInteger("123456789012345678901234567890");`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "Locale and Internationalization",
+            note: [
+                {
+                    definition: `<b>Internationalization (i18n)</b> prepares software to support different languages and regions. <b>Localization (l10n)</b> supplies the language-specific text, number formats, dates, and other regional conventions for a selected locale.`,
+                    interview: `<b>Interview question:</b> How should a Java application format dates and numbers for users in different regions?
+
+<b>Answer:</b> Keep values in locale-neutral types internally, then format them for the user's Locale at the presentation boundary. Use NumberFormat, DateTimeFormatter, and ResourceBundle rather than hard-coded separators or translated strings. Locale does not identify a time zone; use ZoneId separately when interpreting or displaying local times.
+
+Do not use the machine's default locale for protocol values or persisted data, because it can vary between environments.`,
+                    text1: `Use locale-sensitive formatting only at input and presentation boundaries. ResourceBundle can select translated messages by locale. Locale and time zone are separate concepts: locale controls language and regional conventions, while ZoneId identifies rules for civil time in a geographic region.`,
+                    code1: `Locale userLocale = Locale.forLanguageTag("fr-FR");
+NumberFormat formatter =
+        NumberFormat.getCurrencyInstance(userLocale);
+
+String amount = formatter.format(1234.50);
+System.out.println(amount);`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "Properties and Externalized Configuration",
+            note: [
+                {
+                    definition: `<b>Properties</b> is a Java utility for reading and writing string-based key-value configuration. Externalized configuration keeps environment-specific settings separate from application code.`,
+                    interview: `<b>Interview question:</b> How should a Java application manage environment-specific configuration and secrets?
+
+<b>Answer:</b> Load non-secret settings from an external configuration source such as environment variables, a mounted configuration file, or a configuration service. Use a secret manager for passwords, tokens, and keys. Do not commit secrets to source control or print them in logs. Validate required configuration during application startup and fail clearly when it is invalid.
+
+Properties files are suitable for simple key-value settings, but they do not by themselves provide secret storage, type-safe validation, or environment precedence rules.`,
+                    text1: `Configuration should be loaded once, validated, and represented with clear types before the application starts serving requests. Define precedence between defaults, files, environment variables, and command-line settings. Keep secrets in a secret manager rather than ordinary properties files.`,
+                    code1: `Properties properties = new Properties();
+try (Reader reader = Files.newBufferedReader(
+        Path.of("application.properties"))) {
+    properties.load(reader);
+}
+
+String endpoint = properties.getProperty("service.url");
+if (endpoint == null || endpoint.isBlank()) {
+    throw new IllegalStateException(
+            "Required service.url is missing");
+}`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "UUID and Unique Identifiers",
+            note: [
+                {
+                    definition: `<b>UUID</b> is a 128-bit identifier with standardized textual representation. Java's UUID API can generate random identifiers and parse or compare UUID values.`,
+                    interview: `<b>Interview question:</b> Is a UUID guaranteed to be unique, and when would you use one?
+
+<b>Answer:</b> UUIDs make collisions extremely unlikely, but they are not mathematically guaranteed to be unique. Random UUIDs are useful when independent systems need to create identifiers without coordinating through a central sequence. They are larger than numeric IDs and may have different database index characteristics.
+
+Use UUID.randomUUID() for a random UUID. Do not use a UUID as an authentication secret without considering the required security properties and entropy.`,
+                    text1: `UUIDs are useful when identifiers must be generated independently across systems. Their textual form is convenient but larger than a numeric key. For database keys, consider index size, ordering, and the database's native UUID support as well as collision probability.`,
+                    code1: `UUID id = UUID.randomUUID();
+String text = id.toString();
+UUID parsed = UUID.fromString(text);
+
+System.out.println(id.equals(parsed));`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "XML and JSON Processing",
+            note: [
+                {
+                    definition: `<b>XML</b> and <b>JSON</b> are structured data formats used for configuration and communication. Java includes XML APIs; JSON processing is commonly provided by libraries such as Jackson or JSON-B.`,
+                    interview: `<b>Interview question:</b> What security concern should be considered when parsing XML from an untrusted source?
+
+<b>Answer:</b> XML parsers may resolve external entities or external document types, creating XXE risks such as file disclosure or server-side requests. Disable external entity and DTD processing using the parser's secure configuration, and apply input size and resource limits.
+
+For JSON, map input into validated DTOs, limit payload sizes and nesting, and avoid treating deserialized input as trusted domain state. Choose a maintained library and configure polymorphic type handling carefully.`,
+                    text1: `XML and JSON are interchange formats, not Java object models. Parse them with maintained libraries, validate the resulting data, and define a stable schema or DTO boundary. Secure parser settings and payload limits are essential when input can come from outside the application.`,
+                    code1: `// JSON example using a configured ObjectMapper:
+// ObjectMapper mapper = new ObjectMapper();
+// OrderRequest request =
+//         mapper.readValue(json, OrderRequest.class);
+//
+// Validate the DTO before using it:
+// if (request.quantity() <= 0) {
+//     throw new IllegalArgumentException("Invalid quantity");
+// }
+//
+// For XML, configure the chosen parser to disallow
+// external DTDs and external entity resolution.`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "Advanced Java NIO: Channels and Buffers",
+            note: [
+                {
+                    definition: `<b>Java NIO</b> provides buffers, channels, selectors, and file-system APIs for efficient I/O. A channel transfers data to or from a buffer; selectors can multiplex readiness events from selectable channels.`,
+                    interview: `<b>Interview question:</b> What is the difference between a stream and a channel in Java NIO?
+
+<b>Answer:</b> Traditional streams generally move data in one direction, while channels can support reading, writing, or both depending on the channel. Channels operate on buffers, whose position and limit track the data being read or written. Selectors allow one thread to monitor multiple non-blocking channels.
+
+NIO is not automatically faster for every workload. Choose blocking, non-blocking, or asynchronous I/O based on the workload and measured behavior.`,
+                    text1: `A ByteBuffer has position, limit, and capacity. flip() switches from writing data into the buffer to reading it; clear() prepares it for another write. Selectors can multiplex non-blocking socket channels, but their lifecycle and back-pressure handling require careful design.`,
+                    code1: `try (FileChannel channel =
+             FileChannel.open(Path.of("input.bin"),
+                     StandardOpenOption.READ)) {
+    ByteBuffer buffer = ByteBuffer.allocate(1024);
+    int bytesRead = channel.read(buffer);
+
+    if (bytesRead > 0) {
+        buffer.flip();
+        while (buffer.hasRemaining()) {
+            byte value = buffer.get();
+            // Process one byte.
+        }
+        buffer.clear();
+    }
+}`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "Jakarta Servlets and Web Application Lifecycle",
+            note: [
+                {
+                    definition: `<b>Jakarta Servlet</b> is a server-side API for handling HTTP requests and responses. A servlet container manages servlet instances, request dispatch, lifecycle callbacks, filters, and deployment.`,
+                    interview: `<b>Interview question:</b> Describe a servlet's lifecycle and explain why servlet fields need care.
+
+<b>Answer:</b> The container loads and instantiates a servlet, calls init() once, invokes service() for requests (which dispatches to methods such as doGet() or doPost()), and calls destroy() before removing it. Containers commonly process concurrent requests using the same servlet instance. Mutable request-specific data should therefore be local to the request or otherwise safely coordinated, not stored in ordinary shared instance fields.
+
+Filters can apply cross-cutting request behavior such as authentication, logging, and input handling.`,
+                    text1: `Servlet containers manage request dispatch and servlet lifecycle. Filters and listeners handle cross-cutting request or application events. Since one servlet instance may serve concurrent requests, keep per-request values in local variables or request-scoped objects rather than unsynchronized instance state.`,
+                    code1: `@WebServlet("/health")
+public class HealthServlet extends HttpServlet {
+    @Override
+    protected void doGet(HttpServletRequest request,
+                         HttpServletResponse response)
+            throws IOException {
+        response.setContentType("text/plain");
+        response.setStatus(HttpServletResponse.SC_OK);
+        response.getWriter().write("OK");
+    }
+}`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "JPA and Hibernate ORM",
+            note: [
+                {
+                    definition: `<b>Jakarta Persistence (JPA)</b> is a standard API for mapping Java objects to relational data. <b>Hibernate ORM</b> is a widely used implementation that provides persistence, query, and caching features.`,
+                    interview: `<b>Interview question:</b> What is the persistence context, and what is the N+1 query problem?
+
+<b>Answer:</b> A persistence context tracks managed entity instances and synchronizes their changes with the database, typically within a transaction. The N+1 problem occurs when one query loads a collection of parent entities and an additional query is issued for each parent's related data. It can be addressed with suitable fetch plans, joins, entity graphs, or batch fetching, while avoiding unbounded eager loading.
+
+Understand entity lifecycle states, owning sides of relationships, cascade behavior, lazy loading, optimistic locking, and transaction boundaries.`,
+                    text1: `An ORM maps entity state to relational rows, but it does not remove the need to understand SQL, indexes, transactions, and query plans. Keep entity relationships and cascade rules intentional. Avoid relying on lazy-loaded data outside an active persistence context, and measure queries to detect N+1 behavior.`,
+                    code1: `@Entity
+class OrderEntity {
+    @Id
+    @GeneratedValue
+    private Long id;
+
+    @Version
+    private long version;
+
+    protected OrderEntity() {}
+
+    public Long getId() {
+        return id;
+    }
+}
+
+// In application code, perform entity changes
+// within a clearly defined transaction boundary.`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "Dependency Injection and Inversion of Control",
+            note: [
+                {
+                    definition: `<b>Inversion of Control (IoC)</b> means a framework or container manages object creation and lifecycle. <b>Dependency Injection (DI)</b> is a technique where an object receives the collaborators it needs instead of constructing them internally.`,
+                    interview: `<b>Interview question:</b> Why is constructor injection commonly preferred?
+
+<b>Answer:</b> Constructor injection makes required dependencies explicit, supports immutable fields, and allows an object to be created only when its required collaborators are available. It also makes unit testing straightforward because tests can supply real or fake implementations directly.
+
+DI does not require a framework. A small application can wire objects manually; frameworks become useful when lifecycle, configuration, and object graphs grow.`,
+                    text1: `Constructor injection makes required dependencies explicit and helps keep classes focused. Depend on narrow interfaces where substitution is useful, but avoid creating abstractions without a real boundary or testing need. A framework container can wire the object graph; it should not hide unclear ownership or lifecycle.`,
+                    code1: `interface PaymentGateway {
+    void charge(long amount);
+}
+
+class CheckoutService {
+    private final PaymentGateway gateway;
+
+    CheckoutService(PaymentGateway gateway) {
+        this.gateway = Objects.requireNonNull(gateway);
+    }
+
+    void checkout(long amount) {
+        gateway.charge(amount);
+    }
+}`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "REST API Design and HTTP Semantics",
+            note: [
+                {
+                    definition: `<b>REST</b> is an architectural style for networked applications centered on resources and a uniform interface. HTTP methods, status codes, headers, and representations define the behavior of a RESTful API.`,
+                    interview: `<b>Interview question:</b> What does idempotency mean for an HTTP operation?
+
+<b>Answer:</b> An operation is idempotent when repeating the same request has the same intended effect as performing it once. GET, PUT, and DELETE are defined as idempotent in HTTP semantics, although repeated responses may differ. POST is not generally idempotent, but an API can support safe retries using an idempotency key and server-side request tracking.
+
+Use appropriate status codes, validate request data, define pagination and error formats, and avoid exposing persistence entities directly as API contracts.`,
+                    text1: `Design resources around stable identifiers and use HTTP methods and status codes consistently. Define validation errors, pagination, authentication, and compatibility expectations in the API contract. Keep transport DTOs separate from persistence entities and make retries safe where clients may repeat requests.`,
+                    code1: `// Example resource design:
+// GET    /orders/42
+// POST   /orders
+// PUT    /orders/42
+// DELETE /orders/42
+//
+// A successful resource creation commonly returns
+// 201 Created and a Location header.`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "JMS and Message-Driven Applications",
+            note: [
+                {
+                    definition: `<b>Jakarta Messaging (JMS)</b> is an API for sending and receiving messages through a messaging provider. Messaging supports asynchronous communication between producers and consumers.`,
+                    interview: `<b>Interview question:</b> What is the difference between a queue and a topic?
+
+<b>Answer:</b> A queue commonly implements point-to-point delivery where a message is processed by one competing consumer. A topic commonly implements publish-subscribe delivery where multiple subscriptions can receive a published message. Exact delivery, ordering, persistence, and retry behavior depend on provider configuration and message acknowledgement.
+
+Consumers should be idempotent because retries or redelivery can cause the same logical message to be processed more than once. Define dead-letter handling, retry limits, and message schemas.`,
+                    text1: `Messaging decouples producers from consumers in time and deployment, but introduces delivery semantics, retries, ordering, and eventual consistency. Consumers should be idempotent and failures should have explicit retry and dead-letter policies. Do not assume delivery is exactly once without verifying provider guarantees.`,
+                    code1: `// Conceptual producer flow:
+// Destination destination = session.createQueue("orders");
+// MessageProducer producer = session.createProducer(destination);
+// TextMessage message = session.createTextMessage(payload);
+// producer.send(message);
+//
+// Prefer managed, framework-provided resources
+// in application servers rather than creating
+// a new connection for every message.`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "Database Transactions and Isolation Levels",
+            note: [
+                {
+                    definition: `A <b>database transaction</b> groups operations into a unit with atomicity, consistency, isolation, and durability (ACID) properties. The isolation level controls how concurrent transactions can observe each other's work.`,
+                    interview: `<b>Interview question:</b> Name common transaction isolation levels and the anomalies they address.
+
+<b>Answer:</b> READ UNCOMMITTED may allow dirty reads. READ COMMITTED prevents dirty reads but can allow non-repeatable reads and phantoms. REPEATABLE READ prevents dirty and non-repeatable reads, while phantom behavior depends on the database implementation. SERIALIZABLE provides the strongest isolation by making concurrent outcomes equivalent to a serial order, often with increased contention.
+
+Use short transactions, define rollback behavior, and understand database-specific semantics. Optimistic locking detects conflicting updates; pessimistic locking holds database locks while work proceeds.`,
+                    text1: `Transactions should be short and have clear commit and rollback behavior. Isolation-level names describe anomaly guarantees, but exact behavior can vary by database engine and locking strategy. Handle rollback failures without losing the original exception, and use optimistic or pessimistic locking according to contention and correctness needs.`,
+                    code1: `connection.setAutoCommit(false);
+try {
+    debitAccount(connection, sourceId, amount);
+    creditAccount(connection, destinationId, amount);
+    connection.commit();
+} catch (SQLException exception) {
+    try {
+        connection.rollback();
+    } catch (SQLException rollbackFailure) {
+        exception.addSuppressed(rollbackFailure);
+    }
+    throw exception;
+}`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "JVM Diagnostics and Profiling Tools",
+            note: [
+                {
+                    definition: `<b>JVM diagnostics</b> use runtime metrics, thread dumps, heap dumps, recordings, and profilers to investigate performance and reliability problems in a running Java application.`,
+                    interview: `<b>Interview question:</b> How would you investigate high CPU usage versus an out-of-memory failure?
+
+<b>Answer:</b> For high CPU, identify hot threads from process metrics and thread dumps, then use Java Flight Recorder or a profiler to find frequently executing code. For memory pressure, inspect GC logs and heap usage; capture and analyze a heap dump to identify retained objects and their reference paths. Check container limits and JVM flags as well as application allocation behavior.
+
+Common JDK tools include jcmd, jstack, jmap, jstat, Java Flight Recorder (JFR), and Java Mission Control. Capture diagnostics securely because dumps can contain sensitive application data.`,
+                    text1: `Start with symptoms and measurements rather than collecting every diagnostic artifact. Thread dumps help identify blocked or busy threads; heap dumps help explain retained memory; JFR provides time-correlated runtime events. Treat dumps and recordings as sensitive files and store them with restricted access.`,
+                    code1: `// Examples:
+// jcmd <pid> Thread.print
+// jcmd <pid> GC.heap_info
+// jcmd <pid> JFR.start duration=60s filename=app.jfr
+// jcmd <pid> GC.heap_dump /secure/path/heap.hprof
+//
+// Review the JDK tool documentation for
+// supported commands and production impact.`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "Garbage Collection Tuning and Memory Analysis",
+            note: [
+                {
+                    definition: `<b>Garbage collection (GC)</b> reclaims memory occupied by objects that are no longer reachable. GC tuning balances throughput, latency, memory footprint, and operational constraints.`,
+                    interview: `<b>Interview question:</b> What should be checked before changing garbage-collector flags?
+
+<b>Answer:</b> First measure the problem and establish targets for pause time, throughput, and memory use. Inspect GC logs, allocation rate, live-set size, heap sizing, container limits, and the application's latency profile. Tune one setting at a time and compare representative workloads.
+
+A memory leak in Java often means objects remain reachable through an unintended reference, not that garbage collection failed. Increasing heap size may delay symptoms but does not remove the retention cause.`,
+                    text1: `Choose a collector and heap configuration based on measured latency, throughput, and memory goals. GC logs reveal pause behavior and allocation pressure. A rising live set may indicate workload growth or unintended object retention; changing collector flags alone will not fix a leak.`,
+                    code1: `// Enable unified GC logging (JDK 9+):
+// java -Xlog:gc*,safepoint:file=gc.log:time,uptime,level,tags \\
+//      -Xms512m -Xmx2g -jar application.jar
+//
+// Use a representative workload and compare
+// pause time, throughput, and allocation metrics
+// before and after a tuning change.`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "Integration, Contract and Property-Based Testing",
+            note: [
+                {
+                    definition: `<b>Integration tests</b> verify that application components work together. <b>Contract tests</b> verify agreed behavior across service boundaries. <b>Property-based tests</b> generate many inputs to check general invariants.`,
+                    interview: `<b>Interview question:</b> How do integration tests differ from unit tests, and when are contract tests useful?
+
+<b>Answer:</b> Unit tests isolate a small unit and usually replace collaborators. Integration tests exercise multiple real components, such as an application with a database. Contract tests check that a provider and consumer agree on request, response, and error behavior without requiring every test to launch the full distributed system.
+
+Keep integration tests deterministic, isolate test data, and avoid depending on shared mutable environments. Property-based tests are especially useful for parsers, algorithms, and domain rules with many input combinations.`,
+                    text1: `Use a test pyramid: many focused unit tests, fewer integration tests, and a small set of end-to-end checks. Contract tests catch service-interface drift, while property-based tests explore broad input spaces and shrink failures. Make test fixtures isolated and deterministic so failures are reproducible.`,
+                    code1: `// A property-style invariant:
+// For every valid positive amount, converting
+// to cents and back should preserve two-decimal
+// monetary values.
+//
+// Use a property-testing library to generate
+// amounts and shrink a failing case to a
+// minimal reproducible input.`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "Testcontainers and Performance Testing",
+            note: [
+                {
+                    definition: `<b>Testcontainers</b> provides disposable containerized dependencies for automated tests. <b>Performance testing</b> measures throughput, latency, resource use, and behavior under representative load.`,
+                    interview: `<b>Interview question:</b> Why use a real database container in an integration test instead of an in-memory substitute?
+
+<b>Answer:</b> A container can run the same database engine and version used in production, exposing SQL, transaction, collation, and driver differences that an in-memory substitute may hide. Containers improve fidelity but add startup time and require a container runtime in the test environment.
+
+For performance results, define workload and success criteria, warm up the JVM where appropriate, use realistic data, and report percentiles such as p95 and p99 rather than only averages. JMH is designed for microbenchmarks; load-testing tools evaluate whole services.`,
+                    text1: `Testcontainers can run disposable dependencies such as databases or brokers using realistic versions and configuration. It improves integration-test fidelity but needs a container runtime and adds execution time. Microbenchmarks need warm-up and isolation; use JMH rather than ad hoc timing loops for JVM code.`,
+                    code1: `// Example JUnit 5/Testcontainers setup:
+// @Container
+// static PostgreSQLContainer<?> database =
+//         new PostgreSQLContainer<>("postgres:16");
+//
+// Configure the application test datasource
+// from database.getJdbcUrl(), username, and password.
+//
+// Use a pinned image version and close containers
+// as part of the test lifecycle.`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "Multi-Module Builds and Dependency Management",
+            note: [
+                {
+                    definition: `<b>Multi-module builds</b> organize related Java components into independently testable and reusable modules that share a coordinated build. Dependency management defines and resolves the libraries and versions used by those modules.`,
+                    interview: `<b>Interview question:</b> How do multi-module builds help, and how should dependency versions be controlled?
+
+<b>Answer:</b> Modules can express architectural boundaries, reuse common libraries, and build or test components together. Maven commonly uses a parent POM and dependencyManagement; Gradle commonly uses a root build with subprojects and version catalogs. Keep dependency versions centralized, avoid unnecessary module cycles, and distinguish dependency declarations from plugin configuration.
+
+Use Maven or Gradle wrapper scripts, reproducible versions, dependency locking where appropriate, and automated vulnerability checks.`,
+                    text1: `A module boundary should represent a cohesive responsibility and expose a small API. Centralize dependency versions and plugin configuration, keep dependency direction deliberate, and avoid splitting a project into many tiny modules without a maintenance or build benefit.`,
+                    code1: `// Typical module layout:
+// application/
+//   settings.gradle
+//   build.gradle
+//   domain/
+//   persistence/
+//   service/
+//   web/
+//
+// Keep dependencies flowing toward stable
+// abstractions and avoid circular module references.`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "CI/CD for Java Applications",
+            note: [
+                {
+                    definition: `<b>Continuous Integration (CI)</b> builds and validates changes frequently. <b>Continuous Delivery/Deployment (CD)</b> automates preparation or release of validated application artifacts.`,
+                    interview: `<b>Interview question:</b> What checks belong in a Java CI pipeline?
+
+<b>Answer:</b> A typical pipeline checks out source, selects a pinned JDK, compiles, runs unit and integration tests, performs formatting or static analysis, scans dependencies, packages an immutable artifact, and publishes test and build evidence. Deployment stages should use environment-specific configuration, health checks, and a rollback strategy.
+
+Do not store credentials in repository files or build logs. Use the CI provider's secret store and least-privilege identities. Build once and promote the same artifact through environments.`,
+                    text1: `A reliable pipeline provides repeatable builds, fast feedback, security checks, and traceable artifacts. Pin toolchains and dependencies, publish test results, and promote the same immutable artifact between environments. Deployment automation should include health validation and a rollback path.`,
+                    code1: `// Representative pipeline stages:
+// 1. ./mvnw -B clean verify
+// 2. Dependency and static-analysis checks
+// 3. Build and scan the container image
+// 4. Publish versioned artifact
+// 5. Deploy to test environment
+// 6. Run smoke checks
+// 7. Promote after approval and health checks`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "Advanced Concurrency Coordination Utilities",
+            note: [
+                {
+                    definition: `<b>Concurrency coordination utilities</b> synchronize task progress and resource access. Java provides CountDownLatch, CyclicBarrier, Semaphore, Phaser, and Exchanger for different coordination patterns.`,
+                    interview: `<b>Interview question:</b> When would you use a CountDownLatch versus a CyclicBarrier?
+
+<b>Answer:</b> A CountDownLatch allows one or more threads to wait until a fixed number of events have completed; it cannot be reset. A CyclicBarrier lets a fixed group of threads wait for one another at a reusable phase boundary. A Semaphore limits concurrent access to a number of permits. A Phaser supports flexible, multi-phase coordination with a changing number of parties.
+
+Choose the simplest primitive that matches the lifecycle, and always consider timeouts, interruption, cancellation, and cleanup.`,
+                    text1: `Choose coordination primitives by their lifecycle: a latch is one-shot, a barrier is reusable for a fixed group, a semaphore limits permits, and a phaser supports changing parties across phases. Prefer timed waits where indefinite blocking would hang the application, and always handle interruption and cancellation.`,
+                    code1: `CountDownLatch ready = new CountDownLatch(3);
+ExecutorService executor = Executors.newFixedThreadPool(3);
+
+for (int i = 0; i < 3; i++) {
+    executor.submit(() -> {
+        initializeWorker();
+        ready.countDown();
+    });
+}
+
+try {
+    if (!ready.await(5, TimeUnit.SECONDS)) {
+        throw new IllegalStateException(
+                "Workers did not become ready");
+    }
+} catch (InterruptedException exception) {
+    Thread.currentThread().interrupt();
+}`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "Advanced Graph Algorithms and Disjoint Sets",
+            note: [
+                {
+                    definition: `<b>Advanced graph algorithms</b> solve connectivity, ordering, and shortest-path problems. A <b>disjoint-set union (DSU)</b>, also called union-find, tracks connected components using union and find operations.`,
+                    interview: `<b>Interview question:</b> Which graph algorithm should be used for shortest paths or dependency ordering?
+
+<b>Answer:</b> BFS finds shortest paths in an unweighted graph. Dijkstra's algorithm handles non-negative weighted edges. Bellman-Ford supports negative edge weights and can detect reachable negative cycles. Topological sorting orders vertices in a directed acyclic graph and can detect a cycle when not all vertices are emitted.
+
+Union-find with path compression and union by rank/size supports nearly constant amortized connectivity operations and is useful for Kruskal's minimum spanning tree algorithm.`,
+                    text1: `Select graph algorithms from the graph's properties: weighted or unweighted, directed or undirected, and whether edge weights can be negative. Track visited state to avoid repeated traversal. Union-find is especially effective for incremental connectivity and minimum spanning tree construction.`,
+                    code1: `class DisjointSet {
+    private final int[] parent;
+    private final int[] size;
+
+    DisjointSet(int count) {
+        parent = new int[count];
+        size = new int[count];
+        for (int i = 0; i < count; i++) {
+            parent[i] = i;
+            size[i] = 1;
+        }
+    }
+
+    int find(int value) {
+        if (parent[value] != value) {
+            parent[value] = find(parent[value]);
+        }
+        return parent[value];
+    }
+
+    boolean union(int first, int second) {
+        int rootFirst = find(first);
+        int rootSecond = find(second);
+        if (rootFirst == rootSecond) return false;
+        if (size[rootFirst] < size[rootSecond]) {
+            int swap = rootFirst;
+            rootFirst = rootSecond;
+            rootSecond = swap;
+        }
+        parent[rootSecond] = rootFirst;
+        size[rootFirst] += size[rootSecond];
+        return true;
+    }
+}`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "Trie and Prefix Search",
+            note: [
+                {
+                    definition: `A <b>trie</b> is a tree-like data structure that stores keys by shared prefixes. It is useful for autocomplete, prefix search, and dictionary lookups.`,
+                    interview: `<b>Interview question:</b> How does trie lookup compare with searching a list of words?
+
+<b>Answer:</b> Trie lookup takes O(L) time for a key of length L, independent of the number of stored words under the usual model. A list scan takes time proportional to the number of words times comparison cost. Tries can consume more memory because nodes store child links, and their implementation must define character set, case normalization, and terminal-word representation.`,
+                    text1: `A trie shares common prefixes across stored keys, making prefix queries efficient. Its memory use depends on the branching factor and representation. Normalize case and Unicode consistently before insertion and lookup, and distinguish a node that ends a word from one that only forms a prefix.`,
+                    code1: `class TrieNode {
+    Map<Character, TrieNode> children = new HashMap<>();
+    boolean isWord;
+}
+
+class Trie {
+    private final TrieNode root = new TrieNode();
+
+    void insert(String word) {
+        TrieNode node = root;
+        for (char character : word.toCharArray()) {
+            node = node.children.computeIfAbsent(
+                    character, ignored -> new TrieNode());
+        }
+        node.isWord = true;
+    }
+
+    boolean startsWith(String prefix) {
+        TrieNode node = root;
+        for (char character : prefix.toCharArray()) {
+            node = node.children.get(character);
+            if (node == null) return false;
+        }
+        return true;
+    }
+}`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "Cryptography and Key Management",
+            note: [
+                {
+                    definition: `<b>Cryptography</b> uses algorithms and keys to provide confidentiality, integrity, authentication, and signatures. <b>Key management</b> covers secure key generation, storage, rotation, access, and retirement.`,
+                    interview: `<b>Interview question:</b> What is the difference between hashing, encryption, and digital signatures?
+
+<b>Answer:</b> Hashing maps input to a fixed-size digest and is designed to be one-way; use a password-hashing algorithm such as Argon2id, scrypt, or bcrypt for passwords, not a fast general-purpose hash. Encryption is reversible with the appropriate key and provides confidentiality. A digital signature uses a private key to sign data and a public key to verify authenticity and integrity.
+
+Use maintained Java cryptography APIs and approved algorithms. Do not invent cryptography, hard-code keys, reuse nonces incorrectly, or log secret key material. Store and rotate keys using a secure key-management service.`,
+                    text1: `Use cryptographic primitives through standard Java APIs and established libraries, with algorithms and parameters approved for the application's threat model. Key lifecycle is as important as algorithm choice: generate, store, access, rotate, back up, and retire keys securely. Never use a general-purpose hash as password storage.`,
+                    code1: `// General digest example:
+MessageDigest digest =
+        MessageDigest.getInstance("SHA-256");
+byte[] hash = digest.digest(
+        "message".getBytes(StandardCharsets.UTF_8));
+
+// A digest is not a password-hashing substitute.
+// Passwords need a dedicated, salted, deliberately
+// slow password-hashing algorithm from a trusted library.`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "Java Containers and Runtime Operations",
+            note: [
+                {
+                    definition: `<b>Containerizing a Java application</b> packages the application and its runtime environment into an image. Runtime operations include configuration, resource limits, health checks, graceful shutdown, and deployment monitoring.`,
+                    interview: `<b>Interview question:</b> What should be considered when running a Java service in a container?
+
+<b>Answer:</b> Use a maintained minimal base image, pin the JDK/runtime and image versions, run as a non-root user, and keep secrets outside the image. Configure heap and processor use with awareness of container limits. Expose appropriate health and readiness checks, handle termination signals for graceful shutdown, and scan images for vulnerabilities.
+
+A successful container build does not prove the service is production-ready; validate startup, resource behavior, logs, metrics, and dependency connectivity in the target environment.`,
+                    text1: `A container image should contain only the application and required runtime, not credentials or build-time secrets. Run with least privilege, define resource limits, and ensure the application handles termination gracefully. Monitor health, logs, and metrics after deployment; image scanning is part of, not a replacement for, dependency and application security checks.`,
+                    code1: `// Example container command:
+// docker run --rm \\
+//   --memory=1g \\
+//   --read-only \\
+//   --user=10001 \\
+//   --env-file=/secure/app.env \\
+//   my-java-service:1.0.0
+//
+// Keep credentials out of the image and its layers.`
                 }
             ]
         },

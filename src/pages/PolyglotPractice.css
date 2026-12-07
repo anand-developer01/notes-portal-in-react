@@ -1,0 +1,300 @@
+.polyglot-page {
+  min-height: calc(100vh - 60px);
+  padding: 28px;
+  background: linear-gradient(135deg, #f8fafc, #eef2ff);
+  color: #0f172a;
+  text-align: left;
+}
+
+.polyglot-header {
+  max-width: 900px;
+  margin: 0 auto 28px;
+  text-align: center;
+}
+
+.polyglot-header h1 {
+  margin: 6px 0 10px;
+  font-size: clamp(2rem, 4vw, 3rem);
+}
+
+.polyglot-header > p:last-child {
+  color: #475569;
+}
+
+.polyglot-eyebrow {
+  color: #4f46e5;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.polyglot-language-headings,
+.polyglot-solutions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.polyglot-language-headings.focused-javascript,
+.polyglot-solutions.focused-javascript {
+  grid-template-columns: minmax(0, 1fr) 42px 42px;
+}
+
+.polyglot-language-headings.focused-java,
+.polyglot-solutions.focused-java {
+  grid-template-columns: 42px minmax(0, 1fr) 42px;
+}
+
+.polyglot-language-headings.focused-python,
+.polyglot-solutions.focused-python {
+  grid-template-columns: 42px 42px minmax(0, 1fr);
+}
+
+.polyglot-language-headings {
+  position: sticky;
+  top: 60px;
+  z-index: 5;
+  margin-bottom: 12px;
+}
+
+.polyglot-language-heading {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 10px;
+  color: white;
+  cursor: pointer;
+  font-weight: 800;
+  text-align: center;
+  box-shadow: 0 5px 14px rgb(15 23 42 / 12%);
+}
+
+.polyglot-language-headings.focused-javascript,
+.polyglot-language-headings.focused-java,
+.polyglot-language-headings.focused-python {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.polyglot-language-heading.javascript,
+.polyglot-solution.javascript h3 {
+  background: #d6a900;
+}
+
+.polyglot-language-heading.java,
+.polyglot-solution.java h3 {
+  background: #c2410c;
+}
+
+.polyglot-language-heading.python,
+.polyglot-solution.python h3 {
+  background: #2563a6;
+}
+
+.polyglot-topics {
+  display: grid;
+  gap: 18px;
+}
+
+.polyglot-topic {
+  overflow: hidden;
+  border: 1px solid #dbe3ef;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgb(15 23 42 / 6%);
+}
+
+.polyglot-topic-intro {
+  padding: 18px 20px 14px;
+}
+
+.polyglot-topic-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.polyglot-topic-title h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.polyglot-topic-number {
+  color: #64748b;
+  font-family: var(--mono);
+  font-weight: 800;
+}
+
+.polyglot-difficulty {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #eef2ff;
+  color: #4338ca;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.polyglot-topic-intro > p {
+  margin-top: 7px;
+  color: #475569;
+  line-height: 1.6;
+}
+
+.polyglot-scenario {
+  padding: 10px 12px;
+  border-left: 3px solid #818cf8;
+  border-radius: 0 8px 8px 0;
+  background: #f8fafc;
+}
+
+.polyglot-solutions {
+  padding: 0 14px 14px;
+  align-items: stretch;
+}
+
+.polyglot-solution {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #fbfdff;
+}
+
+.polyglot-solution h3 {
+  margin: 0;
+  color: #fff;
+  font-size: 0.95rem;
+}
+
+.polyglot-solution h3 button {
+  display: block;
+  width: 100%;
+  min-height: 36px;
+  padding: 8px 12px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+
+.polyglot-solution.is-collapsed {
+  display: flex;
+  min-height: 210px;
+  align-items: stretch;
+}
+
+.polyglot-solution.is-collapsed h3 {
+  display: flex;
+  width: 100%;
+  align-items: stretch;
+}
+
+.polyglot-solution.is-collapsed h3 button,
+.polyglot-language-heading.is-collapsed {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  text-align: center;
+}
+
+.polyglot-language-heading.is-collapsed {
+  height: 110px;
+  padding: 10px 4px;
+}
+
+.polyglot-approach {
+  min-height: 66px;
+  padding: 10px 12px;
+  color: #475569;
+  font-size: 0.86rem;
+  line-height: 1.55;
+}
+
+.polyglot-solution pre {
+  max-height: 420px;
+  min-height: 210px;
+  margin: 0;
+  overflow: auto;
+  border-radius: 0 0 11px 11px;
+  background: #111827;
+}
+
+.polyglot-solution code {
+  display: block;
+  min-width: max-content;
+  padding: 12px 14px;
+  background: transparent;
+  color: #e5e7eb;
+  font-size: 0.78rem;
+  line-height: 1.55;
+  text-align: left;
+}
+
+@media (max-width: 700px) {
+  .polyglot-page {
+    padding: 18px 12px;
+  }
+
+  .polyglot-language-headings,
+  .polyglot-solutions {
+    grid-template-columns: 1fr;
+  }
+
+  .polyglot-solutions.focused-javascript,
+  .polyglot-solutions.focused-java,
+  .polyglot-solutions.focused-python {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .polyglot-language-headings.focused-javascript,
+  .polyglot-language-headings.focused-java,
+  .polyglot-language-headings.focused-python {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .polyglot-language-headings {
+    position: static;
+    gap: 6px;
+  }
+
+  .polyglot-language-heading {
+    padding: 7px 10px;
+  }
+
+  .polyglot-language-heading.is-collapsed {
+    height: auto;
+  }
+
+  .polyglot-solution.is-collapsed {
+    min-height: 42px;
+  }
+
+  .polyglot-solution.is-collapsed h3 button,
+  .polyglot-language-heading.is-collapsed {
+    writing-mode: horizontal-tb;
+    transform: none;
+    text-align: left;
+  }
+
+  .polyglot-topic-intro {
+    padding: 15px 14px 12px;
+  }
+
+  .polyglot-solutions {
+    padding: 0 10px 10px;
+  }
+
+  .polyglot-approach {
+    min-height: 0;
+  }
+
+  .polyglot-solution pre {
+    min-height: 0;
+  }
+}
