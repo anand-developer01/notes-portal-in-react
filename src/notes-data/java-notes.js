@@ -4135,6 +4135,264 @@ users.stream()
         },
         {
             id: 1,
+            title: "Optional",
+            note: [
+                {
+                    interview: `<b>Interview explanation:</b> <b>Optional</b> is a class in the <b>java.util</b> package, introduced in <b>Java 8</b>. It represents a value that may be present or absent, commonly when a lookup has no result. Instead of returning null, a method can return Optional and make callers handle the missing-value case with operations such as map(), orElse(), orElseGet(), orElseThrow(), and ifPresent(). This helps reduce the risk of NullPointerException and avoids repetitive manual null checks. Optional does not eliminate every possible NullPointerException: the Optional reference itself could still be null, and calling get() on an empty Optional throws an exception. It is mainly intended for return values, not fields or parameters.`,
+                    definition: `<b>Optional&lt;T&gt;</b> was introduced in <b>Java 8</b> as a container that holds either one non-null value or no value. It makes an absent result explicit, most commonly as a method return type. It does not replace null checks everywhere and is generally not intended for fields or method parameters.`,
+                    text1: `<b>Why Optional?</b>
+Before Optional, a method often returned <b>null</b> to mean “no result,” leaving callers to remember null checks. Optional makes that possibility visible in the return type. Create a present value with <b>Optional.of(value)</b>, an empty value with <b>Optional.empty()</b>, or safely wrap a possibly-null value with <b>Optional.ofNullable(value)</b>. <b>Optional.of(null)</b> throws NullPointerException.
+
+The Optional class and the methods marked <b>Java 8</b> below arrived in Java 8. Later additions are marked by their Java version. For the examples, assume <code>Optional&lt;String&gt; value = Optional.of("Java")</code> and <code>Optional&lt;String&gt; missing = Optional.empty()</code>.
+
+<div class='table-res' style='display:block;width:100%;max-width:100%;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;'>
+<table border="1" cellpadding="8" cellspacing="0" style='width:100%;min-width:1000px;table-layout:auto;'>
+  <thead>
+    <tr>
+      <th>Method</th>
+      <th>Definition</th>
+      <th>Description</th>
+      <th>Syntax</th>
+      <th>Example</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>empty()</code> (Java 8)</td><td>Creates an empty Optional.</td><td>Use when there is no value to return.</td><td><code>Optional.empty()</code></td><td><code>Optional&lt;String&gt; result = Optional.empty();</code></td></tr>
+    <tr><td><code>of(value)</code> (Java 8)</td><td>Creates an Optional containing a non-null value.</td><td>Throws NullPointerException if the argument is null.</td><td><code>Optional.of(value)</code></td><td><code>Optional.of("Java")</code></td></tr>
+    <tr><td><code>ofNullable(value)</code> (Java 8)</td><td>Creates an Optional from a possibly-null value.</td><td>Returns empty when the argument is null.</td><td><code>Optional.ofNullable(value)</code></td><td><code>Optional.ofNullable(nullableName)</code></td></tr>
+    <tr><td><code>get()</code> (Java 8)</td><td>Returns the contained value.</td><td>Throws NoSuchElementException when empty. Usually prefer a safe alternative such as orElse or orElseThrow.</td><td><code>optional.get()</code></td><td><code>value.get()</code> returns <code>"Java"</code></td></tr>
+    <tr><td><code>isPresent()</code> (Java 8)</td><td>Tests whether a value is present.</td><td>Returns true if present, otherwise false. Prefer direct operations such as map, ifPresent, or orElse when possible.</td><td><code>optional.isPresent()</code></td><td><code>missing.isPresent()</code> returns <code>false</code></td></tr>
+    <tr><td><code>isEmpty()</code> (Java 11)</td><td>Tests whether no value is present.</td><td>The inverse of isPresent().</td><td><code>optional.isEmpty()</code></td><td><code>missing.isEmpty()</code> returns <code>true</code></td></tr>
+    <tr><td><code>ifPresent(action)</code> (Java 8)</td><td>Runs an action when a value is present.</td><td>Does nothing when empty.</td><td><code>optional.ifPresent(Consumer&lt;? super T&gt; action)</code></td><td><code>value.ifPresent(System.out::println)</code></td></tr>
+    <tr><td><code>ifPresentOrElse(action, emptyAction)</code> (Java 9)</td><td>Runs one of two actions based on presence.</td><td>Runs the first action with the value, or the second action if empty.</td><td><code>optional.ifPresentOrElse(action, emptyAction)</code></td><td><code>missing.ifPresentOrElse(System.out::println, () -&gt; System.out.println("No value"))</code></td></tr>
+    <tr><td><code>filter(predicate)</code> (Java 8)</td><td>Keeps the value only if it matches a test.</td><td>Returns empty if there is no value or the predicate is false.</td><td><code>optional.filter(Predicate&lt;? super T&gt; predicate)</code></td><td><code>value.filter(s -&gt; s.length() &gt; 3)</code></td></tr>
+    <tr><td><code>map(mapper)</code> (Java 8)</td><td>Transforms a present value into another value.</td><td>Returns empty when the original is empty or the mapper returns null.</td><td><code>optional.map(Function&lt;? super T, ? extends U&gt; mapper)</code></td><td><code>value.map(String::length)</code></td></tr>
+    <tr><td><code>flatMap(mapper)</code> (Java 8)</td><td>Transforms a present value into another Optional.</td><td>Use when the mapping function already returns Optional; avoids nested Optional values.</td><td><code>optional.flatMap(Function&lt;? super T, Optional&lt;U&gt;&gt; mapper)</code></td><td><code>value.flatMap(this::findNickname)</code></td></tr>
+    <tr><td><code>or(supplier)</code> (Java 9)</td><td>Supplies an alternative Optional when empty.</td><td>Returns this Optional when present; otherwise invokes the supplier.</td><td><code>optional.or(Supplier&lt;? extends Optional&lt;? extends T&gt;&gt; supplier)</code></td><td><code>missing.or(() -&gt; Optional.of("Fallback"))</code></td></tr>
+    <tr><td><code>orElse(other)</code> (Java 8)</td><td>Returns the value or a default value.</td><td>The default expression is evaluated eagerly, even when a value is present.</td><td><code>optional.orElse(other)</code></td><td><code>missing.orElse("Unknown")</code></td></tr>
+    <tr><td><code>orElseGet(supplier)</code> (Java 8)</td><td>Returns the value or gets a default from a supplier.</td><td>Evaluates the supplier only when empty; useful for lazy or costly defaults.</td><td><code>optional.orElseGet(Supplier&lt;? extends T&gt; supplier)</code></td><td><code>missing.orElseGet(() -&gt; loadDefaultName())</code></td></tr>
+    <tr><td><code>orElseThrow(supplier)</code> (Java 8)</td><td>Returns the value or throws an exception created by a supplier.</td><td>Use to report a missing value with a suitable exception.</td><td><code>optional.orElseThrow(Supplier&lt;? extends X&gt; exceptionSupplier)</code></td><td><code>missing.orElseThrow(() -&gt; new NoSuchElementException("Name not found"))</code></td></tr>
+    <tr><td><code>orElseThrow()</code> (Java 10)</td><td>Returns the value or throws NoSuchElementException.</td><td>Convenient no-argument form of orElseThrow.</td><td><code>optional.orElseThrow()</code></td><td><code>value.orElseThrow()</code></td></tr>
+    <tr><td><code>stream()</code> (Java 9)</td><td>Converts the Optional to a sequential Stream.</td><td>Produces a one-element stream when present or an empty stream otherwise; useful in stream pipelines.</td><td><code>optional.stream()</code></td><td><code>listOfOptionals.stream().flatMap(Optional::stream)</code></td></tr>
+    <tr><td><code>equals(other)</code> (Java 8)</td><td>Checks Optional equality.</td><td>Two Optionals are equal when both are empty or their contained values are equal.</td><td><code>optional.equals(other)</code></td><td><code>value.equals(Optional.of("Java"))</code></td></tr>
+    <tr><td><code>hashCode()</code> (Java 8)</td><td>Returns the hash code.</td><td>Uses the contained value's hash code, or zero when empty.</td><td><code>optional.hashCode()</code></td><td><code>value.hashCode()</code></td></tr>
+    <tr><td><code>toString()</code> (Java 8)</td><td>Returns a string representation.</td><td>Useful for diagnostics; the exact format is not a stable data format.</td><td><code>optional.toString()</code></td><td><code>missing.toString()</code> returns <code>"Optional.empty"</code></td></tr>
+  </tbody>
+</table></div>
+
+<h3>Stream methods that return Optional</h3>
+These methods belong to <b>Stream</b>, not to <b>Optional</b>. They return an Optional because the stream might be empty.
+<div class='table-res' style='display:block;width:100%;max-width:100%;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;'>
+<table border="1" cellpadding="8" cellspacing="0" style='width:100%;min-width:900px;table-layout:auto;'>
+  <thead>
+    <tr>
+      <th>Method</th>
+      <th>Definition</th>
+      <th>Description</th>
+      <th>Syntax</th>
+      <th>Example</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>findFirst()</code></td><td>Returns the first stream element as an Optional.</td><td>Returns empty for an empty stream; respects encounter order.</td><td><code>stream.findFirst()</code></td><td><code>orders.stream().filter(Order::isPending).findFirst()</code></td></tr>
+    <tr><td><code>findAny()</code></td><td>Returns any stream element as an Optional.</td><td>Returns empty for an empty stream. In parallel streams, the selected matching element is not guaranteed to be the same each time.</td><td><code>stream.findAny()</code></td><td><code>warehouses.parallelStream().filter(w -&gt; w.availableUnits() &gt; 0).findAny()</code></td></tr>
+    <tr><td><code>min(comparator)</code></td><td>Returns the least element according to a Comparator.</td><td>Returns empty when the stream has no elements.</td><td><code>stream.min(comparator)</code></td><td><code>orders.stream().min(Comparator.comparingDouble(Order::total))</code></td></tr>
+    <tr><td><code>max(comparator)</code></td><td>Returns the greatest element according to a Comparator.</td><td>Returns empty when the stream has no elements.</td><td><code>stream.max(comparator)</code></td><td><code>orders.stream().max(Comparator.comparingDouble(Order::total))</code></td></tr>
+    <tr><td><code>reduce(accumulator)</code></td><td>Combines stream elements into one Optional result.</td><td>Without an identity value, returns empty for an empty stream.</td><td><code>stream.reduce(BinaryOperator&lt;T&gt; accumulator)</code></td><td><code>orders.stream().map(Order::total).reduce(Double::sum)</code></td></tr>
+  </tbody>
+</table></div>
+
+Prefer <b>orElseGet()</b> when creating the default is expensive or has side effects. Use <b>orElseThrow()</b> when absence is an error. Avoid the <b>isPresent() + get()</b> pattern when a direct Optional operation expresses the same logic. For primitive results, use <b>OptionalInt</b>, <b>OptionalLong</b>, or <b>OptionalDouble</b> to avoid boxing.`,
+                    code1: `// Java 17+ complete example. Save as OptionalRealtimeExamples.java
+import java.util.Comparator;
+import java.util.List;
+import java.util.NoSuchElementException;
+import java.util.Optional;
+import java.util.OptionalDouble;
+import java.util.stream.Stream;
+
+public class OptionalRealtimeExamples {
+    record Address(String city) {}
+
+    record Customer(String id, String email, String name,
+                    Optional<Address> primaryAddress) {}
+
+    record Order(String id, String customerEmail, String status, double total) {}
+
+    record Warehouse(String id, int availableUnits) {}
+
+    private static Optional<Customer> findCustomerByEmail(
+            List<Customer> customers, String email) {
+        return customers.stream()
+                .filter(customer -> customer.email().equalsIgnoreCase(email))
+                .findFirst();
+    }
+
+    private static String loadDefaultDisplayName() {
+        return "Guest";
+    }
+
+    public static void main(String[] args) {
+        List<Customer> customers = List.of(
+                new Customer("C-101", "maya@example.com", "Maya",
+                        Optional.of(new Address("Pune"))),
+                new Customer("C-102", "liam@example.com", "Liam",
+                        Optional.empty()));
+        List<Order> orders = List.of(
+                new Order("O-501", "maya@example.com", "PENDING", 125.0),
+                new Order("O-502", "liam@example.com", "PAID", 80.0));
+        List<Warehouse> warehouses = List.of(
+                new Warehouse("W-01", 0),
+                new Warehouse("W-02", 12));
+
+        Optional<Customer> foundCustomer =
+                findCustomerByEmail(customers, "maya@example.com");
+        Optional<Customer> missingCustomer =
+                findCustomerByEmail(customers, "unknown@example.com");
+
+        // --------------- empty() -----------------
+        Optional<String> noCoupon = Optional.empty();
+
+        // --------------- of(value) -----------------
+        Optional<String> fixedCoupon = Optional.of("SPRING10");
+
+        // --------------- ofNullable(value) -----------------
+        String legacyCoupon = null;
+        Optional<String> couponFromLegacyCode = Optional.ofNullable(legacyCoupon);
+
+        // --------------- get() -----------------
+        String coupon = fixedCoupon.get();
+
+        // --------------- isPresent() -----------------
+        boolean hasCustomer = foundCustomer.isPresent();
+
+        // --------------- isEmpty() (Java 11+) -----------------
+        boolean customerWasNotFound = missingCustomer.isEmpty();
+
+        // --------------- ifPresent(action) -----------------
+        foundCustomer.ifPresent(customer ->
+                System.out.println("Found customer: " + customer.name()));
+
+        // --------------- ifPresentOrElse(action, emptyAction) (Java 9+) -----------------
+        missingCustomer.ifPresentOrElse(
+                customer -> System.out.println(customer.name()),
+                () -> System.out.println("Customer was not found"));
+
+        // --------------- filter(predicate) -----------------
+        Optional<String> eligibleCoupon =
+                Optional.of("SPRING10").filter(code -> code.length() >= 6);
+
+        // --------------- map(mapper) -----------------
+        Optional<String> customerName =
+                foundCustomer.map(Customer::name);
+
+        // --------------- flatMap(mapper) -----------------
+        Optional<String> customerCity = foundCustomer
+                .flatMap(Customer::primaryAddress)
+                .map(Address::city);
+
+        // --------------- or(supplier) (Java 9+) -----------------
+        Optional<Customer> customerOrGuest = missingCustomer.or(() ->
+                Optional.of(new Customer("GUEST", "guest@example.com", "Guest",
+                        Optional.empty())));
+
+        // --------------- orElse(other) -----------------
+        String displayName = customerName.orElse("Guest");
+
+        // --------------- orElseGet(supplier) -----------------
+        String lazyDisplayName =
+                missingCustomer.map(Customer::name).orElseGet(
+                        OptionalRealtimeExamples::loadDefaultDisplayName);
+
+        // --------------- orElseThrow(exceptionSupplier) -----------------
+        Customer requiredCustomer = foundCustomer.orElseThrow(
+                () -> new NoSuchElementException("Required customer was not found"));
+
+        // --------------- orElseThrow() (Java 10+) -----------------
+        Customer customerWithoutCustomException = foundCustomer.orElseThrow();
+
+        // --------------- stream() (Java 9+) -----------------
+        List<Customer> customersFromOptionals =
+                Stream.of(foundCustomer, missingCustomer)
+                        .flatMap(Optional::stream)
+                        .toList();
+
+        // --------------- equals(other) -----------------
+        boolean sameCustomer = foundCustomer.equals(
+                Optional.of(customers.get(0)));
+
+        // --------------- hashCode() -----------------
+        int customerHash = foundCustomer.hashCode();
+
+        // --------------- toString() -----------------
+        String customerSummary = foundCustomer.toString();
+
+        // --------------- Stream: find a matching customer (filter, findFirst) ---------------
+        Optional<Customer> firstMaya = customers.stream()
+                .filter(customer -> customer.email().endsWith("@example.com"))
+                .filter(customer -> customer.name().startsWith("M"))
+                .findFirst();
+
+        // --------------- Stream: flatten customer lookups (Optional.stream, Java 9+) ---------------
+        List<String> matchedCustomerNames = List.of(
+                        "maya@example.com", "unknown@example.com", "liam@example.com")
+                .stream()
+                .map(email -> findCustomerByEmail(customers, email))
+                .flatMap(Optional::stream)
+                .map(Customer::name)
+                .toList();
+
+        // --------------- findFirst() — first pending order by encounter order ---------------
+        Optional<Order> firstPendingOrder = orders.stream()
+                .filter(order -> order.status().equals("PENDING"))
+                .findFirst();
+
+        // --------------- findAny() — any warehouse that can fulfill stock (parallel-safe) ---------------
+        Optional<Warehouse> anyAvailableWarehouse = warehouses.parallelStream()
+                .filter(warehouse -> warehouse.availableUnits() > 0)
+                .findAny();
+
+        // --------------- min() — lowest-priced order ---------------
+        Optional<Order> cheapestOrder = orders.stream()
+                .min(Comparator.comparingDouble(Order::total));
+
+        // --------------- max() — highest-priced order ---------------
+        Optional<Order> mostExpensiveOrder = orders.stream()
+                .max(Comparator.comparingDouble(Order::total));
+
+        // --------------- reduce() — total revenue; empty if there are no orders ---------------
+        Optional<Double> totalRevenue = orders.stream()
+                .map(Order::total)
+                .reduce(Double::sum);
+
+        // --------------- Stream: calculate the average order total (OptionalDouble) ---------------
+        OptionalDouble averageOrderTotal = orders.stream()
+                .mapToDouble(Order::total)
+                .average();
+
+        // --------------- Stream: find the highest order total (OptionalDouble) ---------------
+        OptionalDouble highestOrderTotal = orders.stream()
+                .mapToDouble(Order::total)
+                .max();
+
+        // Use the example values so this complete main method compiles without unused results.
+        System.out.println(noCoupon);
+        System.out.println(coupon + ", " + couponFromLegacyCode + ", " + customerWasNotFound);
+        System.out.println(eligibleCoupon + ", " + customerCity + ", " + customerOrGuest);
+        System.out.println(displayName + ", " + lazyDisplayName + ", " + requiredCustomer);
+        System.out.println(customerWithoutCustomException + ", " + customersFromOptionals);
+        System.out.println(sameCustomer + ", " + customerHash);
+        System.out.println(customerSummary + ", " + firstMaya + ", " + matchedCustomerNames);
+        System.out.println(firstPendingOrder + ", " + anyAvailableWarehouse);
+        System.out.println(cheapestOrder + ", " + mostExpensiveOrder + ", " + totalRevenue);
+        System.out.println(averageOrderTotal + ", " + highestOrderTotal);
+    }
+}`
+                }
+            ]
+        },
+        {
+            id: 1,
             section: "Generics",
             title: "Generics",
             note: [
@@ -4241,7 +4499,7 @@ Runnable r = () -> System.out.println("Hello");
             note: [
                 {
                     definition: `<b>Functional interface:</b> An interface with exactly one abstract method (SAM: Single Abstract Method). It can also contain any number of default, static, or private methods. The <code>@FunctionalInterface</code> annotation is optional, but asks the compiler to verify this rule. Functional interfaces are the target types for lambda expressions and method references.`,
-                    interview : `<b>Interview question:</b> What is a functional interface in Java, and how is it related to lambda expressions?
+                    interview: `<b>Interview question:</b> What is a functional interface in Java, and how is it related to lambda expressions?
 
 <b>Answer:</b> A functional interface has exactly one abstract method, so a lambda expression can provide that method's implementation. It may also declare default, static, or private methods, since those do not add another abstract method. The <code>@FunctionalInterface</code> annotation is optional but makes the compiler report an error if the interface no longer meets the functional-interface rules.
 
@@ -4975,28 +5233,7 @@ public class Main {
                 }
             ]
         },
-        {
-            id: 1,
-            title: "What are the states in the lifecycle of a Thread?",
-            note: [
-                {
-                    text1: `A thread can have one of the following states during its lifetime: 
-<b>New</b>:  
-In this state, a Thread class object is created using a new operator, but the thread is not alive. Thread doesn't start 
-until we call the start () method. 
-<b>Runnable</b>:  
-In this state, the thread is ready to run after calling the start () method. However, the thread is not yet selected by 
-the thread scheduler. 
-<b>Running</b>:  
-In this state, the thread scheduler picks the thread from the ready state, and the thread is running. 
-<b>Waiting/Blocked</b>:  
-In this state, a thread is not running but still alive, or it is waiting for the other thread to finish. 
-<b>Dead/Terminated</b>:  
-A thread is in terminated or dead state when the run () method exits. `,
-                    code1: ``
-                }
-            ]
-        },
+
         {
             id: 1,
             title: "Static Method",
@@ -6091,27 +6328,203 @@ public void withdraw(double amount) throws InsufficientFundsException {
         },
         {
             id: 1,
+            title: "Wrapper classes",
+            note: [
+                {
+                    text1: `In Java, Wrapper classes are a set of classes that allow you to treat primitive data types (<b>like int, char, boolean</b>) as objects.
+
+Since Java is an object-oriented language, many features (such as Collections like <b>ArrayList, HashMap, or Generics</b>) only work with objects. Wrapper classes bridge the gap between the primitive world and the object world.
+
+Primitive types are <b>not objects</b>, but many Java APIs work only with objects.
+
+For example, Collections Framework (<b>ArrayList, HashMap</b>, etc.) stores objects, not primitives. If you want to store an int in an ArrayList, you need to wrap it in an Integer object.
+
+❌ Invalid:
+ArrayList&lt;int&gt; numbers = new ArrayList&lt;&gt;();
+
+✅ Valid:
+ArrayList&lt;Integer&gt; numbers = new ArrayList&lt;&gt;();
+numbers.add(10);
+numbers.add(20);
+
+<b>Key Concepts: Autoboxing and Unboxing</b>
+To make working with these classes convenient, Java provides two automatic mechanisms:
+    <b>Autoboxing</b>: The automatic conversion of a primitive type into its corresponding wrapper class object.
+        &nbsp; &nbsp; => Example: <b>Integer myInt = 10;</b> (The compiler converts 10 to <b>Integer.valueOf(10)</b>).
+
+    <b>Unboxing</b>: The automatic conversion of a wrapper class object back into its corresponding primitive type.
+        &nbsp; &nbsp; => Example: <b>int val = myInt;</b> (The compiler converts <b>myInt</b> to <b>myInt.intValue()</b>).
+
+<b>Why Use Wrapper Classes?</b>
+    -> <b>Collections Framework</b>: You cannot store primitive types in a List or Set.
+       &nbsp; &nbsp; => Example: List&lt;int&gt; list = new ArrayList&lt;&gt;(); will cause a compile-time error. You must use List&lt;Integer&gt; list = new ArrayList&lt;&gt;();.
+    -> <b>Utility Methods</b>: Wrapper classes provide helpful static methods to manipulate data.
+       &nbsp; &nbsp; => Example: Converting a string to an integer: int num = Integer.parseInt("123");.
+    -> <b>Nullability</b>: A primitive type (like int) must have a value (defaults to 0). A wrapper object (like Integer) can be null, which is useful when representing the absence of a value (e.g., in database results).
+    -> <b>Synchronization</b>: In multithreading, you can only synchronize on objects, not primitives.
+
+
+
+        boolean[] arr1 = new boolean[3];
+        Boolean[] arr2 = new Boolean[3];
+        System.out.println(arr1[0]);
+        System.out.println(arr2[0]);
+
+        <b>The Result</b>
+    arr1[0] outputs: false
+    arr2[0] outputs: null
+
+<b>Why this happens</b>
+<b>1. Primitive Arrays (boolean[])</b>
+When you initialize an array of primitive types, Java automatically populates the array with the default value for that type.
+    -> For <b>boolean</b>, the default is <b>false</b>.
+    -> For numeric types (<b>int, double</b>, etc.), the default is <b>0</b> or <b>0.0</b>.
+    -> For <b>char</b>, the default is the null character <b>'\u0000'</b>.
+Because <b>arr1</b> holds actual primitive values, it is fully populated with <b>false</b> the moment it is created.
+
+<b>2. Wrapper Class Arrays (Boolean[])</b>
+When you initialize an array of objects (which is what a wrapper class array is), Java populates the array with the default reference value, which is null.
+    -> The array arr2 does not contain Boolean objects yet; it is simply an array of three empty sots (references) waiting to hold Boolean objects.
+    -> Since nothing has been assigned to index 0, it remains null.
+
+Important Caution: The <b>NullPointerException</b>
+Because <b>Boolean[]</b> (the wrapper array) defaults to <b>null</b>, you must be careful when unboxing. If you try to perform an operation that triggers unboxing on a null element, your code will crash:
+
+
+❌ Error:
+Boolean[] arr2 = new Boolean[3];
+boolean b = arr2[0]; // This will throw a NullPointerException!
+
+✅ Valid:
+if (arr2[0] != null && arr2[0]) {
+    // Safely perform logic
+}
+
+<table border="1" cellpadding="8" cellspacing="0">
+  <thead>
+    <tr>
+      <th>Primitive Type</th>
+      <th>Wrapper Class</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>byte</code></td>
+      <td><code>Byte</code></td>
+    </tr>
+    <tr>
+      <td><code>short</code></td>
+      <td><code>Short</code></td>
+    </tr>
+    <tr>
+      <td><code>int</code></td>
+      <td><code>Integer</code></td>
+    </tr>
+    <tr>
+      <td><code>long</code></td>
+      <td><code>Long</code></td>
+    </tr>
+    <tr>
+      <td><code>float</code></td>
+      <td><code>Float</code></td>
+    </tr>
+    <tr>
+      <td><code>double</code></td>
+      <td><code>Double</code></td>
+    </tr>
+    <tr>
+      <td><code>char</code></td>
+      <td><code>Character</code></td>
+    </tr>
+    <tr>
+      <td><code>boolean</code></td>
+      <td><code>Boolean</code></td>
+    </tr>
+  </tbody>
+</table>`,
+                    code1: `// -------------- Ex : 1 -------------
+class Main {
+    public static void main(String[] args) {
+        boolean[] arr1 = new boolean[3];
+        Boolean[] arr2 = new Boolean[3];
+        System.out.println(arr1[0]);
+        System.out.println(arr2[0]);
+    }
+}`
+                }
+            ]
+        },
+        {
+            id: 1,
+            section: `Multithreading`,
             title: "Multithreading in Java",
             note: [
                 {
+                    interview: `<b>Interview answer:</b> Multithreading allows a Java process to make progress on multiple tasks using separate threads. A <b>Thread</b> represents the execution mechanism, while a <b>Runnable</b> represents the task to execute. I usually implement Runnable and pass it to a Thread because it separates task logic from thread management and lets my class extend another class. I call start(), not run(), to start a new thread. Threads share process memory, so shared mutable data must be made thread-safe. Multithreading can improve responsiveness and overlap waiting, but it does not automatically make every program faster.`,
                     text1: `<b>The Core Idea</b>
-Java runs your program in a process. Inside that process, you can have many threads — each thread is an independent path of execution, but they all share the same memory.
+Java runs your program in a <b>process</b>. Inside that process, multiple <b>threads</b> can execute independent paths of work. Each thread has its own call stack, while threads share the process heap and resources. Shared mutable objects must be accessed safely.
 
-Multithreading in Java is a feature that allows a program to execute multiple threads (small units of a process) simultaneously.
+<b>Concurrency</b> means tasks make progress over overlapping time (the CPU may switch between them). <b>Parallelism</b> means tasks actually run at the same time on different CPU cores. Multithreading can improve responsiveness and overlap I/O waits, but scheduling and coordination have costs, so it does not guarantee faster execution.
 <b>🔹 What is a Thread?</b>
-A thread is a lightweight sub-process.
-It is the smallest unit of execution in a program.
+A thread is an execution path within a process. It is often called a lightweight unit of execution; it is not itself a separate process.
 Process (Your Java App)
 &nbsp; &nbsp; &nbsp; ├── Thread 1 → handles UI
 &nbsp; &nbsp; &nbsp; ├── Thread 2 → downloads file
 &nbsp; &nbsp; &nbsp; └── Thread 3 → writes to DB
 
+<b>🔹 Thread class vs Runnable interface</b>
+<div class='table-res' style='display:block;width:100%;max-width:100%;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;'>
+<table border='1' cellpadding='8' cellspacing='0' style='width:100%;min-width:760px;table-layout:auto;'>
+  <thead><tr><th>Aspect</th><th>Extending Thread</th><th>Implementing Runnable</th></tr></thead>
+  <tbody>
+    <tr><td>Methods available</td><td>A subclass inherits Thread methods such as start() and run(). Thread.sleep() is static and pauses the currently executing thread.</td><td>Runnable defines run() only. It has no start() or sleep() method.</td></tr>
+    <tr><td>Start it</td><td>Create the subclass object and call it directly: <code>myThread.start()</code>.</td><td>Wrap the Runnable in a Thread and start that Thread: <code>new Thread(myRunnable).start()</code>.</td></tr>
+    <tr><td>Inheritance</td><td>Your class extends Thread, so it cannot extend another class.</td><td>Your class can extend another class and implement Runnable.</td></tr>
+    <tr><td>Design</td><td>Combines task logic with thread control.</td><td>Separates task logic from the thread that runs it; usually preferred.</td></tr>
+    <tr><td>Reuse</td><td>A Thread instance can only be started once.</td><td>A task can be passed to different Thread instances or an ExecutorService.</td></tr>
+  </tbody>
+</table></div>
+
+In short: <b>Thread subclass = object has start() and run()</b>; 
+<b>Runnable object = task has run() only</b>. Call <b>start()</b> on a Thread, never on a Runnable. Use <b>Thread.sleep(...)</b> to pause the currently executing thread; sleep is not a Runnable method.
+
+<b>🔹 How a Runnable gets executed</b>
+<pre style='white-space:pre;overflow-x:auto;max-width:100%;padding:12px;background:#f1f5f9;border-radius:8px;'>
+Runnable myRunnable = new MyTask() (has run(), but no start())
+        |
+        v
+Thread worker = new Thread(myRunnable)
+        |
+        v
+new Thread(myRunnable).start() (start() belongs to Thread)
+        |
+        v
+JVM schedules worker and invokes task.run() on that worker
+
+
+code:
+Runnable task = new MyTask();
+Thread worker = new Thread(task);
+worker.start();
+</pre>
+<b>What does "Thread" mean in this example?</b>
+<b>Thread</b> is the class <code>java.lang.Thread</code>. It represents the actual thread of execution. Java automatically makes <code>java.lang</code> classes available, so no import is needed.
+
+<code>myRunnable</code> is only the task (the work to do); it is not a thread and has no <code>start()</code> method. <code>new Thread(myRunnable)</code> creates a Thread object and associates that task with it. In <code>Thread worker</code>, <code>worker</code> is simply the variable name referring to that Thread object; calling it a <b>worker thread</b> describes its role.
+
+When <code>worker.start()</code> is called, the JVM starts a separate thread and runs the task's <code>run()</code> method on it. Do not call <code>myRunnable.start()</code> (it does not exist), and do not call <code>myRunnable.run()</code> when you intend to start another thread—a direct <code>run()</code> call executes on the current thread.
+
+<pre style='white-space:pre;overflow-x:auto;max-width:100%;padding:12px;background:#f1f5f9;border-radius:8px;'>
+Runnable task = new MyTask();        // describes the work; does not start a thread
+Thread worker = new Thread(task);    // creates the Thread that will run the task
+worker.start();                      // starts that thread; it then invokes task.run()
+</pre>
+
 <b>🔹 Why we use Multithreading?</b>
-Better performance
-Faster execution
-Efficient CPU usage
-Non-blocking operations (like UI, API calls)
-Parallel execution
+Keep a user interface or request handler responsive while slower I/O work runs.
+Overlap independent tasks that spend time waiting for files, databases, or networks.
+Use multiple CPU cores for suitable CPU-bound work.
+It does not guarantee faster execution; creating and coordinating threads also has a cost.
 
 <b>🔹 Ways to create a Thread in Java </b>
 <b>1. By extending Thread class </b>
@@ -6139,6 +6552,21 @@ class MyTask implements Runnable {
         t1.start();
     }
 }
+
+<b> What are the states in the lifecycle of a Thread? </b>
+A thread can have one of the following states during its lifetime: 
+<b>New</b>:  
+In this state, a Thread class object is created using a new operator, but the thread is not alive. Thread doesn't start 
+until we call the start () method. 
+<b>Runnable</b>:  
+In this state, the thread is ready to run after calling the start () method. However, the thread is not yet selected by 
+the thread scheduler. 
+<b>Running</b>:  
+In this state, the thread scheduler picks the thread from the ready state, and the thread is running. 
+<b>Waiting/Blocked</b>:  
+In this state, a thread is not running but still alive, or it is waiting for the other thread to finish. 
+<b>Dead/Terminated</b>:  
+A thread is in terminated or dead state when the run () method exits. 
     <b>
     NEW → RUNNABLE → RUNNING → (BLOCKED/WAITING) → TERMINATED
        &nbsp; &nbsp; &nbsp;&nbsp; &nbsp; &nbsp;&nbsp; &nbsp; &nbsp; start()              &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;sleep/wait/join
@@ -6146,16 +6574,17 @@ class MyTask implements Runnable {
 
 <b>🔹 Thread Lifecycle</b>
 <b>New</b> → Thread created
-<b>Runnable</b> → Ready to run
-<b>Running</b> → Executing
-<b>Blocked/Waiting</b> → Paused
+<b>Runnable</b> → Ready to run or currently running; Java does not expose a separate RUNNING state
+<b>Blocked</b> → Waiting to enter a synchronized block
+<b>Waiting</b> → Waiting without a timeout, for example join()
+<b>Timed waiting</b> → Waiting with a timeout, for example sleep()
 <b>Terminated</b> → Execution finished
 
 <b>start()</b>	Starts a new thread
 <b>run()</b>	Contains task logic
-<b>sleep()</b>	Pauses thread
-<b>join()</b>	Waits for thread to finish
-<b>yield()</b>	Suggests thread pause
+<b>sleep()</b>	Pauses the current thread for a time; it does not release held monitors
+<b>join()</b>	Makes the calling thread wait for the target thread to finish
+<b>yield()</b>	Hints that the scheduler may run another thread; there is no guarantee
 
 
 The <b>run()</b> method is a core method in both the <b>Runnable</b> interface and the <b>Thread</b> class in Java. It defines the task or logic that should be executed by a thread.
@@ -6173,102 +6602,71 @@ Thread t = new Thread(() -> {
 t.start(); // New thread created
 
 
--------------------------
-🔥 
-Synchronization in Java (very important)
-🔥 
-Deadlock, race condition
-🔥 
-Executor framework (advanced multithreading)
-🔥 
-Real interview questions with answers
+
 `,
-                    code1: `// ------------ Two Ways to Create a Thread -------------
-// ----------- 1. Extend Thread -----------
-class MyThread extends Thread {
+                    code1: `// Save as MultithreadingExample.java and run with Java 8+
+public class MultithreadingExample {
+    // --------------- Runnable: define work separately from thread control -----------------
+    static class OrderTask implements Runnable {
+        private final String orderId;
 
-    @Override
-    public void run() {
-        System.out.println("Thread is running...");
-    }
-}
-
-public class Main {
-    public static void main(String[] args) {
-
-        MyThread t1 = new MyThread();
-
-        t1.start();   // Creates a new thread
-    }
-}
-
-// Output:
-// Thread is running...
-
-
-// ------------  2. Implement Runnable ✅ (preferred) ------------
-class MyTask implements Runnable {
-
-    @Override
-    public void run() {
-        System.out.println("Task is executing...");
-    }
-}
-
-public class Main {
-    public static void main(String[] args) {
-
-        Thread t1 = new Thread(new MyTask());
-
-        t1.start();
-    }
-}
-    //Output:
-    // Task is executing...
-
-    // ------------------ real-world example ----------------
-    class OrderTask implements Runnable {
-
-    private String taskName;
-
-    public OrderTask(String taskName) {
-        this.taskName = taskName;
-    }
-
-    @Override
-    public void run() {
-        System.out.println(taskName + " started by: " + Thread.currentThread().getName());
-
-        try {
-            Thread.sleep(2000); // simulate processing time
-        } catch (InterruptedException e) {
-            e.printStackTrace();
+        OrderTask(String orderId) {
+            this.orderId = orderId;
         }
 
-        System.out.println(taskName + " completed by: " + Thread.currentThread().getName());
+        @Override
+        public void run() {
+            System.out.println("Processing " + orderId + " on "
+                    + Thread.currentThread().getName());
+            try {
+                Thread.sleep(200);
+            } catch (InterruptedException exception) {
+                Thread.currentThread().interrupt();
+                System.out.println("Processing interrupted for " + orderId);
+                return;
+            }
+            System.out.println("Completed " + orderId);
+        }
+    }
+
+    // --------------- Thread subclass: specialize a Thread -----------------
+    static class AuditThread extends Thread {
+        AuditThread() {
+            super("audit-worker");
+        }
+
+        @Override
+        public void run() {
+            System.out.println("Writing audit record on "
+                    + Thread.currentThread().getName());
+        }
+    }
+
+    public static void main(String[] args) throws InterruptedException {
+        // --------------- Implement Runnable, then pass the task to a Thread -----------------
+        Runnable orderTask = new OrderTask("ORD-1042");
+        Thread orderWorker = new Thread(orderTask, "order-worker");
+
+        // --------------- Extend Thread for a specialized worker -----------------
+        Thread auditWorker = new AuditThread();
+
+        orderWorker.start();
+        auditWorker.start();
+
+        // join() makes main wait until both worker threads finish.
+        orderWorker.join();
+        auditWorker.join();
+
+        System.out.println("All work finished on "
+                + Thread.currentThread().getName());
     }
 }
 
-
-public class Main {
-    public static void main(String[] args) {
-
-        Runnable orderProcessing = new OrderTask("Order Processing");
-        Runnable notification = new OrderTask("Sending Notification");
-
-        Thread t1 = new Thread(orderProcessing);
-        Thread t2 = new Thread(notification);
-
-        t1.start();
-        t2.start();
-    }
-}
-    // Output (order may vary due to concurrency):
-    // Order Processing started by: Thread-0
-    // Sending Notification started by: Thread-1
-    // Order Processing completed by: Thread-0
-    // Sending Notification completed by: Thread-1
-`
+// Output order can vary because the worker threads are scheduled independently:
+// Processing ORD-1042 on order-worker
+// Writing audit record on audit-worker
+// Completed ORD-1042
+// All work finished on main`
                 }
             ]
         }, {
@@ -6497,133 +6895,491 @@ public class RaceConditionDemo {
 //             lock.unlock();
 //         }
 //     }
-// }`
+// }
+
+
+// --------------- Ex : 4 -------------------
+// What is a race condition?
+// A race condition occurs when multiple threads access and modify shared data concurrently, and the correctness of the result depends on their execution timing.
+
+class TicketBooking {
+
+    private int availableTickets = 5;
+
+    public synchronized void bookTicket(String user, int tickets) {
+
+        System.out.println(user + " trying to book " + tickets + " ticket(s)");
+
+        if (availableTickets >= tickets) {
+            System.out.println("Booking in progress for " + user);
+
+            try {
+                Thread.sleep(1000); // Simulate DB operation
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
+
+            availableTickets -= tickets;
+
+            System.out.println(user + " booked " + tickets +
+                    " ticket(s). Remaining: " + availableTickets);
+        } else {
+            System.out.println("Sorry " + user +
+                    ", only " + availableTickets + " ticket(s) left.");
+        }
+    }
+}
+
+class User extends Thread {
+
+    private TicketBooking booking;
+    private String userName;
+    private int tickets;
+
+    public User(TicketBooking booking, String userName, int tickets) {
+        this.booking = booking;
+        this.userName = userName;
+        this.tickets = tickets;
+    }
+
+    @Override
+    public void run() {
+        booking.bookTicket(userName, tickets);
+    }
+}
+
+public class Main {
+
+    public static void main(String[] args) {
+
+        TicketBooking booking = new TicketBooking();
+
+        User u1 = new User(booking, "Anand", 2);
+        User u2 = new User(booking, "Vamshi", 3);
+        User u3 = new User(booking, "Ramesh", 2);
+
+        u1.start();
+        u2.start();
+        u3.start();
+    }
+}`
                 }
             ]
         },
         {
             id: 1,
-            title: "Wrapper classes",
+            title: "synchronized",
             note: [
                 {
-                    text1: `In Java, Wrapper classes are a set of classes that allow you to treat primitive data types (<b>like int, char, boolean</b>) as objects.
+                    interview: `<b>Interview answer:</b> The <code>synchronized</code> keyword in Java controls access to a critical section using an object's intrinsic monitor (lock). Before entering a synchronized method or block, a thread must acquire that monitor; other threads using the same monitor wait until it is released. Synchronization provides mutual exclusion and visibility of changes made before the lock was released. An instance synchronized method locks <code>this</code>, a synchronized block locks the object named in its expression, and a static synchronized method locks the class's <code>Class</code> object. The lock is reentrant. Synchronization does not automatically protect code that uses a different lock, guarantee thread ordering, or prevent deadlocks.`,
+                    definition: `<b>Definition:</b> <code>synchronized</code> is a Java keyword that acquires an object's intrinsic monitor for a method or a block. Only one thread at a time can hold a given monitor. A thread releases the monitor when it exits the synchronized method or block, including when it exits by throwing an exception.`,
+                    text1: `<b>Why use synchronized?</b>
+Compound operations such as “check stock, then subtract quantity” involve multiple steps. If two threads perform those steps together on shared state, they can both see the same old value and produce an incorrect result. Synchronize the whole critical section on a shared lock so the check and update happen atomically with respect to other threads using that same lock.
 
-Since Java is an object-oriented language, many features (such as Collections like <b>ArrayList, HashMap, or Generics</b>) only work with objects. Wrapper classes bridge the gap between the primitive world and the object world.
+<b>Monitor-lock diagram</b>
+<pre style='white-space:pre;overflow-x:auto;max-width:100%;padding:12px;background:#f1f5f9;border-radius:8px;'>
+Thread A -- acquire inventory monitor --> enter critical section
+Thread B -- tries same monitor ---------> waits
+Thread A -- exits synchronized section -> releases monitor
+Thread B -- acquires monitor ----------> enters critical section
+</pre>
 
-Primitive types are <b>not objects</b>, but many Java APIs work only with objects.
+<b>Forms of synchronized</b>
+<div class='table-res' style='display:block;width:100%;max-width:100%;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;'>
+<table border='1' cellpadding='8' cellspacing='0' style='width:100%;min-width:720px;table-layout:auto;'>
+  <thead><tr><th>Form</th><th>Lock used</th><th>Typical use</th></tr></thead>
+  <tbody>
+    <tr><td>Instance synchronized method: <code>synchronized void update()</code></td><td>The current object, <code>this</code>.</td><td>Protects instance state when all participating threads synchronize on the same object.</td></tr>
+    <tr><td>Synchronized block: <code>synchronized (lock) { ... }</code></td><td>The object reference in the parentheses.</td><td>Protects only a critical section; use the same shared lock everywhere that accesses the protected state.</td></tr>
+    <tr><td>Static synchronized method: <code>static synchronized void update()</code></td><td>The class monitor, for example <code>Inventory.class</code>.</td><td>Protects static state shared by all instances of that class.</td></tr>
+  </tbody>
+</table></div>
 
-For example, Collections Framework (<b>ArrayList, HashMap</b>, etc.) stores objects, not primitives. If you want to store an int in an ArrayList, you need to wrap it in an Integer object.
+<b>Important details</b>
+<ul>
+  <li>An instance synchronized method and a block using <code>synchronized (this)</code> lock the same object's monitor.</li>
+  <li>A static synchronized method locks the class object, not any particular instance. An instance lock and a class lock are different locks.</li>
+  <li>Locks are reentrant: a thread that already owns a monitor can enter another synchronized section guarded by that same monitor.</li>
+  <li>Synchronization only coordinates threads that use the same monitor. Synchronizing on a new object each time does not protect shared state from other callers.</li>
+  <li>Keep critical sections small. Avoid locking publicly accessible objects, strings, or objects whose identity might be shared unexpectedly.</li>
+  <li>Use a consistent lock-acquisition order to reduce deadlock risk. Synchronization does not guarantee fairness or which waiting thread runs next.</li>
+  <li><code>volatile</code> is not a replacement for synchronization when an operation has multiple steps, such as incrementing a counter.</li>
+</ul>`,
+                    code1: `// Save as SynchronizedExample.java and run with Java 8+
+public class SynchronizedExample {
+    static class Inventory {
+        private int stock = 10;
 
-❌ Invalid:
-ArrayList&lt;int&gt; numbers = new ArrayList&lt;&gt;();
+        // --------------- Ex1: synchronized instance method -----------------
+        // Locks this Inventory object's monitor for the whole method.
+        public synchronized boolean reserve(String orderId, int quantity) {
+            if (quantity <= 0) {
+                throw new IllegalArgumentException("Quantity must be positive");
+            }
+            if (stock < quantity) {
+                System.out.println(orderId + " rejected; stock=" + stock);
+                return false;
+            }
 
-✅ Valid:
-ArrayList&lt;Integer&gt; numbers = new ArrayList&lt;&gt;();
-numbers.add(10);
-numbers.add(20);
+            stock -= quantity;
+            System.out.println(orderId + " reserved " + quantity
+                    + "; remaining stock=" + stock);
+            return true;
+        }
 
-<b>Key Concepts: Autoboxing and Unboxing</b>
-To make working with these classes convenient, Java provides two automatic mechanisms:
-    <b>Autoboxing</b>: The automatic conversion of a primitive type into its corresponding wrapper class object.
-        &nbsp; &nbsp; => Example: <b>Integer myInt = 10;</b> (The compiler converts 10 to <b>Integer.valueOf(10)</b>).
+        // --------------- Ex2: synchronized block -----------------
+        // This block uses the same monitor as the synchronized method above.
+        public boolean reserveWithBlock(String orderId, int quantity) {
+            synchronized (this) {
+                if (quantity <= 0) {
+                    throw new IllegalArgumentException("Quantity must be positive");
+                }
+                if (stock < quantity) {
+                    System.out.println(orderId + " rejected; stock=" + stock);
+                    return false;
+                }
 
-    <b>Unboxing</b>: The automatic conversion of a wrapper class object back into its corresponding primitive type.
-        &nbsp; &nbsp; => Example: <b>int val = myInt;</b> (The compiler converts <b>myInt</b> to <b>myInt.intValue()</b>).
+                stock -= quantity;
+                System.out.println(orderId + " reserved " + quantity
+                        + "; remaining stock=" + stock);
+                return true;
+            }
+        }
 
-<b>Why Use Wrapper Classes?</b>
-    -> <b>Collections Framework</b>: You cannot store primitive types in a List or Set.
-       &nbsp; &nbsp; => Example: List&lt;int&gt; list = new ArrayList&lt;&gt;(); will cause a compile-time error. You must use List&lt;Integer&gt; list = new ArrayList&lt;&gt;();.
-    -> <b>Utility Methods</b>: Wrapper classes provide helpful static methods to manipulate data.
-       &nbsp; &nbsp; => Example: Converting a string to an integer: int num = Integer.parseInt("123");.
-    -> <b>Nullability</b>: A primitive type (like int) must have a value (defaults to 0). A wrapper object (like Integer) can be null, which is useful when representing the absence of a value (e.g., in database results).
-    -> <b>Synchronization</b>: In multithreading, you can only synchronize on objects, not primitives.
+        public synchronized int getStock() {
+            return stock;
+        }
+    }
 
+    static class OrderTask implements Runnable {
+        private final Inventory inventory;
+        private final String orderId;
+        private final int quantity;
 
+        OrderTask(Inventory inventory, String orderId, int quantity) {
+            this.inventory = inventory;
+            this.orderId = orderId;
+            this.quantity = quantity;
+        }
 
-        boolean[] arr1 = new boolean[3];
-        Boolean[] arr2 = new Boolean[3];
-        System.out.println(arr1[0]);
-        System.out.println(arr2[0]);
+        @Override
+        public void run() {
+            inventory.reserve(orderId, quantity);
+        }
+    }
 
-        <b>The Result</b>
-    arr1[0] outputs: false
-    arr2[0] outputs: null
+    // Shared static state is protected by SynchronizedExample.class.
+    private static int completedOrders;
 
-<b>Why this happens</b>
-<b>1. Primitive Arrays (boolean[])</b>
-When you initialize an array of primitive types, Java automatically populates the array with the default value for that type.
-    -> For <b>boolean</b>, the default is <b>false</b>.
-    -> For numeric types (<b>int, double</b>, etc.), the default is <b>0</b> or <b>0.0</b>.
-    -> For <b>char</b>, the default is the null character <b>'\u0000'</b>.
-Because <b>arr1</b> holds actual primitive values, it is fully populated with <b>false</b> the moment it is created.
+    // --------------- Ex3: static synchronized method -----------------
+    private static synchronized void recordCompletedOrder() {
+        completedOrders++;
+    }
 
-<b>2. Wrapper Class Arrays (Boolean[])</b>
-When you initialize an array of objects (which is what a wrapper class array is), Java populates the array with the default reference value, which is null.
-    -> The array arr2 does not contain Boolean objects yet; it is simply an array of three empty sots (references) waiting to hold Boolean objects.
-    -> Since nothing has been assigned to index 0, it remains null.
+    public static void main(String[] args) throws InterruptedException {
+        Inventory inventory = new Inventory();
 
-Important Caution: The <b>NullPointerException</b>
-Because <b>Boolean[]</b> (the wrapper array) defaults to <b>null</b>, you must be careful when unboxing. If you try to perform an operation that triggers unboxing on a null element, your code will crash:
+        // --------------- Ex4: concurrent real-world inventory requests -----------------
+        Thread orderA = new Thread(
+                new OrderTask(inventory, "ORDER-A", 7), "order-worker-A");
+        Thread orderB = new Thread(
+                () -> inventory.reserveWithBlock("ORDER-B", 5), "order-worker-B");
 
+        orderA.start();
+        orderB.start();
+        orderA.join();
+        orderB.join();
 
-❌ Error:
-Boolean[] arr2 = new Boolean[3];
-boolean b = arr2[0]; // This will throw a NullPointerException!
+        // Since total requested stock (12) exceeds available stock (10),
+        // at most one order can reserve successfully.
+        System.out.println("Final stock: " + inventory.getStock());
 
-✅ Valid:
-if (arr2[0] != null && arr2[0]) {
-    // Safely perform logic
+        // Demonstrate a static synchronized method protecting class-level state.
+        Thread recorderA = new Thread(SynchronizedExample::recordCompletedOrder);
+        Thread recorderB = new Thread(SynchronizedExample::recordCompletedOrder);
+        recorderA.start();
+        recorderB.start();
+        recorderA.join();
+        recorderB.join();
+        System.out.println("Recorded orders: " + completedOrders);
+    }
 }
 
-<table border="1" cellpadding="8" cellspacing="0">
-  <thead>
-    <tr>
-      <th>Primitive Type</th>
-      <th>Wrapper Class</th>
-    </tr>
-  </thead>
+// The order in which ORDER-A and ORDER-B acquire the lock can vary.
+// Exactly one reservation succeeds; final stock is either 3 or 5.
+// Recorded orders: 2`
+                }
+            ]
+        },
+              {
+            id: 1,
+            title: "ExecutorService",
+            note: [  
+                {
+                   interview: `<b>Interview answer:</b> <code>ExecutorService</code> is an interface in <code>java.util.concurrent</code> that accepts tasks and manages their execution using worker threads. Instead of creating a new Thread for every task, I submit a Runnable or Callable to an executor, often backed by a thread pool. <code>execute()</code> runs a Runnable without returning a result; <code>submit()</code> returns a Future so I can wait for a result or detect failure. I shut down executors I own and handle task exceptions and interruption.`,
+                   definition: `<b>Definition:</b> <code>ExecutorService</code> extends <code>Executor</code> with methods for submitting tasks, retrieving results through <code>Future</code>, running groups of tasks, and shutting down the service. It separates the task from the threads that execute it.`,
+                   text1: `<b>Why use ExecutorService?</b>
+Creating a Thread for every task makes it hard to control the number of threads, reuse workers, collect results, handle failures, and clean up. An ExecutorService manages workers and accepts tasks for execution.
+
+<b>How it works</b>
+<pre style='white-space:pre;overflow-x:auto;max-width:100%;padding:12px;background:#f1f5f9;border-radius:8px;'>
+Runnable / Callable task
+        |
+        v
+executor.submit(task)
+        |
+        v
+ExecutorService schedules it on a worker thread
+        |
+        +--> Runnable: work without a returned result
+        |
+        +--> Callable&lt;T&gt;: returns T or throws an exception
+                   |
+                   v
+                Future&lt;T&gt;: represents the result when ready
+</pre>
+
+<b>Important methods</b>
+<div class='table-res' style='display:block;width:100%;max-width:100%;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;'>
+<table border='1' cellpadding='8' cellspacing='0' style='width:100%;min-width:650px;table-layout:auto;'>
+  <thead><tr><th>Method</th><th>What it does</th><th>Note</th></tr></thead>
   <tbody>
-    <tr>
-      <td><code>byte</code></td>
-      <td><code>Byte</code></td>
-    </tr>
-    <tr>
-      <td><code>short</code></td>
-      <td><code>Short</code></td>
-    </tr>
-    <tr>
-      <td><code>int</code></td>
-      <td><code>Integer</code></td>
-    </tr>
-    <tr>
-      <td><code>long</code></td>
-      <td><code>Long</code></td>
-    </tr>
-    <tr>
-      <td><code>float</code></td>
-      <td><code>Float</code></td>
-    </tr>
-    <tr>
-      <td><code>double</code></td>
-      <td><code>Double</code></td>
-    </tr>
-    <tr>
-      <td><code>char</code></td>
-      <td><code>Character</code></td>
-    </tr>
-    <tr>
-      <td><code>boolean</code></td>
-      <td><code>Boolean</code></td>
-    </tr>
+    <tr><td><code>execute(Runnable)</code></td><td>Submits work with no result.</td><td>Does not return a Future.</td></tr>
+    <tr><td><code>submit(Runnable / Callable)</code></td><td>Submits work and returns a Future.</td><td>Callable can return a value; failures are reported by Future.get() as ExecutionException.</td></tr>
+    <tr><td><code>invokeAll(tasks)</code></td><td>Runs a group of tasks and returns their Futures.</td><td>Waits for all tasks to complete.</td></tr>
+    <tr><td><code>shutdown()</code></td><td>Stops accepting new work.</td><td>Previously submitted tasks can finish; this call does not wait.</td></tr>
+    <tr><td><code>shutdownNow()</code></td><td>Attempts to interrupt active work and returns tasks not yet started.</td><td>Tasks must cooperate with interruption to stop promptly.</td></tr>
+    <tr><td><code>awaitTermination(timeout, unit)</code></td><td>Waits for shutdown to finish.</td><td>Returns false if the timeout expires first.</td></tr>
   </tbody>
-</table>`,
-                    code1: `// -------------- Ex : 1 -------------
-          class Main {
+</table></div>
+
+<b>Thread-pool choices</b>
+<code>newFixedThreadPool(n)</code> reuses up to n workers; <code>newSingleThreadExecutor()</code> runs tasks one at a time; <code>newScheduledThreadPool(n)</code> supports delayed and periodic tasks. A cached pool can grow as needed and should be chosen carefully. Choose pool size and queue capacity based on the workload; an unbounded queue can grow without limit.
+
+<b>Cleanup and errors</b>
+Call <code>shutdown()</code> when finished accepting tasks. Use <code>awaitTermination()</code> to wait for completion and <code>shutdownNow()</code> if a bounded wait expires. If interrupted, restore the interrupt flag with <code>Thread.currentThread().interrupt()</code>. A timed <code>Future.get()</code> limits how long the caller waits; it does not guarantee that the underlying task stops.`,
+                   code1: `// Save as ExecutorServiceExample.java and run with Java 8+
+import java.util.Arrays;
+import java.util.List;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+
+public class ExecutorServiceExample {
+    // --------------- Ex1: Callable task that returns a value -----------------
+    private static Callable<Integer> calculateTotalWithTax(
+            String item, int priceInCents) {
+        return () -> {
+            System.out.println("Calculating " + item + " on "
+                   + Thread.currentThread().getName());
+            return priceInCents + priceInCents / 10;
+        };
+    }
+
     public static void main(String[] args) {
-        boolean[] arr1 = new boolean[3];
-        Boolean[] arr2 = new Boolean[3];
-        System.out.println(arr1[0]);
-        System.out.println(arr2[0]);
+        ExecutorService executor = Executors.newFixedThreadPool(2);
+        try {
+            // --------------- Ex2: submit Callable and read its Future -----------------
+            Future<Integer> bookPrice =
+                   executor.submit(calculateTotalWithTax("Book", 2000));
+            Future<Integer> bagPrice =
+                   executor.submit(calculateTotalWithTax("Bag", 5000));
+
+            int total = bookPrice.get(2, TimeUnit.SECONDS)
+                   + bagPrice.get(2, TimeUnit.SECONDS);
+            System.out.println("Total with tax: " + total + " cents");
+
+            // --------------- Ex3: submit Runnable for work without a result -----------------
+            Future<?> audit = executor.submit(() ->
+                   System.out.println("Audit recorded on "
+                           + Thread.currentThread().getName()));
+            audit.get(2, TimeUnit.SECONDS);
+
+            // --------------- Ex4: invokeAll for a group of tasks -----------------
+            List<Callable<String>> checks = Arrays.asList(
+                   () -> "Inventory check complete",
+                   () -> "Payment check complete");
+            List<Future<String>> results = executor.invokeAll(checks);
+            for (Future<String> result : results) {
+               System.out.println(result.get());
+            }
+        } catch (InterruptedException exception) {
+            Thread.currentThread().interrupt();
+            System.err.println("Main thread was interrupted");
+        } catch (ExecutionException exception) {
+            System.err.println("A task failed: " + exception.getCause());
+        } catch (TimeoutException exception) {
+            System.err.println("A task did not finish before the timeout");
+        } finally {
+            // --------------- Ex5: shut down and wait for worker cleanup -----------------
+            executor.shutdown();
+            try {
+               if (!executor.awaitTermination(3, TimeUnit.SECONDS)) {
+                   executor.shutdownNow();
+               }
+            } catch (InterruptedException exception) {
+               executor.shutdownNow();
+               Thread.currentThread().interrupt();
+            }
+        }
+    }
+}`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "CompletableFuture",
+            note: [  
+                {
+                   interview: `<b>Interview answer:</b> <code>CompletableFuture&lt;T&gt;</code> represents a result that may be produced asynchronously and lets me compose dependent work without blocking between each step. I use <code>supplyAsync()</code> for a value-producing task, <code>thenApply()</code> to transform a result, <code>thenCompose()</code> to chain another asynchronous operation, and <code>thenCombine()</code> to combine independent results. I handle failures in the pipeline and wait with <code>join()</code> or <code>get()</code> only when the caller actually needs the result.`,
+                   definition: `<b>Definition:</b> <code>CompletableFuture&lt;T&gt;</code>, introduced in Java 8, implements <code>Future&lt;T&gt;</code> and <code>CompletionStage&lt;T&gt;</code>. It represents an eventual result and allows asynchronous tasks and their follow-up stages to be composed, combined, or handled when they fail.`,
+                   text1: `<b>Asynchronous pipeline</b>
+<pre style='white-space:pre;overflow-x:auto;max-width:100%;padding:12px;background:#f1f5f9;border-radius:8px;'>
+start task -> CompletableFuture&lt;T&gt;
+                    |
+                    +--> thenApply: transform a value
+                    +--> thenCompose: chain another async task
+                    +--> thenCombine: combine independent results
+                    +--> exceptionally / handle: deal with failure
+                    |
+                    v
+             join() or get() when result is needed
+</pre>
+
+<b>Common methods</b>
+<div class='table-res' style='display:block;width:100%;max-width:100%;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;'>
+<table border='1' cellpadding='8' cellspacing='0' style='width:100%;min-width:700px;table-layout:auto;'>
+  <thead><tr><th>Method</th><th>Purpose</th><th>Key point</th></tr></thead>
+  <tbody>
+    <tr><td><code>supplyAsync(Supplier)</code></td><td>Run work that produces a value.</td><td>Returns CompletableFuture&lt;T&gt;.</td></tr>
+    <tr><td><code>runAsync(Runnable)</code></td><td>Run work with no result.</td><td>Returns CompletableFuture&lt;Void&gt;.</td></tr>
+    <tr><td><code>thenApply(Function)</code></td><td>Transform the previous result.</td><td>Use when the next operation returns a regular value.</td></tr>
+    <tr><td><code>thenCompose(Function)</code></td><td>Chain another future-producing operation.</td><td>Flattens nested futures, similar to flatMap.</td></tr>
+    <tr><td><code>thenCombine(other, BiFunction)</code></td><td>Combine two independent results.</td><td>Runs when both stages complete normally.</td></tr>
+    <tr><td><code>allOf(futures...)</code></td><td>Wait for several futures.</td><td>Returns CompletableFuture&lt;Void&gt;; read each result from its own future.</td></tr>
+    <tr><td><code>exceptionally(Function)</code></td><td>Recover from failure with a fallback.</td><td>Receives the failure and returns a fallback result.</td></tr>
+    <tr><td><code>handle(BiFunction)</code></td><td>Transform success or failure.</td><td>Receives the result and exception; one can be null.</td></tr>
+    <tr><td><code>whenComplete(BiConsumer)</code></td><td>Observe completion, often for logging.</td><td>Does not normally turn a failed stage into success.</td></tr>
+    <tr><td><code>join() / get()</code></td><td>Wait for completion and retrieve the result.</td><td>join() throws unchecked CompletionException; get() has checked exceptions and timed overloads.</td></tr>
+  </tbody>
+</table></div>
+
+<b>thenApply vs thenCompose</b>
+Use <code>thenApply()</code> when your function returns a normal value. Use <code>thenCompose()</code> when it returns another CompletableFuture; this avoids a nested <code>CompletableFuture&lt;CompletableFuture&lt;T&gt;&gt;</code>.
+
+<b>Threading and failures</b>
+Async methods without an explicit Executor commonly use the shared <code>ForkJoinPool.commonPool()</code>. Supply an Executor when work needs a dedicated, managed pool, especially for blocking I/O. Non-async continuations can execute on the thread that completes the previous stage. Exceptions propagate down the pipeline until handled; <code>join()</code> wraps failures in CompletionException. Shut down only executors your code owns.`,
+                   code1: `// Save as CompletableFutureExample.java and run with Java 8+
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+
+public class CompletableFutureExample {
+    private static String loadCustomerId() {
+        return "C-1042";
+    }
+
+    private static CompletableFuture<String> loadOrderSummary(
+            String customerId, ExecutorService executor) {
+        return CompletableFuture.supplyAsync(
+               () -> customerId + " has 3 recent orders", executor);
+    }
+
+    public static void main(String[] args) {
+        ExecutorService executor = Executors.newFixedThreadPool(3);
+        try {
+            // --------------- Ex1: supplyAsync + thenApply -----------------
+            CompletableFuture<String> customerName =
+                   CompletableFuture.supplyAsync(() -> "Maya", executor)
+                           .thenApply(String::toUpperCase);
+
+            // --------------- Ex2: thenCompose chains dependent async work -----------------
+            CompletableFuture<String> orderSummary =
+                   CompletableFuture.supplyAsync(
+                                   CompletableFutureExample::loadCustomerId, executor)
+                           .thenCompose(id -> loadOrderSummary(id, executor));
+
+            // --------------- Ex3: thenCombine combines independent work -----------------
+            CompletableFuture<Integer> orderCount =
+                   CompletableFuture.supplyAsync(() -> 3, executor);
+            CompletableFuture<Double> rewardPoints =
+                   CompletableFuture.supplyAsync(() -> 125.5, executor);
+            CompletableFuture<String> accountSummary =
+                   orderCount.thenCombine(rewardPoints,
+                           (count, points) -> count + " orders; "
+                                   + points + " reward points");
+
+            // --------------- Ex4: runAsync performs work without a result -----------------
+            CompletableFuture<Void> audit = CompletableFuture.runAsync(
+                   () -> System.out.println("Audit saved"), executor);
+
+            // --------------- Ex5: exceptionally recovers from a failure -----------------
+            CompletableFuture<String> profile =
+                   CompletableFuture.<String>supplyAsync(() -> {
+                       throw new IllegalStateException("Profile service unavailable");
+                   }, executor).exceptionally(exception -> "Guest profile");
+
+            // --------------- Ex6: handle examines success or failure -----------------
+            CompletableFuture<String> safeName = customerName.handle(
+                   (name, exception) ->
+                           exception == null ? name : "Unknown customer");
+
+            // --------------- Ex7: whenComplete observes a result -----------------
+            CompletableFuture<String> observedName = safeName.whenComplete(
+                   (name, exception) -> {
+                       if (exception == null) {
+                           System.out.println("Loaded customer: " + name);
+                       } else {
+                           System.err.println("Customer lookup failed: " + exception);
+                       }
+                   });
+
+            // --------------- Ex8: allOf waits for all stages -----------------
+            CompletableFuture<Void> allDone = CompletableFuture.allOf(
+                   observedName, orderSummary, accountSummary, audit, profile);
+            allDone.join();
+
+            System.out.println("Name: " + observedName.join());
+            System.out.println("Orders: " + orderSummary.join());
+            System.out.println("Account: " + accountSummary.join());
+            System.out.println("Profile: " + profile.join());
+
+            // --------------- Ex9: completedFuture starts with an existing value -----------------
+            CompletableFuture<Integer> parsedId =
+                   CompletableFuture.completedFuture("1042")
+                           .thenApply(Integer::parseInt);
+            System.out.println("Parsed ID: " + parsedId.join());
+
+            // --------------- Ex10: join reports an unhandled failure -----------------
+            CompletableFuture<String> failedTask =
+                   CompletableFuture.supplyAsync(() -> {
+                       throw new IllegalArgumentException("Invalid order");
+                   }, executor);
+            try {
+               failedTask.join();
+            } catch (CompletionException exception) {
+               System.out.println("Task failed: "
+                       + exception.getCause().getMessage());
+            }
+        } finally {
+            // Shut down only the executor created by this example.
+            executor.shutdown();
+            try {
+               if (!executor.awaitTermination(3, TimeUnit.SECONDS)) {
+                   executor.shutdownNow();
+               }
+            } catch (InterruptedException exception) {
+               executor.shutdownNow();
+               Thread.currentThread().interrupt();
+            }
+        }
     }
 }`
                 }
@@ -8432,7 +9188,7 @@ Map<String, DateRange> ranges = grouped.entrySet().stream()
         },
         {
             id: 1,
-            section:`all topics`,
+            section: `all topics`,
             title: "Java Syntax, Operators and Control Flow",
             note: [
                 {
@@ -8647,34 +9403,6 @@ Comparator<Employee> bySalaryThenName =
 List<Employee> employees = new ArrayList<>();
 employees.sort(bySalaryThenName);
 Collections.sort(employees); // natural id order`
-                }
-            ]
-        },
-        {
-            id: 1,
-            title: "Optional",
-            note: [
-                {
-                    definition: `<b>Optional<T></b> represents a value that may or may not exist. It is primarily a return-type container and should not replace ordinary fields or method parameters.`,
-                    text1: `Use Optional for results that can legitimately be absent. Avoid Optional.isPresent()/get() because it does not improve null checking. Use orElse(), orElseGet(), orElseThrow(), map(), flatMap(), filter(), or ifPresent(). Use orElseGet() for lazy default creation and orElseThrow() for validation failures.
-
-Never return Optional for primitive values when OptionalInt, OptionalLong, or OptionalDouble can avoid boxing.`,
-                    code1: `Optional<Employee> findById(String id) {
-    return employees.stream()
-            .filter(employee -> employee.id().equals(id))
-            .findFirst();
-}
-
-String name = findById("E1")
-        .map(Employee::name)
-        .orElse("Unknown");
-
-Employee employee = findById("E1")
-        .orElseThrow(() -> new NoSuchElementException("Employee not found"));
-
-Optional.ofNullable(null)
-        .filter(value -> value.length() > 3)
-        .ifPresent(System.out::println);`
                 }
             ]
         },

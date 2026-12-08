@@ -29,6 +29,12 @@
   text-transform: uppercase;
 }
 
+.polyglot-instructions {
+  margin-top: 12px;
+  color: #64748b;
+  font-size: 0.88rem;
+}
+
 .polyglot-language-headings,
 .polyglot-solutions {
   display: grid;
@@ -196,16 +202,10 @@
   align-items: stretch;
 }
 
-.polyglot-solution.is-collapsed h3 button,
-.polyglot-language-heading.is-collapsed {
+.polyglot-solution.is-collapsed h3 button {
   writing-mode: vertical-rl;
   transform: rotate(180deg);
   text-align: center;
-}
-
-.polyglot-language-heading.is-collapsed {
-  height: 110px;
-  padding: 10px 4px;
 }
 
 .polyglot-approach {
@@ -267,16 +267,11 @@
     padding: 7px 10px;
   }
 
-  .polyglot-language-heading.is-collapsed {
-    height: auto;
-  }
-
   .polyglot-solution.is-collapsed {
     min-height: 42px;
   }
 
-  .polyglot-solution.is-collapsed h3 button,
-  .polyglot-language-heading.is-collapsed {
+  .polyglot-solution.is-collapsed h3 button {
     writing-mode: horizontal-tb;
     transform: none;
     text-align: left;

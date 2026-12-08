@@ -57,10 +57,15 @@ const PolyglotPractice = () => {
           Compare the same interview problem, definition, and real-world
           scenario across JavaScript, Java, and Python.
         </p>
+        <p className="polyglot-instructions">
+          Select a language to expand it. Select it again to restore the
+          three-column comparison.
+        </p>
       </header>
 
       <div
         className={`polyglot-language-headings${expandedLanguage ? ` focused-${expandedLanguage}` : ""}`}
+        role="group"
         aria-label="Choose a language column"
       >
         {languages
@@ -70,20 +75,20 @@ const PolyglotPractice = () => {
               expandedLanguage === language.key,
           )
           .map((language) => (
-          <button
-            type="button"
-            className={`polyglot-language-heading ${language.className}${expandedLanguage && expandedLanguage !== language.key ? " is-collapsed" : ""}`}
-            key={language.key}
-            aria-pressed={expandedLanguage === language.key}
-            aria-label={
-              expandedLanguage === language.key
-                ? `Collapse ${language.label} and show all languages`
-                : `Expand ${language.label} column`
-            }
-            onClick={() => toggleLanguage(language.key)}
-          >
-            {language.label}
-          </button>
+            <button
+              type="button"
+              className={`polyglot-language-heading ${language.className}`}
+              key={language.key}
+              aria-pressed={expandedLanguage === language.key}
+              aria-label={
+                expandedLanguage === language.key
+                  ? `Collapse ${language.label} and show all languages`
+                  : `Expand ${language.label} column`
+              }
+              onClick={() => toggleLanguage(language.key)}
+            >
+              {language.label}
+            </button>
           ))}
       </div>
 
