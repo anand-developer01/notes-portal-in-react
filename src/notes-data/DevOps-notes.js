@@ -12,6 +12,9 @@ export const DevOpsData = {
             title: "Git",
             note: [
                 {
+                    interview: `<b>Interview Q: What is Git, and how does it support a team?</b><br>
+Git is a distributed version-control system. Each developer has a local repository, can create a branch to work independently, and can share reviewed commits through a remote such as GitHub. A typical team flow is: branch, commit, push, open a pull request, run automated checks, review, and merge.`,
+                    definition:`<b>Git</b> is a distributed version-control system that records project changes as commits. Branches provide independent lines of work; remotes such as <b>origin</b> synchronize commits between local repositories and a shared hosting service.`,
                     text1: `You should know:
 
                     Branching strategies (feature, develop, release, main)
@@ -65,11 +68,59 @@ export const DevOpsData = {
         },
         {
             id: 1,
-            title: "class",
+            title: "Git branching and collaboration",
             note: [
                 {
-                    text1: ``,
-                    code1: ``
+                    interview: `<b>Interview Q: Merge vs rebase?</b><br>
+Merge combines histories and normally creates a merge commit; it is appropriate for shared history. Rebase replays commits on a new base to make a linear history; use it for your own unpublished feature branch, not commits teammates may already have based work on.
+<br><b>Interview Q: How do you resolve a conflict?</b><br>
+Inspect the conflict markers, edit the file to the intended result, run tests, stage the resolved file, then continue the merge or rebase. Do not select one side blindly.`,
+                    definition: `<b>Branching</b> isolates a set of changes from the stable branch. A <b>pull request (PR)</b> is a hosted review of those changes before integration. <b>Continuous integration (CI)</b> runs repeatable checks, such as compilation and tests, on proposed changes.`,
+                    text1: `<b>Practical team workflow</b>
+1. Start from an up-to-date main branch and create a small feature branch.
+2. Commit focused changes with descriptive messages; do not commit generated files, local configuration, or secrets.
+3. Fetch updates from the remote. Rebase your unpublished branch onto the updated base when your team prefers linear history, or merge the base branch if that is the team convention.
+4. If a conflict occurs, inspect both versions, edit the result, run the relevant tests, stage the resolved files, and continue.
+5. Push the branch and open a PR. Let CI run, address review feedback, then merge using the team's chosen policy.
+
+Use cherry-pick when one specific commit is needed on another branch; use stash only as a temporary local shelf. Avoid rewriting shared history. If a force push is explicitly needed for your own rebased branch, prefer <b>--force-with-lease</b> and coordinate with collaborators.
+
+<b>GitHub Actions example</b>
+The workflow below runs on pull requests and pushes to main. It checks out the project, selects Java 21, and runs the Maven wrapper tests. The wrapper keeps the Maven version consistent across developers and CI.`,
+                    code1: `# Local feature-branch workflow
+git switch main
+git pull --ff-only origin main
+git switch -c feature/health-endpoint
+
+# Make and verify your changes, then commit them
+git status
+git add src
+git commit -m "Add application health endpoint"
+
+# Bring your private branch up to date and publish it
+git fetch origin
+git rebase origin/main
+git push -u origin feature/health-endpoint
+
+# .github/workflows/ci.yml
+name: Java CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Run tests
+        run: ./mvnw --batch-mode clean verify`
                 }
             ]
         },
@@ -704,11 +755,47 @@ ssh`,
         },
         {
             id: 1,
-            title: "class",
+            title: "Linux operations",
             note: [
                 {
-                    text1: ``,
-                    code1: ``
+                    interview: `<b>Interview Q: How would you investigate a Linux service that is failing?</b><br>
+Check whether the service is active, inspect its recent systemd journal, confirm the process and listening port, and check disk/memory pressure. Then compare the failure time with application and deployment logs. Make one change at a time and verify service health afterward.`,
+                    definition: `<b>Linux operations</b> means managing a server through its shell: navigating files, inspecting processes and logs, controlling services, understanding users and permissions, and troubleshooting resource or network problems.`,
+                    text1: `<b>Useful commands and when to use them</b>
+<b>pwd / ls / cd</b> — identify the current directory and navigate.
+<b>grep / find</b> — search log text or locate files; narrow searches to the relevant directory.
+<b>tail -f</b> — follow a log while reproducing a problem.
+<b>ps / top</b> — inspect processes and resource use.
+<b>systemctl status</b> — inspect a systemd service; <b>journalctl -u</b> reads its logs.
+<b>df -h / free -h</b> — check filesystem and memory capacity.
+<b>chmod / chown</b> — change permissions and ownership. Grant only the access the process needs; avoid <b>chmod 777</b>.
+<b>ssh / scp</b> — securely administer a remote host and copy files.
+
+<b>Real-time scenario</b>: after deploying an API to an EC2 Linux host, users report errors. Check the service state and recent journal entries first, then verify resource capacity and the application's health endpoint. Do not print credentials or copy production secrets into a terminal transcript.`,
+                    code1: `#!/usr/bin/env bash
+set -euo pipefail
+
+SERVICE_NAME="\${1:-notes-api}"
+LOG_LINES="\${2:-50}"
+
+echo "Checking service: $SERVICE_NAME"
+if systemctl is-active --quiet "$SERVICE_NAME"; then
+  echo "Service is active"
+else
+  echo "Service is not active"
+fi
+
+echo
+echo "Recent service logs:"
+sudo journalctl -u "$SERVICE_NAME" -n "$LOG_LINES" --no-pager
+
+echo
+echo "Filesystem capacity:"
+df -h
+
+echo
+echo "Memory capacity:"
+free -h`
                 }
             ]
         },
@@ -736,11 +823,83 @@ Profiles`,
         },
         {
             id: 1,
-            title: "class",
+            title: "Maven and Gradle build workflow",
             note: [
                 {
-                    text1: ``,
-                    code1: ``
+                    interview: `<b>Interview Q: What does a Java build tool do?</b><br>
+A build tool resolves dependencies, compiles source, runs tests, packages artifacts, and can publish or verify them. Maven describes a conventional lifecycle in <b>pom.xml</b>; Gradle provides a programmable build using Groovy or Kotlin DSL. The Maven/Gradle wrapper files pin the build-tool version so local and CI builds use the same tool.`,
+                    definition: `<b>Maven</b> and <b>Gradle</b> automate repeatable Java project builds. A build lifecycle turns source into a tested artifact such as a JAR; dependency declarations and plugins describe libraries and build steps.`,
+                    text1: `<b>Maven lifecycle</b>: <b>validate → compile → test → package → verify → install → deploy</b>. For a normal CI check, <b>./mvnw clean verify</b> removes old output, builds the project, runs tests, and verifies the package. <b>install</b> also puts the artifact in the local Maven repository.
+
+<b>Gradle tasks</b> form a task graph; common tasks include <b>clean</b>, <b>test</b>, <b>build</b>, and <b>bootJar</b>. Prefer the wrapper (<b>./gradlew</b>) rather than relying on a machine-wide Gradle installation.
+
+Keep dependency versions controlled by a parent/BOM or version catalog, commit the wrapper files, and run tests in CI. Use profiles or Gradle properties for environment-specific build settings; do not put production credentials in a build file.`,
+                    code1: `# Maven wrapper commands
+./mvnw --version
+./mvnw --batch-mode clean test
+./mvnw --batch-mode clean verify
+./mvnw --batch-mode spring-boot:run
+
+# Example pom.xml for a Spring Boot application
+&lt;project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd"&gt;
+  &lt;modelVersion&gt;4.0.0&lt;/modelVersion&gt;
+  &lt;parent&gt;
+    &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-boot-starter-parent&lt;/artifactId&gt;
+    &lt;version&gt;3.5.0&lt;/version&gt;
+    &lt;relativePath/&gt;
+  &lt;/parent&gt;
+  &lt;groupId&gt;com.example&lt;/groupId&gt;
+  &lt;artifactId&gt;notes-api&lt;/artifactId&gt;
+  &lt;version&gt;1.0.0&lt;/version&gt;
+  &lt;properties&gt;
+    &lt;java.version&gt;21&lt;/java.version&gt;
+  &lt;/properties&gt;
+  &lt;dependencies&gt;
+    &lt;dependency&gt;
+      &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+      &lt;artifactId&gt;spring-boot-starter-web&lt;/artifactId&gt;
+    &lt;/dependency&gt;
+    &lt;dependency&gt;
+      &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+      &lt;artifactId&gt;spring-boot-starter-test&lt;/artifactId&gt;
+      &lt;scope&gt;test&lt;/scope&gt;
+    &lt;/dependency&gt;
+  &lt;/dependencies&gt;
+  &lt;build&gt;
+    &lt;plugins&gt;
+      &lt;plugin&gt;
+        &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+        &lt;artifactId&gt;spring-boot-maven-plugin&lt;/artifactId&gt;
+      &lt;/plugin&gt;
+    &lt;/plugins&gt;
+  &lt;/build&gt;
+&lt;/project&gt;
+
+# Equivalent Gradle Kotlin DSL essentials (build.gradle.kts)
+plugins {
+    java
+    id("org.springframework.boot") version "3.5.0"
+    id("io.spring.dependency-management") version "1.1.7"
+}
+
+group = "com.example"
+version = "1.0.0"
+java {
+    toolchain { languageVersion.set(JavaLanguageVersion.of(21)) }
+}
+repositories { mavenCentral() }
+dependencies {
+    implementation("org.springframework.boot:spring-boot-starter-web")
+    testImplementation("org.springframework.boot:spring-boot-starter-test")
+}
+tasks.test { useJUnitPlatform() }
+
+# Gradle wrapper commands
+./gradlew clean test
+./gradlew clean build`
                 }
             ]
         },
@@ -778,11 +937,68 @@ Environment variables`,
         },
         {
             id: 1,
-            title: "class",
+            title: "Docker images and Compose",
             note: [
                 {
-                    text1: ``,
-                    code1: ``
+                    interview: `<b>Interview Q: What is the difference between an image and a container?</b><br>
+An image is an immutable template containing application files and runtime dependencies. A container is an isolated running instance of an image. Containers should be replaceable; persist state in a managed service or a volume, not in the container's writable layer.`,
+                    definition: `<b>Docker</b> packages an application and its runtime into an image. <b>Docker Compose</b> describes related local services—such as an API and database—in one YAML file, including their ports, environment, health checks, volumes, and network.`,
+                    text1: `<b>Real-time application example</b>: build a Spring Boot JAR in a builder stage, copy only the JAR into a smaller Java runtime image, then start the API and PostgreSQL together with Compose.
+
+The API reaches the database by its Compose service name (<b>db</b>), not <b>localhost</b>. A named volume keeps database files when the database container is replaced. Compose waits for the database health check before starting the API.
+
+Do not bake passwords or cloud credentials into an image or commit them in a Compose file. Supply local-only values through an ignored <b>.env</b> file; use a secret manager in deployed environments. <b>docker compose down</b> stops services but keeps named volumes; only remove a volume when you intentionally want to delete its data.`,
+                    code1: `# Dockerfile: build the JAR, then run it in a smaller runtime image
+FROM maven:3.9-eclipse-temurin-21 AS build
+WORKDIR /workspace
+COPY .mvn/ .mvn/
+COPY mvnw pom.xml ./
+RUN chmod +x mvnw && ./mvnw --batch-mode dependency:go-offline
+COPY src ./src
+RUN ./mvnw --batch-mode clean package -DskipTests
+
+FROM eclipse-temurin:21-jre
+WORKDIR /app
+COPY --from=build /workspace/target/*.jar app.jar
+USER 10001:10001
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "/app/app.jar"]
+
+# compose.yaml
+services:
+  api:
+    build: .
+    ports:
+      - "\${APP_PORT:-8080}:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/notes
+      SPRING_DATASOURCE_USERNAME: notes_user
+      SPRING_DATASOURCE_PASSWORD: \${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in your local .env}
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: notes
+      POSTGRES_USER: notes_user
+      POSTGRES_PASSWORD: \${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in your local .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U notes_user -d notes"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+volumes:
+  postgres_data:
+
+# Run locally; keep .env out of version control
+docker compose config
+docker compose up --build -d
+docker compose ps
+docker compose logs -f api
+docker compose down`
                 }
             ]
         },
@@ -823,11 +1039,67 @@ pipeline {
         },
         {
             id: 1,
-            title: "class",
+            title: "Jenkins declarative pipeline",
             note: [
                 {
-                    text1: ``,
-                    code1: ``
+                    interview: `<b>Interview Q: What is a Jenkins Pipeline?</b><br>
+A Pipeline is version-controlled automation that describes stages such as checkout, build, test, package, and deploy. Declarative Pipeline uses a structured <b>Jenkinsfile</b>. Jenkins agents execute the steps; plugins provide integrations such as Git, JUnit, and Docker.`,
+                    definition: `<b>Jenkins</b> is an automation server that runs CI/CD jobs. A <b>Jenkinsfile</b> defines a pipeline as code so the build and release steps can be reviewed and versioned with the application.`,
+                    text1: `<b>Real-time CI/CD flow</b>
+1. A developer pushes a commit or opens a PR.
+2. Jenkins checks out the exact revision and runs the project's wrapper build and tests.
+3. Test reports are published even when a test fails; the pipeline then marks the build accordingly.
+4. On the main branch only, Jenkins builds and pushes a container image.
+
+Run Jenkins on an agent with the required JDK, Maven wrapper support, and Docker access. Configure the registry credential in Jenkins Credentials and refer to its ID from the pipeline; never put a password or access token in the Jenkinsfile. Protect production deployment with branch rules and an approval gate.`,
+                    code1: `// Jenkinsfile (Declarative Pipeline)
+pipeline {
+  agent any
+
+  tools {
+    jdk 'temurin-21'
+    maven 'maven-3.9'
+  }
+
+  environment {
+    IMAGE_NAME = 'registry.example.com/team/notes-api'
+  }
+
+  stages {
+    stage('Checkout') {
+      steps {
+        checkout scm
+      }
+    }
+
+    stage('Build and test') {
+      steps {
+        sh './mvnw --batch-mode clean verify'
+      }
+    }
+
+    stage('Build and publish image') {
+      when {
+        branch 'main'
+      }
+      steps {
+        script {
+          docker.withRegistry('https://registry.example.com', 'registry-credentials') {
+            def image = docker.build("\${IMAGE_NAME}:\${BUILD_NUMBER}")
+            image.push()
+          }
+        }
+      }
+    }
+  }
+
+  post {
+    always {
+      junit allowEmptyResults: true, testResults: 'target/surefire-reports/*.xml'
+      archiveArtifacts allowEmptyArchive: true, artifacts: 'target/*.jar'
+    }
+  }
+}`
                 }
             ]
         },
@@ -859,11 +1131,46 @@ Upload files to S3`,
         },
         {
             id: 1,
-            title: "class",
+            title: "AWS application deployment basics",
             note: [
                 {
-                    text1: ``,
-                    code1: ``
+                    interview: `<b>Interview Q: How should an application on EC2 access AWS services?</b><br>
+Attach a least-privilege IAM role to the EC2 instance and let the AWS SDK or CLI obtain temporary credentials from that role. Do not copy long-lived IAM user access keys onto the server or commit them to source control.`,
+                    definition: `<b>AWS</b> provides infrastructure and managed services. For a common web application, <b>EC2</b> runs the application, <b>RDS</b> manages a relational database, <b>S3</b> stores objects and build artifacts, <b>IAM</b> controls access, and <b>CloudWatch</b> collects logs and metrics.`,
+                    text1: `<b>Typical deployment layout</b>
+<b>VPC</b> — the application's isolated network, divided into subnets.
+<b>Security groups</b> — stateful firewall rules; expose only required ports. Keep the database private and allow its database port only from the application security group.
+<b>EC2</b> — runs the service; attach an IAM instance role for AWS API access.
+<b>RDS</b> — managed database with backups and private networking; keep its password in a managed secret store and inject it at runtime.
+<b>S3</b> — object storage for uploads or versioned release artifacts; use bucket policies and encryption.
+<b>Route 53 / load balancer</b> — route user traffic to healthy application instances. Use HTTPS and health checks.
+<b>CloudWatch</b> — collect application/system logs, metrics, and alarms.
+
+<b>Real-time example</b>: CI builds and tests a Spring Boot JAR, then uploads a versioned artifact to an approved S3 bucket. An EC2 service retrieves that artifact using its instance role. The app connects to a private RDS endpoint using runtime configuration. This example only inspects the active AWS identity and uploads an artifact; it does not create or delete cloud infrastructure.`,
+                    code1: `# Authenticate through AWS SSO or an attached IAM role.
+# Do not place access keys in this script or in the repository.
+aws sts get-caller-identity
+aws configure list
+
+# Build and test the application
+./mvnw --batch-mode clean verify
+
+# Set these values in the CI job or shell environment.
+# ARTIFACT_BUCKET must name an approved bucket you can write to.
+: "\${ARTIFACT_BUCKET:?Set ARTIFACT_BUCKET}"
+: "\${GIT_COMMIT:?Set GIT_COMMIT to the commit being released}"
+
+# Upload a versioned artifact; do not overwrite a shared "latest" release.
+aws s3 cp target/notes-api.jar \\
+  "s3://$ARTIFACT_BUCKET/releases/notes-api-$GIT_COMMIT.jar"
+
+# On the EC2 host, configure the app through its service manager.
+# Provide database credentials through AWS Secrets Manager or an equivalent
+# approved secret provider, not a checked-in application.properties file.
+export SPRING_PROFILES_ACTIVE=production
+export SPRING_DATASOURCE_URL="jdbc:postgresql://db.internal.example:5432/notes"
+sudo systemctl restart notes-api
+sudo systemctl status notes-api --no-pager`
                 }
             ]
         },
@@ -892,11 +1199,107 @@ kubectl logs app-pod`,
         },
         {
             id: 1,
-            title: "class",
+            title: "Kubernetes deployments and services",
             note: [
                 {
-                    text1: ``,
-                    code1: ``
+                    interview: `<b>Interview Q: What is the difference between a Pod, Deployment, and Service?</b><br>
+A Pod runs one or more tightly coupled containers. A Deployment declares the desired number and version of interchangeable Pods and manages rollouts. A Service gives a stable network endpoint for a changing set of Pods.`,
+                    definition: `<b>Kubernetes</b> orchestrates containerized applications across a cluster. You declare the desired state in manifests; controllers continuously reconcile the actual cluster state toward that declaration.`,
+                    text1: `<b>Core resources</b>
+<b>Pod</b> — the smallest schedulable unit; usually contains the application container.
+<b>Deployment</b> — manages replicas, replacement, and rolling updates for stateless workloads.
+<b>Service</b> — stable in-cluster networking to matching Pods.
+<b>ConfigMap</b> — non-sensitive runtime configuration.
+<b>Secret</b> — sensitive values; restrict access with RBAC and use encryption at rest or an external secret provider.
+<b>Requests and limits</b> — help the scheduler place workloads and constrain resource consumption.
+<b>Readiness probe</b> — decides when a Pod can receive traffic. <b>Liveness probe</b> — restarts a container that is stuck.
+
+<b>Real-time deployment flow</b>: publish an immutable image tag in CI, update the Deployment, wait for the rollout, check Pod events/logs, and roll back if health checks fail. Do not use a mutable tag such as <b>latest</b> for a production release. The manifest below assumes a namespace and a runtime Secret already exist; it contains no real credentials.`,
+                    code1: `# notes-api.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notes-api
+  namespace: notes
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: notes-api
+  strategy:
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app: notes-api
+    spec:
+      containers:
+        - name: notes-api
+          image: registry.example.com/team/notes-api:1.0.0
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: production
+            - name: SPRING_DATASOURCE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: notes-api-runtime
+                  key: datasource-url
+            - name: SPRING_DATASOURCE_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: notes-api-runtime
+                  key: datasource-username
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: notes-api-runtime
+                  key: datasource-password
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: notes-api
+  namespace: notes
+spec:
+  type: ClusterIP
+  selector:
+    app: notes-api
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+
+# Create the namespace if it does not exist, then apply the release.
+kubectl create namespace notes --dry-run=client -o yaml | kubectl apply -f -
+kubectl apply -f notes-api.yaml
+kubectl rollout status deployment/notes-api -n notes
+kubectl get pods,services -n notes
+kubectl logs deployment/notes-api -n notes --tail=100
+
+# Roll back the deployment if the release is unhealthy.
+kubectl rollout undo deployment/notes-api -n notes`
                 }
             ]
         },

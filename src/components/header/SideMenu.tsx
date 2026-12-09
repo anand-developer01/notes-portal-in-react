@@ -4,6 +4,7 @@ import { javaData } from "../../notes-data/java-notes";
 import { reactData } from "../../notes-data/react-data";
 import { DevOpsData } from "../../notes-data/DevOps-notes";
 import { javascriptData } from "../../notes-data/javascript-notes";
+import { jScodeChallengeData } from "../../notes-data/javascript-code-challenge";
 import { pythonData } from "../../notes-data/python-notes";
 import { pythonData as pythonAIData } from "../../notes-data/python-ai";
 import { langChainData } from "../../notes-data/LangChain";
@@ -60,6 +61,7 @@ const SideMenu = ({
     if (course === "react") return reactData.reactNote;
     if (course === "devops") return DevOpsData.DevOpsNotes;
     if (course === "javascript") return javascriptData.javascriptNote;
+    if (course === "javascript-code-challenge") return jScodeChallengeData.jScodeChallengeNote;
     if (course === "python") return pythonData.pythonNote;
     if (course === "python-ai") return pythonAIData.pythonNote;
     if (course === "langchain") return langChainData.langChainNote;

@@ -4,7 +4,7 @@ const Links2 = 'javascript-code-challenge'
 const Links3 = 'javascript-builtin-function'
 const Links4 = 'javascript-projects'
 
-const jScodeChallengeData = {
+export const jScodeChallengeData = {
   jScodeChallengeNote: [
     {
       id: 1,

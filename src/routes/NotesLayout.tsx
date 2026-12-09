@@ -5,6 +5,7 @@ import CommonNotes from "../components/common/CommonNotes";
 import { reactData } from "../notes-data/react-data";
 import { DevOpsData } from "../notes-data/DevOps-notes";
 import { javascriptData } from "../notes-data/javascript-notes";
+import { jScodeChallengeData } from "../notes-data/javascript-code-challenge";
 import { pythonData } from "../notes-data/python-notes";
 import { pythonData as pythonAIData } from "../notes-data/python-ai";
 import { langChainData } from "../notes-data/LangChain";
@@ -65,6 +66,9 @@ const NotesLayout = () => {
 
       case "javascript":
         return <CommonNotes data={javascriptData.javascriptNote} />;
+
+      case "javascript-code-challenge":
+        return <CommonNotes data={jScodeChallengeData.jScodeChallengeNote} />;
 
       case "python":
         return <CommonNotes data={pythonData.pythonNote} />;

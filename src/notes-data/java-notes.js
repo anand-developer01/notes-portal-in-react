@@ -1006,6 +1006,79 @@ Run time = execution stage
         },
         {
             id: 1,
+            title: "Pass by Value and Pass by Reference",
+            note: [
+                {
+                    interview: `<b>Does Java support pass by reference?</b>
+No. Java always passes arguments by value. For a primitive, the value is copied. For an object, the value copied is the reference to that object. The method can use that copied reference to modify the same object, but assigning a different object to the method parameter does not change the caller's variable.`,
+                    definition: `<b>Pass by value</b> means a method receives a copy of the argument's value. Changes to a copied primitive do not change the caller's variable. When the argument is an object, Java copies the reference value, so both the caller's variable and the parameter can point to the same heap object. This can make object-field changes visible to the caller, but it is still pass by value—not true pass by reference.`,
+                    text1: `<b>1. Primitive argument: copied value</b>
+If a checkout method receives an <code>int</code> discount, it gets its own copy. Updating that parameter does not update the caller's variable.
+
+<b>Real-time example:</b> A shopping cart calculates a temporary discount while the original discount setting remains unchanged.
+
+<b>2. Object argument: copied reference</b>
+The parameter receives a copy of the reference. Both references initially point to the same object, so changing one of that object's fields can be observed by the caller.
+
+<b>Real-time example:</b> An order service changes the status of an existing order from <code>CREATED</code> to <code>PAID</code>.
+
+<b>3. Reassigning an object parameter</b>
+If the method assigns a new object to its parameter, only the local copy of the reference changes. The caller still points to the original object.
+
+<b>Real-time example:</b> Assigning a newly created cart to a method parameter does not replace the customer's cart in the caller.
+
+<b>Remember:</b> Java has no true pass-by-reference for method arguments. You cannot make a method replace the caller's local variable by assigning to its parameter.`,
+                    code1: `// --------------- Ex1: primitive value is copied -----------------
+public class PassByValueExample {
+    static void applyTemporaryDiscount(int discountPercent) {
+        discountPercent = 20; // Changes only the method's local copy.
+    }
+
+    static class Order {
+        String status;
+
+        Order(String status) {
+            this.status = status;
+        }
+    }
+
+    static class Cart {
+        String owner;
+
+        Cart(String owner) {
+            this.owner = owner;
+        }
+    }
+
+    // --------------- Ex2: copied reference points to the same object -----------------
+    static void markOrderPaid(Order order) {
+        order.status = "PAID"; // Mutates the shared Order object.
+    }
+
+    // --------------- Ex3: reassigning the copied reference -----------------
+    static void replaceCart(Cart cart) {
+        cart = new Cart("Guest"); // Only this local parameter points to the new Cart.
+    }
+
+    public static void main(String[] args) {
+        int discount = 10;
+        applyTemporaryDiscount(discount);
+        System.out.println(discount); // 10: caller's primitive is unchanged.
+
+        Order order = new Order("CREATED");
+        markOrderPaid(order);
+        System.out.println(order.status); // PAID: the shared object was modified.
+
+        Cart customerCart = new Cart("Asha");
+        replaceCart(customerCart);
+        System.out.println(customerCart.owner); // Asha: caller still has the original Cart.
+    }
+}`
+                }
+            ]
+        },
+        {
+            id: 1,
             title: "Difference between \"\" and '' in Java",
             note: [
                 {
@@ -7111,14 +7184,14 @@ public class SynchronizedExample {
                 }
             ]
         },
-              {
+        {
             id: 1,
             title: "ExecutorService",
-            note: [  
+            note: [
                 {
-                   interview: `<b>Interview answer:</b> <code>ExecutorService</code> is an interface in <code>java.util.concurrent</code> that accepts tasks and manages their execution using worker threads. Instead of creating a new Thread for every task, I submit a Runnable or Callable to an executor, often backed by a thread pool. <code>execute()</code> runs a Runnable without returning a result; <code>submit()</code> returns a Future so I can wait for a result or detect failure. I shut down executors I own and handle task exceptions and interruption.`,
-                   definition: `<b>Definition:</b> <code>ExecutorService</code> extends <code>Executor</code> with methods for submitting tasks, retrieving results through <code>Future</code>, running groups of tasks, and shutting down the service. It separates the task from the threads that execute it.`,
-                   text1: `<b>Why use ExecutorService?</b>
+                    interview: `<b>Interview answer:</b> <code>ExecutorService</code> is an interface in <code>java.util.concurrent</code> that accepts tasks and manages their execution using worker threads. Instead of creating a new Thread for every task, I submit a Runnable or Callable to an executor, often backed by a thread pool. <code>execute()</code> runs a Runnable without returning a result; <code>submit()</code> returns a Future so I can wait for a result or detect failure. I shut down executors I own and handle task exceptions and interruption.`,
+                    definition: `<b>Definition:</b> <code>ExecutorService</code> extends <code>Executor</code> with methods for submitting tasks, retrieving results through <code>Future</code>, running groups of tasks, and shutting down the service. It separates the task from the threads that execute it.`,
+                    text1: `<b>Why use ExecutorService?</b>
 Creating a Thread for every task makes it hard to control the number of threads, reuse workers, collect results, handle failures, and clean up. An ExecutorService manages workers and accepts tasks for execution.
 
 <b>How it works</b>
@@ -7158,7 +7231,7 @@ ExecutorService schedules it on a worker thread
 
 <b>Cleanup and errors</b>
 Call <code>shutdown()</code> when finished accepting tasks. Use <code>awaitTermination()</code> to wait for completion and <code>shutdownNow()</code> if a bounded wait expires. If interrupted, restore the interrupt flag with <code>Thread.currentThread().interrupt()</code>. A timed <code>Future.get()</code> limits how long the caller waits; it does not guarantee that the underlying task stops.`,
-                   code1: `// Save as ExecutorServiceExample.java and run with Java 8+
+                    code1: `// Save as ExecutorServiceExample.java and run with Java 8+
 import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.Callable;
@@ -7234,11 +7307,11 @@ public class ExecutorServiceExample {
         {
             id: 1,
             title: "CompletableFuture",
-            note: [  
+            note: [
                 {
-                   interview: `<b>Interview answer:</b> <code>CompletableFuture&lt;T&gt;</code> represents a result that may be produced asynchronously and lets me compose dependent work without blocking between each step. I use <code>supplyAsync()</code> for a value-producing task, <code>thenApply()</code> to transform a result, <code>thenCompose()</code> to chain another asynchronous operation, and <code>thenCombine()</code> to combine independent results. I handle failures in the pipeline and wait with <code>join()</code> or <code>get()</code> only when the caller actually needs the result.`,
-                   definition: `<b>Definition:</b> <code>CompletableFuture&lt;T&gt;</code>, introduced in Java 8, implements <code>Future&lt;T&gt;</code> and <code>CompletionStage&lt;T&gt;</code>. It represents an eventual result and allows asynchronous tasks and their follow-up stages to be composed, combined, or handled when they fail.`,
-                   text1: `<b>Asynchronous pipeline</b>
+                    interview: `<b>Interview answer:</b> <code>CompletableFuture&lt;T&gt;</code> represents a result that may be produced asynchronously and lets me compose dependent work without blocking between each step. I use <code>supplyAsync()</code> for a value-producing task, <code>thenApply()</code> to transform a result, <code>thenCompose()</code> to chain another asynchronous operation, and <code>thenCombine()</code> to combine independent results. I handle failures in the pipeline and wait with <code>join()</code> or <code>get()</code> only when the caller actually needs the result.`,
+                    definition: `<b>Definition:</b> <code>CompletableFuture&lt;T&gt;</code>, introduced in Java 8, implements <code>Future&lt;T&gt;</code> and <code>CompletionStage&lt;T&gt;</code>. It represents an eventual result and allows asynchronous tasks and their follow-up stages to be composed, combined, or handled when they fail.`,
+                    text1: `<b>Asynchronous pipeline</b>
 <pre style='white-space:pre;overflow-x:auto;max-width:100%;padding:12px;background:#f1f5f9;border-radius:8px;'>
 start task -> CompletableFuture&lt;T&gt;
                     |
@@ -7274,7 +7347,7 @@ Use <code>thenApply()</code> when your function returns a normal value. Use <cod
 
 <b>Threading and failures</b>
 Async methods without an explicit Executor commonly use the shared <code>ForkJoinPool.commonPool()</code>. Supply an Executor when work needs a dedicated, managed pool, especially for blocking I/O. Non-async continuations can execute on the thread that completes the previous stage. Exceptions propagate down the pipeline until handled; <code>join()</code> wraps failures in CompletionException. Shut down only executors your code owns.`,
-                   code1: `// Save as CompletableFutureExample.java and run with Java 8+
+                    code1: `// Save as CompletableFutureExample.java and run with Java 8+
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.ExecutorService;
@@ -7379,6 +7452,415 @@ public class CompletableFutureExample {
                executor.shutdownNow();
                Thread.currentThread().interrupt();
             }
+        }
+    }
+}`
+                }
+            ]
+        },
+        {
+            id: 1,
+            section: "Java Memory",
+            title: "Heap vs Stack",
+            note: [
+                {
+                    interview: `Java memory is mainly divided into <b>stack</b> and <b>heap</b>. The stack stores method frames, local variables, and primitive values. The heap stores objects and instance data and is shared by all threads. Each thread has its own stack, but the heap is managed by the JVM and garbage collector. References may be stored on the stack (or in heap objects), while the referenced object is allocated in the heap.`,
+                    definition: `<b>Stack</b> is thread-specific, fast, and used for method calls and local variables. Its data is removed automatically when a method returns. <b>Heap</b> is shared JVM memory used for objects created with <code>new</code>. Heap objects remain until the garbage collector determines that they are unreachable. Java passes method arguments by value: primitive values are copied, and object references are copied rather than the objects themselves.`,
+                    text1: `<b>Heap vs Stack</b>
+
+<b>Stack memory:</b>
+• Stores method frames, primitive variables, references, and return addresses.
+• Allocation and removal are automatic as methods are called and return.
+• Has a limited, thread-specific size and may throw <code>StackOverflowError</code> for infinite or excessive recursion.
+
+<b>Heap memory:</b>
+• Stores objects, arrays, strings, and instance fields.
+• Shared across threads.
+• Managed by garbage collection.
+• Insufficient heap space can throw <code>OutOfMemoryError</code>.
+
+<b>Real-time example:</b> In an e-commerce order method, <code>orderId</code> is a primitive stored on the stack. An <code>Order</code> object is stored in the heap, while the local variable <code>order</code> on the stack holds a reference to that heap object.
+
+<b>Important points:</b>
+• <code>String</code>, <code>List</code>, and arrays are objects even if a variable name looks small.
+• Two variables can refer to the same heap object.
+• Reassigning an object reference does not immediately destroy the old object.
+• Passing an object reference does not pass an object copy.
+• <code>System.gc()</code> is only a suggestion; it does not guarantee immediate collection.`,
+                    code1: `// --------------- Ex1: primitive and object memory -----------------
+class Order {
+    private final int orderId;
+    private final String status;
+
+    Order(int orderId, String status) {
+        this.orderId = orderId;
+        this.status = status;
+    }
+
+    int getOrderId() {
+        return orderId;
+    }
+}
+
+public class HeapVsStackExample {
+    public static void processOrder(int orderId) {
+        // orderId is a primitive local variable on the stack.
+        Order order = new Order(orderId, "PLACED");
+        // order is a reference on the stack; the Order object is in the heap.
+        System.out.println("Order " + order.getOrderId() + " placed");
+    }
+
+    public static void main(String[] args) {
+        processOrder(1001); // processOrder frame is removed after return.
+    }
+}
+
+// --------------- Ex2: passing object references by value -----------------
+import java.util.ArrayList;
+import java.util.List;
+
+class CartService {
+    static void addItem(List<String> cart, String item) {
+        cart.add(item); // Same heap List instance is modified.
+    }
+
+    static void replaceCart(List<String> cart) {
+        cart = new ArrayList<>(); // Reassignment changes only this local reference.
+        cart.add("Temporary item");
+    }
+}
+
+public class ReferenceExample {
+    public static void main(String[] args) {
+        List<String> cart = new ArrayList<>();
+        CartService.addItem(cart, "Laptop");
+        System.out.println(cart); // [Laptop]
+
+        CartService.replaceCart(cart);
+        System.out.println(cart); // [Laptop]
+    }
+}
+
+// --------------- Ex3: shared object reference -----------------
+class Customer {
+    private String name;
+
+    Customer(String name) {
+        this.name = name;
+    }
+
+    void setName(String name) {
+        this.name = name;
+    }
+}
+
+public class SharedReferenceExample {
+    public static void main(String[] args) {
+        Customer original = new Customer("Asha");
+        Customer alias = original; // Both references point to the same heap object.
+
+        alias.setName("Anand");
+        System.out.println(original.name); // Anand
+    }
+}
+
+// --------------- Ex4: escape from a method -----------------
+class Account {
+    private final String accountNumber;
+
+    Account(String accountNumber) {
+        this.accountNumber = accountNumber;
+    }
+
+    String getAccountNumber() {
+        return accountNumber;
+    }
+}
+
+public class HeapEscapeExample {
+    public static Account createAccount() {
+        Account account = new Account("AC-5001");
+        return account; // Object survives method return because a reference is returned.
+    }
+
+    public static void main(String[] args) {
+        Account account = createAccount();
+        System.out.println(account.getAccountNumber());
+    }
+}`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "Garbage Collection",
+            note: [
+                {
+                    interview: `<b>Garbage Collection (GC)</b> is automatic heap memory management performed by the JVM. It identifies objects that are no longer reachable from GC roots and reclaims their memory. GC roots include active stack references, static fields, and certain JVM/internal references. A reference becoming <code>null</code> or going out of scope makes its object eligible for collection only when no other references remain. Developers control object reachability, while the JVM controls when collection executes.`,
+                    definition: `Garbage collection removes unreachable heap objects so memory can be reused. The JVM uses algorithms and generations such as young and old generations, depending on the garbage collector. Calling <code>System.gc()</code> only requests collection and is not guaranteed to trigger it immediately. GC is not suitable for immediately releasing external resources such as database connections or file handles; use try-with-resources or <code>close()</code> methods.`,
+                    text1: `<b>Garbage Collection lifecycle</b>
+
+1. The JVM creates objects in heap memory.
+2. GC identifies live objects by tracing references from GC roots.
+3. Unreachable objects become eligible for garbage collection.
+4. GC reclaims heap space and may compact/relocate objects.
+
+<b>Real-time example:</b> A report service creates a temporary <code>Report</code> object for a request. After the response is sent and no request/session variable refers to it, the JVM can reclaim it.
+
+<b>GC roots can include:</b>
+• Active local variables and stack references.
+• Static fields that refer to objects.
+• JNI references.
+• Active threads.
+
+<b>Good practices:</b>
+• Avoid keeping unnecessary static collections.
+• Remove objects from caches or caches should use bounded/weak references.
+• Close streams, sockets, and database resources explicitly.
+• Prefer try-with-resources.
+• Avoid <code>System.gc()</code> in normal application code.
+• Tune based on evidence from heap dumps and GC logs, not guesswork.
+
+<b>Memory leak in Java:</b> A leak usually means unreachable objects remain reachable because of bugs, such as adding listeners or cache entries and never removing them.`,
+                    code1: `// --------------- Ex1: object becomes unreachable -----------------
+class Report {
+    private final String reportName;
+
+    Report(String reportName) {
+        this.reportName = reportName;
+    }
+
+    public void print() {
+        System.out.println("Generating " + reportName);
+    }
+}
+
+public class GarbageCollectionExample {
+    public static void generateReport() {
+        Report report = new Report("Monthly Sales");
+        report.print();
+        // After generateReport() returns, report is unreachable
+        // unless another reference to it exists outside this method.
+    }
+
+    public static void main(String[] args) {
+        generateReport();
+        System.gc(); // Request only; JVM decides whether and when to run GC.
+    }
+}
+
+// --------------- Ex2: same object has two references -----------------
+class Session {
+    private final String userName;
+
+    Session(String userName) {
+        this.userName = userName;
+    }
+}
+
+public class ReachabilityExample {
+    public static void main(String[] args) {
+        Session first = new Session("Asha");
+        Session second = first;
+
+        first = null;
+        // The Session object is still reachable through "second",
+        // so it is not eligible for garbage collection.
+
+        second = null;
+        // Now no reference remains, so the object is eligible.
+    }
+}
+
+// --------------- Ex3: avoid GC for external resource management -----------------
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.IOException;
+
+public class TryWithResourcesExample {
+    public static void printFirstLine(String filePath) throws IOException {
+        try (BufferedReader reader =
+                     new BufferedReader(new FileReader(filePath))) {
+            System.out.println(reader.readLine());
+        } // reader.close() is called automatically.
+    }
+
+    public static void main(String[] args) {
+        try {
+            printFirstLine("orders.txt");
+        } catch (IOException exception) {
+            System.out.println("Could not read file: " + exception.getMessage());
+        }
+    }
+}
+
+// --------------- Ex4: cache leak caused by never removing entries -----------------
+import java.util.ArrayList;
+import java.util.List;
+
+public class CacheLeakExample {
+    // This static collection keeps every object reachable.
+    private static final List<byte[]> BROKEN_CACHE = new ArrayList<>();
+
+    public static void addSessionData(String sessionId) {
+        BROKEN_CACHE.add(new byte[1024 * 1024]); // Missing eviction policy!
+    }
+
+    public static void main(String[] args) {
+        for (int i = 0; i < 100; i++) {
+            addSessionData("SESSION-" + i);
+        }
+        // Objects remain reachable through BROKEN_CACHE and may cause memory growth.
+    }
+}`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "Checked vs Unchecked",
+            note: [
+                {
+                    interview: `A <b>checked exception</b> extends <code>Exception</code> (but not <code>RuntimeException</code>). The compiler requires the caller to catch it or declare it with <code>throws</code>. It represents a recoverable condition that external resources or the application can reasonably handle, such as a missing file or database failure. An <b>unchecked exception</b> extends <code>RuntimeException</code>. The compiler does not force handling because it usually represents a programming mistake or invalid state, such as <code>NullPointerException</code>, <code>IllegalArgumentException</code>, or <code>ArrayIndexOutOfBoundsException</code>.`,
+                    definition: `Use checked exceptions when the caller has a meaningful way to recover. Use unchecked exceptions for invalid arguments or invalid program state. Both are subclasses of <code>Throwable</code>, and both can be caught and handled. <code>Error</code> subclasses are not normally application exceptions and should generally not be caught.`,
+                    text1: `<b>Checked exception</b>
+• Must be handled or declared.
+• Usually represents an external, recoverable failure.
+• Common examples: <code>IOException</code>, <code>SQLException</code>, <code>FileNotFoundException</code>.
+
+<b>Unchecked exception</b>
+• No compile-time handling requirement.
+• Usually represents a bug or invalid input/state.
+• Common examples: <code>NullPointerException</code>, <code>IllegalArgumentException</code>, <code>NumberFormatException</code>.
+
+<b>Real-time example:</b> A payment API can catch <code>IOException</code> and retry or show a service-unavailable response. It can throw <code>IllegalArgumentException</code> if an order ID is empty because the client supplied invalid input.
+
+<b>Handling guidelines:</b>
+• Catch exceptions only where they can be handled or converted meaningfully.
+• Do not catch <code>Exception</code> when a specific exception is possible.
+• Do not use exceptions for normal control flow.
+• Do not use <code>e.printStackTrace()</code> in production; log context with a logger.
+• Preserve the original exception as a cause when wrapping it.
+• Avoid broad catches that hide configuration and programming bugs.`,
+                    code1: `// --------------- Ex1: checked exception handled by the caller -----------------
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.IOException;
+
+public class CheckedExceptionExample {
+    public static String readConfig(String filePath) throws IOException {
+        try (BufferedReader reader =
+                     new BufferedReader(new FileReader(filePath))) {
+            return reader.readLine();
+        }
+    }
+
+    public static void main(String[] args) {
+        try {
+            String mode = readConfig("application.properties");
+            System.out.println("Mode: " + mode);
+        } catch (IOException exception) {
+            System.out.println("Configuration is unavailable: "
+                    + exception.getMessage());
+        }
+    }
+}
+
+// --------------- Ex2: unchecked exception for invalid user input -----------------
+public class UncheckedExceptionExample {
+    public static void validateAge(int age) {
+        if (age < 18) {
+            throw new IllegalArgumentException(
+                    "Age must be 18 or above");
+        }
+        System.out.println("Age accepted");
+    }
+
+    public static void main(String[] args) {
+        try {
+            validateAge(15);
+        } catch (IllegalArgumentException exception) {
+            System.out.println("Invalid input: " + exception.getMessage());
+        }
+    }
+}
+
+// --------------- Ex3: custom checked exception -----------------
+class PaymentGatewayException extends Exception {
+    PaymentGatewayException(String message) {
+        super(message);
+    }
+}
+
+class PaymentService {
+    public String pay(double amount) throws PaymentGatewayException {
+        if (amount <= 0) {
+            throw new PaymentGatewayException(
+                    "Payment amount must be greater than zero");
+        }
+
+        return "PAYMENT-SUCCESS";
+    }
+}
+
+public class CustomCheckedExceptionExample {
+    public static void main(String[] args) {
+        PaymentService service = new PaymentService();
+
+        try {
+            System.out.println(service.pay(2500));
+        } catch (PaymentGatewayException exception) {
+            System.out.println("Please retry payment: " + exception.getMessage());
+        }
+    }
+}
+
+// --------------- Ex4: custom unchecked exception -----------------
+class EmptyOrderException extends RuntimeException {
+    EmptyOrderException(String message) {
+        super(message);
+    }
+}
+
+class OrderService {
+    public void placeOrder(String orderId) {
+        if (orderId == null || orderId.trim().isEmpty()) {
+            throw new EmptyOrderException(
+                    "Order ID cannot be empty");
+        }
+        System.out.println("Order placed: " + orderId);
+    }
+}
+
+public class CustomUncheckedExceptionExample {
+    public static void main(String[] args) {
+        new OrderService().placeOrder("");
+    }
+}
+
+// --------------- Ex5: wrapping a checked exception in an unchecked exception -----------------
+import java.io.IOException;
+
+class InvoiceService {
+    public void generateInvoice() {
+        try {
+            throw new IOException("Remote invoice service unavailable");
+        } catch (IOException exception) {
+            throw new RuntimeException(
+                    "Could not generate invoice",
+                    exception); // Original exception is preserved as the cause.
+        }
+    }
+}
+
+public class ExceptionWrappingExample {
+    public static void main(String[] args) {
+        try {
+            new InvoiceService().generateInvoice();
+        } catch (RuntimeException exception) {
+            System.out.println(exception.getMessage());
+            System.out.println("Cause: "
+                    + exception.getCause().getMessage());
         }
     }
 }`

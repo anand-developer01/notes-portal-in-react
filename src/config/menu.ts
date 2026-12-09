@@ -24,6 +24,13 @@ export const COURSE_MENU = [
     color: "#fbbf24",
   },
   {
+    title: "JavaScript Code Challenges",
+    path: "/notes/javascript-code-challenge",
+    icon: "💻",
+    color: "#facc15",
+    showInHeader: false,
+  },
+  {
     title: "Python",
     path: "/notes/python",
     icon: "🔷",

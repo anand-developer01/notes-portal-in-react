@@ -33,7 +33,7 @@ const Header = ({ isOpen, onMenuClick }: Props) => {
         <nav style={styles.nav}>
           <NavItem to="/" label="🏠 Home" />
 
-          {COURSE_MENU.filter((course) => !course.disabled).map((course) => (
+          {COURSE_MENU.filter((course) => !course.disabled && course.showInHeader !== false).map((course) => (
             <NavItem
               key={course.path}
               to={course.path}
@@ -78,7 +78,7 @@ const Header = ({ isOpen, onMenuClick }: Props) => {
             onClick={closeMenu}
           />
 
-          {COURSE_MENU.filter((course) => !course.disabled).map((course) => (
+          {COURSE_MENU.filter((course) => !course.disabled && course.showInHeader !== false).map((course) => (
             <NavItem
               key={course.path}
               to={course.path}
