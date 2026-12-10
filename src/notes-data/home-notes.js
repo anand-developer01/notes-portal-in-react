@@ -4,11 +4,11 @@ const Links2 = 'home-notes-cognizant'
 const Links3 = 'javascript-builtin-function'
 const Links4 = 'javascript-projects'
 
-const commonData = {
+export const homeNotesData = {
     commonNote: [
         {
             id: 1,
-            title: "aff intro",
+            title: "intro",
             note: [
                 {
                     text1: `
@@ -17,7 +17,6 @@ Hi everyone, I'm Anand.
 I have around 8 years of experience in software development. For the last 5 years, I have been primarily working on front-end development using React.js, JavaScript, TypeScript, Redux, HTML, and CSS.
 
 In my previous company, I worked in the financial services domain, where I was involved in developing and maintaining customer-facing web applications, implementing new features, integrating APIs, and supporting production issues.
-
 I'm excited to be part of the team and look forward to learning from everyone and contributing to the project.”
             `
                 }
@@ -50,16 +49,9 @@ I'm excited to be part of the team and look forward to learning from everyone an
             -----------
             A rent-to-own lease refers to an alternative method of acquiring quality household items like furniture (including mattresses), appliances, electronics, or other consumer goods. Also known as a lease-to-own payment plan, this option can allow consumers with bad credit an option to access products without making substantial upfront payments.
             ===========
-            `
-                }
-            ]
-        },
-        {
-            id: 52,
-            title: "AFF",
-            note: [
-                {
-                    text1: `American First Finance offers a variety of financial products and services designed to provide flexible payment options, especially for individuals with less-than-perfect credit. Their offerings include:
+
+
+            American First Finance offers a variety of financial products and services designed to provide flexible payment options, especially for individuals with less-than-perfect credit. Their offerings include:
 
 <b>Retail Installment Sales Contracts</b>: These agreements allow consumers to purchase products and pay over time through amortizing payment schedules, with flexible early payoff options. 
 
@@ -69,17 +61,10 @@ I'm excited to be part of the team and look forward to learning from everyone an
 
 <b>Flexible Payment Options</b>: Approval amounts range from $300 to $5,000, with access to a network of over 20,000 stores. Consumers can apply online and receive approval decisions in minutes. 
 
-<b>Products Financing</b>: Consumers can obtain financing for a variety of products and services, including furniture, appliances, electronics, jewelry, auto repairs, dental work, and more.`,
-                    code1: ``
-                }
-            ],
-        },
-        {
-            id: 52,
-            title: "LTO and RISA",
-            note: [
-                {
-                    text1: `<b>1. LTO (Lease-To-Own)</b>:
+<b>Products Financing</b>: Consumers can obtain financing for a variety of products and services, including furniture, appliances, electronics, jewelry, auto repairs, dental work, and more.
+
+<b>LTO and RISA</b>:
+<b>1. LTO (Lease-To-Own)</b>:
 Lease-To-Own (LTO) is a type of financing option that allows consumers to lease a product with the option to own it after completing a series of payments. It's a flexible alternative to traditional credit or financing that typically doesn't require a large upfront payment.
 
 How it works:
@@ -105,17 +90,10 @@ Common Uses:
 -> Ownership: With LTO, the customer generally leases the product with an option to own it at the end of the lease period, while with RISA, the customer immediately owns the product but agrees to make installment payments.
 -> Payment Flexibility: LTO may offer more flexibility in terms of returning the product if the customer decides not to purchase it. In contrast, RISA usually does not offer the option to return the product unless the customer defaults on the payments.
 
-Interest and Fees: RISAs typically involve an interest rate on the remaining balance of the product, whereas LTO agreements can sometimes have higher fees or interest rates due to the flexibility they offer.`,
-                    code1: ``
-                }
-            ],
-        },
-        {
-            id: 52,
-            title: "Dealer Portal",
-            note: [
-                {
-                    text1: `The Dealer Portal in the context of American First Finance (or similar financial services companies) serves as an online platform for merchants and retailers (dealers) to manage their customer financing applications and transactions. The portal allows dealers to offer financing options to their customers directly, providing tools to streamline the approval process, track applications, and manage payments.
+Interest and Fees: RISAs typically involve an interest rate on the remaining balance of the product, whereas LTO agreements can sometimes have higher fees or interest rates due to the flexibility they offer.
+
+<b>Dealer Portal</b>
+The Dealer Portal in the context of American First Finance (or similar financial services companies) serves as an online platform for merchants and retailers (dealers) to manage their customer financing applications and transactions. The portal allows dealers to offer financing options to their customers directly, providing tools to streamline the approval process, track applications, and manage payments.
 
 Here are some of the key purposes and features of a Dealer Portal:
 
@@ -150,17 +128,10 @@ Dealers can track the payments made by customers who financed their purchases th
 They can also monitor the status of past-due payments and communicate with customers if needed.
 
 <b>7. Promotions and Special Offers</b>
-Some dealer portals provide promotional tools, allowing dealers to offer special financing rates or deals during specific promotional periods.`,
-                    code1: ``
-                }
-            ],
-        },
-        {
-            id: 52,
-            title: "Universal app",
-            note: [
-                {
-                    text1: `<b>1. Start With the Project Overview</b>
+Some dealer portals provide promotional tools, allowing dealers to offer special financing rates or deals during specific promotional periods.       
+
+<b>Universal app</b>
+<b>1. Start With the Project Overview</b>
 Explain the context of the project and the goal of the Universal Web App.
 
 Example: "I worked on the development of the Universal Web App for American First Finance, which was aimed at providing customers with a seamless and accessible way to manage their financing agreements, make payments, and track their accounts. The app was designed to be user-friendly and available across multiple devices, ensuring that users could access their financial information from anywhere."
@@ -205,20 +176,10 @@ Here's an example of how you might frame your response during an interview:
 
 "In my previous role as a frontend developer at American First Finance, I had the opportunity to contribute to the development of the Universal Web App, which was designed to offer customers easy access to their financing accounts, payments, and account management. My primary responsibilities included building the user interface using React.js and TypeScript while ensuring the app was responsive and optimized for a variety of devices. I worked closely with backend developers to integrate APIs, as well as with the design team to ensure the UI matched the brand's aesthetic and was user-friendly.
 
-One of the challenges I faced was optimizing the app for performance, especially as we needed it to handle a large volume of concurrent users. To address this, I implemented code splitting and lazy loading, which helped reduce the initial load time and improve the overall user experience. We also followed an Agile workflow, which allowed for continuous improvement and quick iterations. By the end of the project, the app was successfully launched and led to increased customer engagement, with higher adoption rates of financing services. It was a rewarding experience, and I gained a lot of hands-on knowledge in React, TypeScript, and performance optimization."`,
-                    code1: ``
+One of the challenges I faced was optimizing the app for performance, especially as we needed it to handle a large volume of concurrent users. To address this, I implemented code splitting and lazy loading, which helped reduce the initial load time and improve the overall user experience. We also followed an Agile workflow, which allowed for continuous improvement and quick iterations. By the end of the project, the app was successfully launched and led to increased customer engagement, with higher adoption rates of financing services. It was a rewarding experience, and I gained a lot of hands-on knowledge in React, TypeScript, and performance optimization."
+`
                 }
-            ],
-        },
-        {
-            id: 52,
-            title: "Clipboard Events",
-            note: [
-                {
-                    text1: ``,
-                    code1: ``
-                }
-            ],
+            ]
         },
         {
             id: 1,
@@ -460,16 +421,6 @@ Write a Playwright script to intercept API requests and mock responses for a log
         },
         {
             id: 52,
-            title: "Clipboard Events",
-            note: [
-                {
-                    text1: ``,
-                    code1: ``
-                }
-            ],
-        },
-        {
-            id: 52,
             title: "my Cognizant details",
             note: [
                 {
@@ -482,8 +433,6 @@ GSD no- 1800-572-0473
 
  associate id
  2410407@cognizant.com
- **** Srihashemmu@123# *****
- 
 
  OneITRequestFulfil(Cognizant) <OneITRequestFulfil@cognizant.com>
  
@@ -503,34 +452,6 @@ GSD no- 1800-572-0473
  project : Telstra T25 WP1 CSCE Build`,
                     code1: ``
                 }
-            ],
-        },
-        {
-            id: 52,
-            title: "Cognizant",
-            note: [
-                {
-                    text1: `Business continuity management
-                    
-                    <b>Global Business Resilience - Planning & Recovery (GBR PnR)</b> is the process by which a company prepares for and recovers from unexpected disruptions, like natural disasters, cyberattacks, or economic crises. It involves making sure that the business can keep running or quickly get back on track after a problem.`,
-                    code1: ``
-                },
-                {
-                    text1: ``,
-                    code1: ``
-                },
-                {
-                    text1: ``,
-                    code1: ``
-                },
-                {
-                    text1: ``,
-                    code1: ``
-                },
-                {
-                    text1: ``,
-                    code1: ``
-                },
             ],
         },
         {
@@ -610,18 +531,6 @@ GSD no- 1800-572-0473
     Time management
     Teamwork
     Curiosity and continuous learning`,
-                    code1: ``
-                },
-                {
-                    text1: ``,
-                    code1: ``
-                },
-                {
-                    text1: ``,
-                    code1: ``
-                },
-                {
-                    text1: ``,
                     code1: ``
                 },
                 {
@@ -921,7 +830,7 @@ Each character of the word SOLID defines one principle of software architecture.
                 }
             ]
         },
-                {
+        {
             id: 52,
             title: "Hospitals",
             note: [
@@ -986,5 +895,1330 @@ Each character of the word SOLID defines one principle of software architecture.
                 }
             ],
         },
+        {
+            id: 1,
+            title: "File formats",
+            note: [
+                {
+                    interview: `<b>Interview Q: Which file formats do you commonly use in a full-stack application, and how do you choose one?</b><br>
+Use the format that matches the consumer and purpose: JSON for web API data, YAML for readable configuration and CI/container manifests, properties for simple Java application settings, SQL for relational schema/data operations, and language-specific source files for executable logic. Choose a format supported by the tool, keep it consistent, and validate it automatically. Never commit secrets in a configuration file.`,
+                    definition: `<b>A file format</b> defines how information is structured and interpreted. A file extension such as <b>.json</b> or <b>.yaml</b> is a convention that helps people and tools identify a format; the extension alone does not guarantee that the contents are valid. Formats can be text-based (JSON, YAML, XML, Markdown, CSV, SQL, source code) or binary (images, fonts, compiled packages).`,
+                    text1: `<b>Common formats in Java/Spring Boot, Python, and JavaScript/React full-stack projects</b>
+
+<b>Project and documentation</b>
+<b>.md / .markdown</b> — Markdown documentation: README files, contribution guides, and runbooks. Supports headings, lists, links, tables, and fenced code blocks.
+<b>.txt</b> — plain text without rich structure, often used for simple notes or license text.
+<b>.gitignore</b> — Git patterns for files and directories that should not be tracked, such as build output, local environment files, and caches.
+<b>.editorconfig</b> — editor conventions such as indentation and line endings; it does not configure the application.
+<b>.lock</b> files (for example <b>package-lock.json</b>, <b>pnpm-lock.yaml</b>, <b>poetry.lock</b>) — record resolved dependency versions for reproducible installs. Commit the lockfile appropriate to the package manager.
+
+<b>Configuration and data exchange</b>
+<b>.json</b> — structured data and API payloads. Strict JSON requires quoted keys and strings, and does not allow comments or trailing commas. Common files: <b>package.json</b>, <b>tsconfig.json</b>, and API request/response bodies.
+<b>.yaml / .yml</b> — equivalent YAML extensions; readable configuration for GitHub Actions, Docker Compose, Kubernetes, and application tooling. Indentation is meaningful. Quote values when parsing could be ambiguous, and validate manifests before deployment.
+<b>.xml</b> — tagged, hierarchical documents used by Java build/configuration tools such as Maven's <b>pom.xml</b>, and some Spring integrations. XML has explicit opening/closing tags and attributes.
+<b>.properties</b> — simple Java key/value configuration, commonly <b>application.properties</b>. Spring Boot also supports <b>application.yml</b>; do not define conflicting values in both formats without understanding precedence.
+<b>.env</b> — local environment-variable assignments read by tools such as Docker Compose or a dotenv library. It is not a universal application standard and should usually be excluded from Git; commit a safe <b>.env.example</b> with placeholder names, never real secret values.
+<b>.toml</b> — configuration format used by Python tooling such as <b>pyproject.toml</b> and some build tools.
+<b>.ini</b> — section-based key/value configuration used by some applications and tools.
+<b>.csv</b> — tabular rows and columns for imports/exports. Delimiters, quoting, encoding, and headers must be agreed; CSV is not suitable for nested objects.
+
+<b>Source code and web assets</b>
+<b>.java</b> — Java source code, compiled by <b>javac</b> or the project's build tool into JVM bytecode.
+<b>.py</b> — Python source code; <b>__init__.py</b> is commonly used to mark/package a Python package.
+<b>.js / .jsx</b> — JavaScript source and JavaScript with JSX markup. <b>.ts / .tsx</b> are TypeScript source and TypeScript with JSX; the build tool transforms them for browsers.
+<b>.css</b> — stylesheets; <b>.scss</b> is Sass source that needs a build step.
+<b>.html</b> — document markup. React applications often build HTML from JSX rather than editing a separate page for every screen.
+<b>.svg</b> — scalable vector image markup; treat untrusted SVG as active content and sanitize or avoid injecting it as raw HTML.
+<b>.png / .jpg / .webp / .gif</b> — raster images. <b>.woff / .woff2</b> — web fonts.
+
+<b>Build, deployment, and operations</b>
+<b>Dockerfile</b> — instructions for building a container image; often no extension. <b>.dockerignore</b> excludes local files from the build context.
+<b>compose.yaml / docker-compose.yml</b> — YAML describing local multi-container services, networks, and volumes.
+<b>Jenkinsfile</b> — pipeline script stored with the application, commonly without an extension.
+<b>.sql</b> — SQL statements for database queries, schema migrations, and seed data. Keep migration files ordered and reviewed.
+<b>.jar</b> — Java archive/package; may contain compiled classes and resources. A Spring Boot executable JAR can be launched with <b>java -jar</b>.
+<b>.class</b> — compiled JVM bytecode, usually generated under a build directory rather than edited or committed.
+<b>.whl</b> — built Python wheel distribution; <b>.pyc</b> is generated Python bytecode/cache and should not be committed.
+<b>.zip / .tar.gz</b> — general archives used for source bundles or deployment artifacts; inspect contents and avoid including credentials.
+<b>.log</b> — runtime log output. Logs should be managed and rotated; avoid logging passwords, tokens, or personal data.`,
+                    code1: `# ---------------- Markdown: README.md ----------------
+# Notes API
+
+Spring Boot REST API with a React client.
+
+## Run tests
+
+\`\`\`bash
+./mvnw clean verify
+npm ci
+npm test
+\`\`\`
+
+# ---------------- JSON: request body / package.json ----------------
+{
+  "title": "Deployment checklist",
+  "completed": false,
+  "tags": ["release", "backend"]
+}
+
+# ---------------- YAML: GitHub Actions workflow ----------------
+# .github/workflows/ci.yml
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: ./mvnw --batch-mode clean verify
+
+# ---------------- XML: Maven pom.xml excerpt ----------------
+&lt;project xmlns="http://maven.apache.org/POM/4.0.0"&gt;
+  &lt;modelVersion&gt;4.0.0&lt;/modelVersion&gt;
+  &lt;groupId&gt;com.example&lt;/groupId&gt;
+  &lt;artifactId&gt;notes-api&lt;/artifactId&gt;
+  &lt;version&gt;1.0.0&lt;/version&gt;
+&lt;/project&gt;
+
+# ---------------- Properties: Spring Boot ----------------
+# src/main/resources/application.properties
+server.port=8080
+spring.datasource.url=\${DB_URL:jdbc:postgresql://localhost:5432/notes}
+spring.datasource.username=\${DB_USERNAME:notes_user}
+# Supply DB_PASSWORD from the runtime environment or a secret manager.
+spring.datasource.password=\${DB_PASSWORD}
+
+# ---------------- YAML: equivalent application config ----------------
+# src/main/resources/application.yml
+server:
+  port: 8080
+spring:
+  datasource:
+    url: \${DB_URL:jdbc:postgresql://localhost:5432/notes}
+    username: \${DB_USERNAME:notes_user}
+    password: \${DB_PASSWORD}
+
+# ---------------- Local environment file (do not commit) ----------------
+# .env
+DB_URL=jdbc:postgresql://localhost:5432/notes
+DB_USERNAME=notes_user
+DB_PASSWORD=replace-with-local-secret
+
+# .gitignore
+.env
+.venv/
+node_modules/
+target/
+dist/
+__pycache__/
+*.pyc
+
+# ---------------- TOML: Python project metadata ----------------
+# pyproject.toml
+[project]
+name = "notes-worker"
+version = "1.0.0"
+requires-python = ">=3.11"
+dependencies = ["requests>=2.32"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+# ---------------- CSV: tabular export ----------------
+id,title,completed
+101,"Deployment checklist",false
+102,"Review API contract",true
+
+# ---------------- SQL: schema migration ----------------
+-- V1__create_notes.sql
+CREATE TABLE notes (
+    id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+    title VARCHAR(200) NOT NULL,
+    completed BOOLEAN NOT NULL DEFAULT FALSE
+);
+
+# ---------------- Java source: Note.java ----------------
+public record Note(long id, String title, boolean completed) {}
+
+# ---------------- Python source: app.py ----------------
+from dataclasses import dataclass
+
+@dataclass
+class Note:
+    id: int
+    title: str
+    completed: bool = False
+
+# ---------------- TypeScript / React: Note.tsx ----------------
+type Note = {
+  id: number;
+  title: string;
+  completed: boolean;
+};
+
+export function NoteTitle({ note }: { note: Note }) {
+  return &lt;h2&gt;{note.title}&lt;/h2&gt;;
+}
+
+# ---------------- Docker: Dockerfile ----------------
+FROM eclipse-temurin:21-jre
+WORKDIR /app
+COPY target/notes-api.jar app.jar
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "app.jar"]
+
+# ---------------- YAML: Docker Compose ----------------
+# compose.yaml
+services:
+  api:
+    build: .
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env
+
+# ---------------- Know the extension limitations ----------------
+# JSON has no comments; keep explanations in a README or JSON schema.
+# YAML indentation matters; use a YAML linter and validate deployment files.
+# .env syntax varies by tool; do not assume shells parse it identically.
+# A file extension does not make input safe: validate data at the boundary.`
+                }
+            ]
+        },
+              {
+            id: 1,
+            title: "System design",
+            note: [
+                {
+                    interview:`<b>Interview Q: How would you design a full-stack notes application?</b><br>
+Start by clarifying who uses it, expected traffic and data size, whether users need sharing or offline access, and the required availability and consistency. Define the API and data model, draw the request path from React through the backend to storage, then explain scaling, failure handling, security, and observability. State assumptions and trade-offs instead of jumping straight to a technology list.`,
+                    definition:`<b>System design</b> is the process of turning product and quality requirements into a reliable system: its clients, APIs, services, data stores, infrastructure, security controls, and operational practices. A good design explains component responsibilities and how data and failures move between them.`,
+                    text1: `<b>A practical system-design interview framework</b>
+
+<b>1. Clarify requirements</b>
+Functional requirements describe what the system does: users sign in, create/read/update/delete notes, search notes, and perhaps share a note.
+Non-functional requirements describe how well it works: availability, latency, durability, privacy, accessibility, consistency, and cost.
+Ask about scale (users, requests per second, note sizes), read/write ratio, regions, retention, search needs, and recovery objectives. Separate requirements for the first release from future possibilities.
+
+<b>2. Define the API and boundaries</b>
+Use resource-oriented endpoints such as <b>POST /api/notes</b>, <b>GET /api/notes/{id}</b>, <b>GET /api/notes?cursor=...</b>, <b>PATCH /api/notes/{id}</b>, and <b>DELETE /api/notes/{id}</b>. Specify authentication, validation, pagination, status codes, and error shapes. The React client should not connect directly to the database.
+
+<b>3. Choose a data model</b>
+For a typical notes product, a relational database is a sensible starting point: users own notes, records have timestamps and a version, and transactions protect updates. Add indexes for actual query patterns, for example user plus updated time. Consider object storage for large attachments and a search index only when database search no longer meets product needs. Do not add a distributed database or microservices without a requirement that justifies their operational cost.
+
+<b>4. Draw the request path</b>
+Browser (React) → HTTPS/load balancer → stateless API (Spring Boot or FastAPI) → relational database.
+The API authenticates the user, checks authorization for the requested note, validates input, executes a bounded database query, and returns a versioned response. A cache or queue is optional and should be introduced for a measured need, not by default.
+
+<b>5. Estimate capacity and scale deliberately</b>
+Estimate peak requests, data growth, and payload size with explicit assumptions. Start with one service and a managed database; add API replicas behind a load balancer when CPU/latency requires it. Use connection pooling, timeouts, pagination, and indexes before increasing complexity. Scale database reads with replicas only when stale reads are acceptable; partition or shard only when one database cannot meet proven limits.
+
+<b>6. Handle correctness and failures</b>
+Use transactions for related database changes. Use optimistic locking/version checks to prevent silent overwrites. Set request and database timeouts; retry only safe, transient failures with bounded backoff and jitter. Make retried writes idempotent when duplicate submission is possible. Use a queue for slow, retryable background jobs such as sending email; persist job state and make consumers idempotent. Return clear errors without exposing stack traces or secrets.
+
+<b>7. Secure each boundary</b>
+Use TLS, validated identity tokens or secure sessions, and authorization checks on every object access (a user must not read another user's note by changing an ID). Validate and limit request bodies; use parameterized SQL; apply least-privilege service identities; store secrets in a secret manager; protect cookies against cross-site attacks; rate-limit sensitive endpoints; and avoid logging note contents, tokens, or personal data. Apply CSRF protection when cookie-based authentication is used.
+
+<b>8. Operate and evolve the service</b>
+Collect structured logs, metrics (request rate, errors, latency, saturation), and distributed traces with a request/correlation ID. Define health/readiness checks, alerts, backup and restore tests, database migration strategy, deployment rollback, and ownership/on-call expectations. Use feature flags for risky rollouts and keep backward compatibility when changing APIs.
+
+<b>Java / Spring Boot considerations</b>
+Keep controllers thin: HTTP parsing and response mapping belong there; business rules belong in services; persistence belongs behind repositories. Use Bean Validation at request boundaries, transactions for unit-of-work operations, database migrations (for example Flyway), and a connection pool. Avoid blocking a request thread on slow external services; apply timeouts and use a queue for long-running work.
+
+<b>Python considerations</b>
+FastAPI/Pydantic can validate request and response schemas; keep domain logic separate from route handlers and use a database access layer with managed sessions. Use async handlers only when their I/O dependencies are asynchronous; CPU-heavy work should run in a worker process or queue. Pin dependencies and run migrations as a controlled deployment step.
+
+<b>JavaScript / React considerations</b>
+Treat the browser as an untrusted client: validate on the server even if the UI validates too. Keep server state distinct from local UI state, cancel or ignore stale requests, show loading/error/empty states, and avoid storing long-lived credentials in localStorage. Use accessible forms, pagination, and optimistic updates only when rollback/conflict behavior is defined.
+
+<b>Trade-offs to mention</b>
+Relational database vs document store; synchronous request vs asynchronous job; cache freshness vs latency; consistency vs availability during partitions; monolith vs services; server-side vs client-side search; and managed service convenience vs infrastructure control. Explain the requirement behind each choice and identify what evidence would trigger a future change.`,
+                    code1: `// --------------- Example: Notes service design ---------------
+// Flow:
+// React browser -> HTTPS API -> Spring Boot or FastAPI -> PostgreSQL
+// Authentication and authorization are checked by the API on every request.
+//
+// Example API contract:
+// POST   /api/notes       create a note; return 201 and the saved resource
+// GET    /api/notes       list the signed-in user's notes with cursor pagination
+// GET    /api/notes/{id}  read only if the signed-in user owns or can access it
+// PATCH  /api/notes/{id}  update with a version/ETag to detect stale edits
+// DELETE /api/notes/{id}  delete only after an ownership check
+//
+// Example response:
+// {
+//   "id": "note-123",
+//   "title": "Release checklist",
+//   "body": "Verify migration and health checks",
+//   "version": 4,
+//   "updatedAt": "2026-12-10T08:00:00Z"
+// }
+
+// --------------- PostgreSQL schema (migration V1) ---------------
+CREATE TABLE app_user (
+    id UUID PRIMARY KEY,
+    email VARCHAR(320) NOT NULL UNIQUE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE note (
+    id UUID PRIMARY KEY,
+    owner_id UUID NOT NULL REFERENCES app_user(id),
+    title VARCHAR(200) NOT NULL,
+    body TEXT NOT NULL DEFAULT '',
+    version BIGINT NOT NULL DEFAULT 1,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- Supports a user's newest-first notes page.
+CREATE INDEX note_owner_updated_idx ON note (owner_id, updated_at DESC, id);
+
+// --------------- Java / Spring Boot: thin API layer ---------------
+// Illustrative controller fragment; inject a service and derive user identity
+// from the authenticated security context, never from a client-supplied owner ID.
+@RestController
+@RequestMapping("/api/notes")
+class NoteController {
+    private final NoteService notes;
+
+    NoteController(NoteService notes) {
+        this.notes = notes;
+    }
+
+    @GetMapping("/{id}")
+    ResponseEntity&lt;NoteResponse&gt; getNote(
+            @PathVariable UUID id, Authentication authentication) {
+        return ResponseEntity.ok(
+                notes.getForUser(id, authentication.getName()));
+    }
+}
+
+record UpdateNoteRequest(
+    @NotBlank @Size(max = 200) String title,
+    @Size(max = 20000) String body,
+    @Positive long expectedVersion
+) {}
+
+// The service should query by both note ID and authenticated owner ID.
+// A repository lookup such as findByIdAndOwnerId prevents insecure ID access.
+
+// --------------- Python / FastAPI: typed API boundary ---------------
+from uuid import UUID
+from fastapi import Depends, FastAPI, HTTPException
+from pydantic import BaseModel, Field
+
+app = FastAPI()
+
+class NoteUpdate(BaseModel):
+    title: str = Field(min_length=1, max_length=200)
+    body: str = Field(default="", max_length=20000)
+
+@app.get("/api/notes/{note_id}")
+async def get_note(note_id: UUID, user=Depends(current_user)):
+    # Repository filters by BOTH note_id and user.id.
+    note = await repository.find_for_owner(note_id, user.id)
+    if note is None:
+        raise HTTPException(status_code=404, detail="Note not found")
+    return note
+
+# current_user and repository are application dependencies, not global secrets.
+# Use a database transaction for updates and close/release sessions reliably.
+
+// --------------- TypeScript / React: API client ---------------
+type Note = {
+  id: string;
+  title: string;
+  body: string;
+  version: number;
+  updatedAt: string;
+};
+
+async function loadNote(id: string, signal?: AbortSignal): Promise&lt;Note&gt; {
+  const response = await fetch(
+    "/api/notes/" + encodeURIComponent(id),
+    { credentials: "same-origin", signal },
+  );
+  if (!response.ok) {
+    throw new Error("Unable to load note (" + response.status + ")");
+  }
+  return response.json() as Promise&lt;Note&gt;;
+}
+
+// In a component, use AbortController in the effect cleanup so an old request
+// cannot replace newer state. Render loading, error, empty, and success states.
+// Never trust the client-side owner ID; the server derives identity from auth.
+
+// --------------- Scale / reliability checklist ---------------
+// 1. Start with stateless API replicas and one managed relational database.
+// 2. Add indexes, pagination, query timeouts, and connection limits.
+// 3. Track p95 latency, error rate, request rate, DB pool use, and saturation.
+// 4. Add a cache only for measured hot reads; define invalidation and TTL.
+// 5. Queue slow side effects; use idempotency keys and bounded retries.
+// 6. Back up the database and regularly test restoring it.
+// 7. Roll out schema changes backward-compatibly; monitor and keep rollback ready.
+// 8. Keep credentials outside source control and redact sensitive logs.`
+                }
+            ]
+        },
+                {
+            id: 1,
+            title: "Creational Design Patterns",
+            note: [
+                {
+                    interview:`<b>Interview Q: What are creational design patterns?</b><br>
+They are patterns for creating objects while keeping construction separate from the code that uses those objects. They help when construction is conditional, complex, family-based, or when an existing object is a useful starting point.
+
+<b>Q: When would you use Singleton?</b><br>
+When one shared, stateless service or coordinator should be managed for an application's lifetime. In Spring, a bean is singleton-scoped by default within the application context. Keep it thread-safe and avoid using global mutable state. Do not manually implement Singleton just to avoid dependency injection.
+
+<b>Q: Factory Method vs Abstract Factory?</b><br>
+A Factory Method chooses or delegates creation of one product, often based on a type or configuration. An Abstract Factory creates a compatible family of related products without exposing their concrete classes. Use Abstract Factory when the application must switch the entire family consistently.
+
+<b>Q: When is Builder better than a constructor?</b><br>
+Builder is useful when an object has many optional fields, needs readable named configuration, or must be validated before creation. For a small object with a few required fields, a normal constructor or record is simpler.
+
+<b>Q: What is Prototype, and what is a common pitfall?</b><br>
+Prototype creates a new object by copying a configured prototype. It is useful for templates or expensive setup. Decide whether the copy is shallow or deep: a shallow copy can unintentionally share mutable nested objects. Prefer explicit copy methods over Java's legacy <b>Cloneable</b> mechanism.`,
+                    definition:`<b>Creational patterns</b> encapsulate object construction so application code depends on useful abstractions rather than scattered calls to concrete constructors.
+
+<b>Singleton — High:</b> one container-managed shared instance; common for stateless Spring services and configuration components.
+<b>Factory Method / Factory — Very High:</b> select and construct one implementation based on input or configuration; common for payment, notification, parser, or storage providers.
+<b>Builder — Very High:</b> construct a complex object step by step with readable optional settings; common for DTOs, immutable configuration, HTTP requests, and test fixtures.
+<b>Abstract Factory — Medium:</b> construct families of related objects that must work together; common for cloud-provider adapters, database-specific components, and themed UI kits.
+<b>Prototype — Low:</b> copy a configured object to create a new variation; common for document templates, workflow templates, and test fixtures.
+
+Patterns are tools, not requirements. Start with the simplest clear construction and introduce a pattern when it removes real duplication, conditional complexity, or coupling.`,
+                    text1: `<b>1. Singleton — High importance</b>
+<b>Intent:</b> provide one shared instance within a defined scope.
+<b>Real-world use:</b> Spring's default bean scope is singleton per application context. Stateless services, configuration readers, and shared registries are common examples. This does not mean one instance across every JVM, server, or deployment; each application context/process has its own instance.
+<b>Spring practice:</b> declare a service with <b>@Service</b> or <b>@Component</b> and inject it. Prefer immutable dependencies and method-local state. If mutable state is necessary, define synchronization and lifecycle explicitly. Do not put user-specific request data in singleton fields.
+<b>Trade-off:</b> global access and hidden dependencies make testing and parallel execution harder. Spring dependency injection is usually preferable to a hand-written static Singleton.
+
+<b>2. Factory Method / Factory — Very high importance</b>
+<b>Intent:</b> centralize the decision and construction of one product implementation.
+<b>Real-world use:</b> select a payment provider, notification channel, file parser, or storage backend using validated configuration. Callers use an interface and don't need a large switch statement or provider-specific constructor calls.
+<b>Good design:</b> make unsupported types explicit errors; do not silently fall back to a different provider. Keep provider selection separate from business logic. For a small fixed set, a simple map or switch-based factory is sufficient; avoid unnecessary factory frameworks.
+
+<b>3. Builder — Very high importance</b>
+<b>Intent:</b> assemble an object with required and optional values in a readable, controlled sequence.
+<b>Real-world use:</b> an immutable report request with required date range and optional filters, a complex API client configuration, or a test fixture with only a few fields overridden.
+<b>Good design:</b> validate required fields and cross-field rules in <b>build()</b>; return an immutable result. A builder is less useful when the object has only two or three obvious constructor arguments.
+
+<b>4. Abstract Factory — Medium importance</b>
+<b>Intent:</b> create multiple related products from one compatible family without exposing concrete classes.
+<b>Real-world use:</b> select an AWS or Azure integration family where the storage client, queue client, and credential strategy must match. Another example is a UI toolkit that produces a matching set of buttons and dialogs.
+<b>Good design:</b> select one factory at the application boundary and inject it. Avoid selecting a different provider for each product accidentally. Introduce this pattern when product families genuinely vary together; a single-product choice normally needs only a Factory.
+
+<b>5. Prototype — Low importance</b>
+<b>Intent:</b> create a new object by copying a configured example rather than rebuilding it from scratch.
+<b>Real-world use:</b> create a new report or workflow from an administrator-defined template, then override a few per-customer fields. Immutable prototypes make copying safer.
+<b>Good design:</b> define exactly which nested values are shared and which are copied. For mutable nested collections, make defensive/deep copies where isolation is required. In Java, prefer a named copy constructor or <b>copyWith</b> method over <b>Cloneable</b>.
+
+<b>How to choose in an interview</b>
+Ask what varies, who owns object lifecycle, and whether products must be compatible as a family. One conditional product → Factory. Several compatible products → Abstract Factory. Many optional construction parameters → Builder. Copy an existing configured object → Prototype. One shared container-managed service → Singleton.
+
+<b>Testing and production checklist</b>
+Test each factory selection and invalid input; test builder validation and immutability; test that prototype copies do not accidentally share mutable state. For singleton-scoped services, test concurrent use if they hold mutable state. Keep object creation at clear application boundaries and inject dependencies rather than reaching for global state.`,
+                    code1: `// --------------- 1. Singleton: Spring-managed service ---------------
+// Spring creates one instance per application context by default.
+// Keep the service stateless; injected dependencies are final.
+@Service
+class InvoiceService {
+    private final InvoiceRepository invoices;
+
+    InvoiceService(InvoiceRepository invoices) {
+        this.invoices = invoices;
+    }
+
+    Invoice findInvoice(UUID id) {
+        return invoices.findById(id)
+                .orElseThrow(() -> new InvoiceNotFoundException(id));
+    }
+}
+
+// Avoid storing a current user or request data in fields on this singleton.
+
+// --------------- 2. Factory: choose one payment implementation ---------------
+interface PaymentGateway {
+    PaymentResult charge(Money amount, String paymentToken);
+}
+
+enum PaymentProvider {
+    STRIPE, ADYEN
+}
+
+final class PaymentGatewayFactory {
+    private final PaymentGateway stripe;
+    private final PaymentGateway adyen;
+
+    PaymentGatewayFactory(PaymentGateway stripe, PaymentGateway adyen) {
+        this.stripe = stripe;
+        this.adyen = adyen;
+    }
+
+    PaymentGateway forProvider(PaymentProvider provider) {
+        return switch (provider) {
+            case STRIPE -> stripe;
+            case ADYEN -> adyen;
+        };
+    }
+}
+
+// Business code receives PaymentGateway and does not construct SDK clients.
+
+// --------------- 3. Builder: validated immutable request ---------------
+final class ReportRequest {
+    private final LocalDate from;
+    private final LocalDate to;
+    private final String format;
+    private final boolean includeArchived;
+
+    private ReportRequest(Builder builder) {
+        if (builder.from == null || builder.to == null || builder.from.isAfter(builder.to)) {
+            throw new IllegalArgumentException("A valid date range is required");
+        }
+        this.from = builder.from;
+        this.to = builder.to;
+        this.format = builder.format;
+        this.includeArchived = builder.includeArchived;
+    }
+
+    static Builder builder(LocalDate from, LocalDate to) {
+        return new Builder(from, to);
+    }
+
+    static final class Builder {
+        private final LocalDate from;
+        private final LocalDate to;
+        private String format = "csv";
+        private boolean includeArchived;
+
+        private Builder(LocalDate from, LocalDate to) {
+            this.from = from;
+            this.to = to;
+        }
+
+        Builder format(String format) {
+            this.format = Objects.requireNonNull(format);
+            return this;
+        }
+
+        Builder includeArchived(boolean includeArchived) {
+            this.includeArchived = includeArchived;
+            return this;
+        }
+
+        ReportRequest build() {
+            return new ReportRequest(this);
+        }
+    }
+}
+
+ReportRequest request = ReportRequest.builder(startDate, endDate)
+        .format("pdf")
+        .includeArchived(false)
+        .build();
+
+// --------------- 4. Abstract Factory: compatible cloud products ---------------
+interface BlobStore {
+    void put(String key, byte[] content);
+}
+
+interface MessageQueue {
+    void publish(String topic, String message);
+}
+
+interface CloudServiceFactory {
+    BlobStore createBlobStore();
+    MessageQueue createMessageQueue();
+}
+
+final class AwsServiceFactory implements CloudServiceFactory {
+    public BlobStore createBlobStore() {
+        return new S3BlobStore();
+    }
+
+    public MessageQueue createMessageQueue() {
+        return new SqsMessageQueue();
+    }
+}
+
+final class AzureServiceFactory implements CloudServiceFactory {
+    public BlobStore createBlobStore() {
+        return new AzureBlobStore();
+    }
+
+    public MessageQueue createMessageQueue() {
+        return new AzureQueue();
+    }
+}
+
+// Select one CloudServiceFactory from deployment configuration, then inject it.
+// Concrete cloud SDK clients should be configured with managed identity/roles.
+
+// --------------- 5. Prototype: copy a configured template ---------------
+record NotificationTemplate(String subject, List&lt;String&gt; channels) {
+    NotificationTemplate {
+        channels = List.copyOf(channels); // defensive immutable copy
+    }
+
+    NotificationTemplate copyWith(String newSubject) {
+        return new NotificationTemplate(newSubject, channels);
+    }
+}
+
+NotificationTemplate standard =
+        new NotificationTemplate("Service update", List.of("email"));
+NotificationTemplate forMaintenance =
+        standard.copyWith("Scheduled maintenance");
+
+// 'standard' remains unchanged; the new instance has its own immutable values.
+
+// --------------- Python / TypeScript equivalents ---------------
+# Python Factory: select an implementation and reject unknown types.
+def make_payment_gateway(provider, stripe, adyen):
+    gateways = {"stripe": stripe, "adyen": adyen}
+    try:
+        return gateways[provider]
+    except KeyError as error:
+        raise ValueError("Unsupported payment provider") from error
+
+# Python Builder: dataclasses can replace a builder for simple immutable data.
+from dataclasses import dataclass, replace
+
+@dataclass(frozen=True)
+class ReportOptions:
+    format: str = "csv"
+    include_archived: bool = False
+
+pdf_options = replace(ReportOptions(), format="pdf")
+
+// TypeScript Factory: use a discriminated union for explicit provider choices.
+type Provider = "stripe" | "adyen";
+function gatewayFor(provider: Provider): PaymentGateway {
+  if (provider === "stripe") return stripeGateway;
+  return adyenGateway;
+}
+
+// TypeScript/React note: keep UI state in components/hooks. Do not implement
+// a global mutable Singleton for user-specific data; use dependency injection
+// or a well-scoped context/query client with an explicit lifecycle.`
+                }
+            ]
+        },
+
+                {
+            id: 1,
+            title: "Structural Design Patterns",
+            note: [
+                {
+                    interview:`<b>Interview Q: What are structural design patterns?</b><br>
+Structural patterns organize classes and objects into useful, flexible relationships. They help adapt incompatible interfaces, add behavior through composition, control access, simplify a subsystem, represent trees, separate abstractions from implementations, or share repeated state.
+
+<b>Q: Adapter vs Facade?</b><br>
+Adapter translates one interface into another expected by a caller. Facade offers a simpler, higher-level interface over a set of subsystem operations; it does not primarily translate an incompatible API.
+
+<b>Q: Decorator vs Proxy?</b><br>
+Both wrap an object and implement the same interface. A Decorator adds composable behavior such as metrics or compression. A Proxy controls access or lifecycle, for example authorization, lazy loading, caching, or remote access.
+
+<b>Q: When is Composite useful?</b><br>
+When clients should treat a leaf and a group of nested items uniformly, such as a file tree, organization hierarchy, or React component tree.
+
+<b>Q: Bridge vs Adapter?</b><br>
+Bridge separates an abstraction from its implementation so both can vary independently; it is designed into the system. Adapter is commonly introduced afterward to make an existing incompatible interface usable.
+
+<b>Q: What trade-off does Flyweight make?</b><br>
+It saves memory by sharing immutable intrinsic state, while keeping context-specific extrinsic state outside the shared object. The extra lookup/indirection is worthwhile only when many objects repeat substantial state.`,
+                    definition:`<b>Structural design patterns</b> describe how objects and classes are composed. They preserve clear responsibilities while allowing systems to integrate existing code, vary behavior, hide complexity, model hierarchies, or share memory efficiently.
+
+<b>Adapter — Very High:</b> translates a third-party or legacy API to an interface used by your application.
+<b>Decorator — Very High:</b> wraps an object to add behavior dynamically without changing its class.
+<b>Proxy — High:</b> controls access to a real object; common in Spring AOP, authorization, remote clients, and lazy loading.
+<b>Facade — High:</b> exposes a simple operation over a complex backend workflow.
+<b>Composite — Medium:</b> represents part-whole trees so callers can handle an individual item and a group uniformly; React component trees are a familiar example.
+<b>Bridge — Medium:</b> separates a stable abstraction from interchangeable implementations.
+<b>Flyweight — Low:</b> shares repeated immutable state to reduce memory use in large object populations.
+
+Prefer composition and clear interfaces. Apply a pattern only when its flexibility solves a real integration, change, complexity, or memory problem.`,
+                    text1: `<b>1. Adapter — Very high importance</b>
+<b>Intent:</b> convert an existing interface into the interface your application expects.
+<b>Real-world example:</b> an application uses one internal <b>PaymentGateway</b> contract while a payment provider requires different method names, request fields, currency types, and response/error formats. A provider adapter maps between them.
+<b>Design notes:</b> isolate provider SDK types at the boundary, normalize errors, validate units/currency, and write contract tests. Never let a vendor-specific response spread through the domain model. Adapter does not make an unsafe or semantically different API equivalent; explicitly handle differences.
+
+<b>2. Decorator — Very high importance</b>
+<b>Intent:</b> add behavior around an object while keeping the same interface; decorators can be stacked.
+<b>Real-world example:</b> add timing, metrics, retry policy, compression, or audit metadata around a service or stream. In Java, <b>BufferedInputStream</b> decorates an <b>InputStream</b>; Spring filters/interceptors and middleware often use similar wrapping.
+<b>Design notes:</b> the wrapper should preserve the contract, ordering should be intentional, and exceptions must not be hidden. Avoid duplicating a feature already correctly supplied by framework middleware.
+
+<b>3. Proxy — High importance</b>
+<b>Intent:</b> provide a stand-in that controls access to a real object.
+<b>Real-world example:</b> Spring creates proxies for method-level transactions, security, caching, and aspects. A proxy can also authorize access before delegating, create a remote connection only on first use, or cache a safe read.
+<b>Design notes:</b> understand proxy boundaries: self-invocation may bypass Spring proxy advice, and annotations work only when calls pass through the managed proxy. Do not treat frontend checks as authorization; enforce permissions at the server boundary.
+
+<b>4. Facade — High importance</b>
+<b>Intent:</b> expose a small, task-focused API that coordinates a complex subsystem.
+<b>Real-world example:</b> a checkout facade validates a cart, reserves stock, charges payment, and requests shipment while hiding subsystem details from a controller.
+<b>Design notes:</b> a facade coordinates; it should not become a giant class containing every business rule. Define failure/compensation behavior for steps that span independent services. A facade alone does not make multi-service work atomic.
+
+<b>5. Composite — Medium importance</b>
+<b>Intent:</b> represent leaf objects and groups using a common component contract.
+<b>Real-world example:</b> folders contain files and other folders; an organization contains teams and people; a React page contains nested components. A caller can render or traverse the tree recursively.
+<b>Design notes:</b> define which operations make sense for leaves and containers. Avoid forcing leaf objects to implement meaningless mutations. Protect against cycles if the domain is not guaranteed to be a tree.
+
+<b>6. Bridge — Medium importance</b>
+<b>Intent:</b> separate an abstraction from its implementation so each can evolve independently.
+<b>Real-world example:</b> a notification type (alert, reminder) varies independently from its delivery transport (email, SMS, push). The abstraction holds a transport interface rather than branching on every combination.
+<b>Design notes:</b> Bridge is planned into the design and prevents a combinatorial class hierarchy. Adapter instead makes an existing interface fit a target interface.
+
+<b>7. Flyweight — Low importance</b>
+<b>Intent:</b> share common immutable intrinsic state between many logical objects while supplying varying extrinsic state per use.
+<b>Real-world example:</b> a document renderer can share font/style definitions or glyph data, while each character position stores its own text, coordinates, and selection state.
+<b>Design notes:</b> measure memory before adding a flyweight factory/cache. Shared objects must be immutable or safely synchronized. Do not put user-specific, request-specific, or mutable context in a shared flyweight.
+
+<b>How to choose</b>
+Existing incompatible interface → Adapter. Same interface plus optional layers → Decorator. Gate/lazily create/remote access → Proxy. Simplify a group of services → Facade. Nested part-whole tree → Composite. Two independent dimensions of variation → Bridge. Many objects repeat expensive immutable state → Flyweight.
+
+<b>Testing checklist</b>
+Test adapter mappings and provider errors; decorator ordering and exception propagation; proxy authorization and denied access; facade orchestration and partial failures; composite recursive behavior; every Bridge implementation/abstraction combination; and Flyweight identity, immutability, and memory benefit.`,
+                    code1: `// Illustrative snippets grouped by pattern; imports/domain types are omitted.
+// --------------- 1. Adapter: normalize a payment provider ---------------
+record Money(long minorUnits, String currency) {}
+record PaymentResult(String transactionId, boolean approved) {}
+
+interface PaymentGateway {
+    PaymentResult charge(Money amount, String paymentToken);
+}
+
+// Imagine this interface comes from an external provider SDK.
+interface AcmePayClient {
+    AcmeResponse createCharge(long amountInCents, String currencyCode, String token);
+}
+
+record AcmeResponse(String id, String status) {}
+
+final class AcmePaymentAdapter implements PaymentGateway {
+    private final AcmePayClient client;
+
+    AcmePaymentAdapter(AcmePayClient client) {
+        this.client = client;
+    }
+
+    public PaymentResult charge(Money amount, String paymentToken) {
+        if (!"USD".equals(amount.currency())) {
+            throw new IllegalArgumentException("Only USD is supported by this provider");
+        }
+        AcmeResponse response = client.createCharge(
+                amount.minorUnits(), amount.currency(), paymentToken);
+        return new PaymentResult(
+                response.id(), "approved".equalsIgnoreCase(response.status()));
+    }
+}
+
+// --------------- 2. Decorator: add timing without changing the contract ---------------
+interface InventoryService {
+    int available(String sku);
+}
+
+final class TimingInventoryDecorator implements InventoryService {
+    private final InventoryService delegate;
+
+    TimingInventoryDecorator(InventoryService delegate) {
+        this.delegate = delegate;
+    }
+
+    public int available(String sku) {
+        long started = System.nanoTime();
+        try {
+            return delegate.available(sku);
+        } finally {
+            long elapsedMillis = (System.nanoTime() - started) / 1_000_000;
+            System.out.println("inventory lookup took " + elapsedMillis + " ms");
+        }
+    }
+}
+
+// Stack decorators by wrapping one implementation in another.
+InventoryService measured =
+        new TimingInventoryDecorator(new DatabaseInventoryService());
+
+// --------------- 3. Proxy: authorize before delegation ---------------
+interface UserDirectory {
+    User findUser(UUID userId);
+}
+
+final class AuthorizedUserDirectoryProxy implements UserDirectory {
+    private final UserDirectory target;
+    private final CurrentUser currentUser;
+
+    AuthorizedUserDirectoryProxy(UserDirectory target, CurrentUser currentUser) {
+        this.target = target;
+        this.currentUser = currentUser;
+    }
+
+    public User findUser(UUID userId) {
+        if (!currentUser.canViewUser(userId)) {
+            throw new AccessDeniedException("Not allowed to view this user");
+        }
+        return target.findUser(userId);
+    }
+}
+
+// In Spring, @Transactional and @PreAuthorize commonly apply through proxies.
+// Invoke a managed bean through its proxy; self-invocation can bypass advice.
+
+// --------------- 4. Facade: coordinate checkout subsystems ---------------
+final class CheckoutFacade {
+    private final CartService carts;
+    private final InventoryService inventory;
+    private final PaymentGateway payments;
+    private final OrderRepository orders;
+
+    CheckoutFacade(CartService carts, InventoryService inventory,
+                   PaymentGateway payments, OrderRepository orders) {
+        this.carts = carts;
+        this.inventory = inventory;
+        this.payments = payments;
+        this.orders = orders;
+    }
+
+    Order checkout(UUID customerId, String paymentToken) {
+        Cart cart = carts.getForCustomer(customerId);
+        carts.validate(cart);
+        inventory.reserve(cart.items());
+        PaymentResult payment = payments.charge(
+                cart.total(), paymentToken);
+        if (!payment.approved()) {
+            inventory.release(cart.items());
+            throw new PaymentDeclinedException();
+        }
+        return orders.createFrom(cart, payment.transactionId());
+    }
+}
+
+// Real checkout also needs idempotency and recovery/compensation for failures
+// between remote calls; a facade does not create a distributed transaction.
+
+// --------------- 5. Composite: render nested menu items ---------------
+interface MenuNode {
+    String label();
+}
+
+record MenuLink(String label, String href) implements MenuNode {}
+
+final class MenuGroup implements MenuNode {
+    private final String label;
+    private final List&lt;MenuNode&gt; children = new ArrayList&lt;&gt;();
+
+    MenuGroup(String label) { this.label = label; }
+    public String label() { return label; }
+    void add(MenuNode child) { children.add(child); }
+    List&lt;MenuNode&gt; children() { return List.copyOf(children); }
+}
+
+final class MenuRenderer {
+    static void render(MenuNode node) {
+        if (node instanceof MenuLink link) {
+            System.out.println(link.label() + " -> " + link.href());
+        } else if (node instanceof MenuGroup group) {
+            System.out.println(group.label());
+            group.children().forEach(MenuRenderer::render);
+        }
+    }
+}
+
+// React uses the same tree idea through nested components:
+type MenuItem =
+  | { kind: "link"; label: string; href: string }
+  | { kind: "group"; label: string; children: MenuItem[] };
+
+function Menu({ item }: { item: MenuItem }) {
+  if (item.kind === "link") {
+    return &lt;a href={item.href}&gt;{item.label}&lt;/a&gt;;
+  }
+  return (
+    &lt;section&gt;
+      &lt;h2&gt;{item.label}&lt;/h2&gt;
+      {item.children.map((child) =&gt; (
+        &lt;Menu key={child.label} item={child} /&gt;
+      ))}
+    &lt;/section&gt;
+  );
+}
+
+// --------------- 6. Bridge: notification type x delivery channel ---------------
+interface NotificationChannel {
+    void send(String recipient, String message);
+}
+
+final class EmailChannel implements NotificationChannel {
+    public void send(String recipient, String message) {
+        System.out.println("Email to " + recipient + ": " + message);
+    }
+}
+
+final class SmsChannel implements NotificationChannel {
+    public void send(String recipient, String message) {
+        System.out.println("SMS to " + recipient + ": " + message);
+    }
+}
+
+abstract class Notification {
+    protected final NotificationChannel channel;
+
+    Notification(NotificationChannel channel) {
+        this.channel = channel;
+    }
+
+    abstract void sendTo(String recipient);
+}
+
+final class SecurityAlert extends Notification {
+    SecurityAlert(NotificationChannel channel) { super(channel); }
+    void sendTo(String recipient) {
+        channel.send(recipient, "A new sign-in needs your review.");
+    }
+}
+
+final class Reminder extends Notification {
+    Reminder(NotificationChannel channel) { super(channel); }
+    void sendTo(String recipient) {
+        channel.send(recipient, "Your saved task is due soon.");
+    }
+}
+
+// Add a notification type or channel independently instead of creating
+// SecurityAlertEmail, SecurityAlertSms, ReminderEmail, ReminderSms, etc.
+
+// --------------- 7. Flyweight: share immutable text styles ---------------
+record TextStyle(String font, int size, String color) {}
+
+final class TextStyleFactory {
+    private final Map&lt;String, TextStyle&gt; shared = new ConcurrentHashMap&lt;&gt;();
+
+    TextStyle get(String font, int size, String color) {
+        String key = font + "|" + size + "|" + color;
+        return shared.computeIfAbsent(
+                key, ignored -&gt; new TextStyle(font, size, color));
+    }
+}
+
+record RenderedCharacter(char value, int x, int y, TextStyle style) {}
+
+// Each character keeps its own position/value (extrinsic state), while many
+// characters reuse the same immutable TextStyle (intrinsic shared state).
+
+// Python Adapter equivalent: wrap the provider SDK and return your app's shape.
+class AcmeAdapter:
+    def __init__(self, client):
+        self.client = client
+
+    def charge(self, amount_minor, currency, token):
+        response = self.client.create_charge(amount_minor, currency, token)
+        return {
+            "transaction_id": response.id,
+            "approved": response.status.lower() == "approved",
+        }`
+                }
+            ]
+        },
+        
+                {
+            id: 1,
+            title: "Behavioral Design Patterns",
+            note: [  
+                {
+                interview:``,
+                	definition:``,
+                    text1: ``,
+                    code1: `// --------------- Ex1 : ---------------`
+                }
+            ]
+        },
+                        {
+            id: 1,
+            title: "Recommended Top 12 for Full Stack Developers",
+            note: [
+                {
+                    interview:`<b>Interview Q: Which design patterns should a Full Stack Java Developer learn first?</b><br>
+Start with Singleton, Factory, Builder, Strategy, Observer, Adapter, Decorator, and Proxy. They occur frequently in dependency injection, API integrations, configurable business rules, event handling, and cross-cutting concerns. Then learn Facade, Template Method, Chain of Responsibility, and Command for subsystem orchestration, stable workflows, request pipelines, and queued actions.
+
+<b>Q: How do you distinguish Factory from Strategy?</b><br>
+Factory decides which object/implementation to construct or return. Strategy represents an interchangeable algorithm or policy that the application can invoke. A factory can create/select a strategy, but the roles are different.
+
+<b>Q: What is the difference between Observer and Chain of Responsibility?</b><br>
+Observer notifies multiple subscribers when an event occurs; the publisher usually does not choose one handler. Chain of Responsibility passes a request through ordered handlers until it is handled, rejected, or the chain ends.
+
+<b>Q: How do Decorator and Proxy differ if both wrap an object?</b><br>
+Decorator adds composable behavior while preserving the interface. Proxy controls access, lifecycle, or delegation, such as authorization, transactions, remote calls, or lazy loading.
+
+<b>Q: Which patterns are commonly supplied by Spring?</b><br>
+Spring dependency injection commonly provides singleton-scoped beans; AOP uses proxies for concerns such as transactions and method security; application events support observer-like workflows. Spring and Java libraries also use templates and factories. Know the underlying pattern, lifecycle, and boundaries rather than assuming an annotation works on every call path.
+
+<b>Q: Should every class use a pattern?</b><br>
+No. Start with a clear, direct implementation. Add a pattern when it reduces real coupling or complexity, enables a required variation, or improves testability. Mention the trade-off and how you would verify the need.`,
+                    definition:`<b>Design patterns</b> are reusable approaches to recurring design problems; they are not ready-made application architectures. The recommended list prioritizes patterns that commonly appear in full-stack Java work:
+
+<b>Must learn</b>
+1. <b>Singleton — Creational:</b> one managed shared instance within a defined scope.
+2. <b>Factory — Creational:</b> centralize selection and creation of an implementation.
+3. <b>Builder — Creational:</b> assemble complex objects with readable optional configuration.
+4. <b>Strategy — Behavioral:</b> make business algorithms interchangeable.
+5. <b>Observer — Behavioral:</b> notify interested subscribers about an event/state change.
+6. <b>Adapter — Structural:</b> translate an incompatible external interface into an application interface.
+7. <b>Decorator — Structural:</b> layer behavior around an object without changing its interface.
+8. <b>Proxy — Structural:</b> control access to, or lifecycle of, a target object.
+
+<b>Important</b>
+9. <b>Facade — Structural:</b> expose a simple API over a complex subsystem.
+10. <b>Template Method — Behavioral:</b> define workflow steps in a base class and let subclasses customize selected steps.
+11. <b>Chain of Responsibility — Behavioral:</b> pass a request through ordered handlers.
+12. <b>Command — Behavioral:</b> represent an action as an object that can be queued, retried, logged, or undone.
+
+In a full-stack system, the backend enforces domain rules and security. The frontend may use Strategy for UI behavior, Observer-like subscriptions for state/events, and Composite for component trees; browser behavior must never replace server-side authorization.`,
+                    text1: `<b>1. Singleton — Creational — Must learn</b>
+Ensures a single shared instance within a defined scope. In Spring, singleton is the default bean scope: one bean per application context, not one instance across every server or JVM. Typical use: stateless services and shared configuration. Keep singleton beans thread-safe and do not store request/user state in mutable fields. Prefer Spring dependency injection over a hand-written static Singleton.
+
+<b>2. Factory — Creational — Must learn</b>
+Centralizes construction/selection of an implementation. Typical use: choose an email/SMS provider, file parser, or payment gateway from validated configuration. The caller depends on an interface instead of containing provider-specific constructors and conditionals. Unsupported options should fail explicitly.
+
+<b>3. Builder — Creational — Must learn</b>
+Constructs an object with required and optional values in a readable sequence, then validates it at build time. Typical use: report filters, API client configuration, immutable DTOs, and test fixtures. Prefer a simple constructor for small objects; avoid builders that allow invalid intermediate/final states.
+
+<b>4. Strategy — Behavioral — Must learn</b>
+Encapsulates alternative algorithms behind one interface. Typical use: shipping-cost calculation, discount policy, tax calculation, or authentication provider. Select a strategy through configuration or a factory. Unlike a Factory, Strategy is the behavior that performs the algorithm; a Factory may choose which Strategy to supply.
+
+<b>5. Observer — Behavioral — Must learn</b>
+Allows subscribers to react to a publisher's event without the publisher directly depending on each subscriber. Typical use: after an order is placed, update analytics or request an email notification. Spring application events are useful for in-process communication; use a durable message broker when events must survive process failure or be consumed by other services. Make handlers idempotent where delivery may repeat.
+
+<b>6. Adapter — Structural — Must learn</b>
+Translates a third-party/legacy interface and data shape into the application's own contract. Typical use: normalize provider-specific payment APIs. Keep vendor SDK types at the integration boundary, map errors deliberately, and test the adapter against provider contracts.
+
+<b>7. Decorator — Structural — Must learn</b>
+Wraps an object implementing the same interface to add behavior that can be composed. Typical use: add metrics, audit metadata, compression, or caching around a service/stream. Preserve the underlying contract, ordering, and exception behavior. Spring filters/interceptors and Java I/O decorators illustrate related wrapping.
+
+<b>8. Proxy — Structural — Must learn</b>
+Provides an access-controlling stand-in for a target. Typical use: authorization checks, lazy loading, remote clients, caching, or transactions. Spring AOP commonly applies transactions and method security through proxies. Calls that bypass the Spring proxy (for example self-invocation) may bypass advice; enforce authorization on the server for every protected resource.
+
+<b>9. Facade — Structural — Important</b>
+Offers a simple task-level operation that coordinates a complex subsystem. Typical use: a checkout operation orchestrating cart validation, stock reservation, payment, and order persistence. Keep domain rules in their appropriate services; a facade is a coordinator, not a place to accumulate all business logic. It does not make multiple remote systems atomic.
+
+<b>10. Template Method — Behavioral — Important</b>
+Defines the invariant steps of an algorithm in a base class while allowing subclasses to customize selected steps. Typical use: a standard import process with variable parsing/validation details. Use composition/Strategy instead when runtime variation is needed or subclass hierarchies would become rigid.
+
+<b>11. Chain of Responsibility — Behavioral — Important</b>
+Passes a request through ordered handlers; each handler may reject, process, or pass it onward. Typical use: HTTP middleware/security filters, validation pipelines, and request enrichment. Define ordering, short-circuit behavior, and error responses explicitly. Spring Security's filter chain is a familiar production example.
+
+<b>12. Command — Behavioral — Important</b>
+Encapsulates an operation and its parameters as an object. Typical use: queue a report export, schedule a notification, record an audit action, or retry a background job. Commands are easier to persist/retry when they contain stable identifiers and serializable data rather than live service objects. Define idempotency and failure handling.
+
+<b>Full-stack mapping</b>
+Spring Boot: dependency-injected beans, factories/strategies for domain variation, event listeners, adapters for external APIs, proxies for cross-cutting behavior, and commands for asynchronous work.
+Python: protocols/interfaces plus injected implementations, factories and strategy callables/classes, event subscribers, adapters for SDKs, decorators, and task objects handled by a worker queue.
+JavaScript/React: API client adapters normalize server responses, strategy functions select UI behavior, observers/subscriptions update state, and Composite appears naturally in nested components. Keep authentication, authorization, validation, and durable business rules on the backend.
+
+<b>Selection shortcut</b>
+Need one shared managed service → Singleton. Choose/create a provider → Factory. Many optional constructor values → Builder. Swap an algorithm → Strategy. Broadcast an event → Observer. Translate an external API → Adapter. Layer behavior → Decorator. Gate access/lifecycle → Proxy. Simplify a subsystem → Facade. Keep workflow steps fixed but customize hooks → Template Method. Process through ordered handlers → Chain. Queue or record an action → Command.`,
+                    code1: `// Java / Spring examples. Imports and domain types are omitted.
+
+// --------------- 1. Singleton: Spring-managed service ---------------
+// One instance per Spring application context by default.
+@Service
+class OrderLookupService {
+    private final OrderRepository orders;
+
+    OrderLookupService(OrderRepository orders) {
+        this.orders = orders;
+    }
+
+    Order find(UUID id) {
+        return orders.findById(id)
+                .orElseThrow(() -> new OrderNotFoundException(id));
+    }
+}
+// Keep this bean stateless/thread-safe; never store the current user's request here.
+
+// --------------- 2. Factory: select a notification provider ---------------
+interface Notifier {
+    void send(String recipient, String message);
+}
+
+enum Channel { EMAIL, SMS }
+
+final class NotifierFactory {
+    private final Notifier email;
+    private final Notifier sms;
+
+    NotifierFactory(Notifier email, Notifier sms) {
+        this.email = email;
+        this.sms = sms;
+    }
+
+    Notifier forChannel(Channel channel) {
+        return switch (channel) {
+            case EMAIL -> email;
+            case SMS -> sms;
+        };
+    }
+}
+// Configuration chooses the channel; business services depend on Notifier.
+
+// --------------- 3. Builder: complex immutable search request ---------------
+record SearchRequest(String query, int page, int pageSize, String sort) {
+    static Builder builder(String query) { return new Builder(query); }
+
+    static class Builder {
+        private final String query;
+        private int page = 0;
+        private int pageSize = 20;
+        private String sort = "updatedAt";
+
+        Builder(String query) { this.query = Objects.requireNonNull(query); }
+        Builder page(int value) { page = value; return this; }
+        Builder pageSize(int value) { pageSize = value; return this; }
+        Builder sort(String value) { sort = value; return this; }
+
+        SearchRequest build() {
+            if (page < 0 || pageSize < 1 || pageSize > 100) {
+                throw new IllegalArgumentException("Invalid pagination");
+            }
+            return new SearchRequest(query, page, pageSize, sort);
+        }
+    }
+}
+SearchRequest request = SearchRequest.builder("release")
+        .page(0).pageSize(25).sort("title").build();
+
+// --------------- 4. Strategy: interchangeable pricing rule ---------------
+interface DiscountStrategy {
+    Money apply(Money subtotal);
+}
+
+final class PercentageDiscount implements DiscountStrategy {
+    private final BigDecimal rate;
+
+    PercentageDiscount(BigDecimal rate) { this.rate = rate; }
+
+    public Money apply(Money subtotal) {
+        return subtotal.multiply(BigDecimal.ONE.subtract(rate));
+    }
+}
+
+final class NoDiscount implements DiscountStrategy {
+    public Money apply(Money subtotal) { return subtotal; }
+}
+
+final class CheckoutService {
+    private final DiscountStrategy discount;
+    CheckoutService(DiscountStrategy discount) { this.discount = discount; }
+    Money total(Money subtotal) { return discount.apply(subtotal); }
+}
+
+// --------------- 5. Observer: publish an order event ---------------
+record OrderPlaced(UUID orderId, UUID customerId) {}
+
+final class OrderService {
+    private final ApplicationEventPublisher events;
+    private final OrderRepository orders;
+
+    OrderService(ApplicationEventPublisher events, OrderRepository orders) {
+        this.events = events;
+        this.orders = orders;
+    }
+
+    Order place(OrderDraft draft) {
+        Order saved = orders.save(draft.toOrder());
+        events.publishEvent(new OrderPlaced(saved.id(), saved.customerId()));
+        return saved;
+    }
+}
+
+@Component
+class OrderConfirmationListener {
+    @EventListener
+    void onOrderPlaced(OrderPlaced event) {
+        // Request notification using IDs; do not make a slow provider call
+        // inside a database transaction. Use a durable queue when required.
+    }
+}
+
+// --------------- 6. Adapter: normalize external payment API ---------------
+interface PaymentGateway {
+    PaymentResult charge(Money amount, String token);
+}
+
+final class ProviderPaymentAdapter implements PaymentGateway {
+    private final ProviderSdk sdk;
+
+    ProviderPaymentAdapter(ProviderSdk sdk) { this.sdk = sdk; }
+
+    public PaymentResult charge(Money amount, String token) {
+        ProviderResponse response =
+                sdk.createCharge(amount.minorUnits(), amount.currency(), token);
+        return new PaymentResult(response.reference(),
+                "OK".equals(response.status()));
+    }
+}
+
+// --------------- 7. Decorator: add metrics to a service ---------------
+interface Catalog {
+    Product find(String sku);
+}
+
+final class MetricsCatalogDecorator implements Catalog {
+    private final Catalog delegate;
+    private final MeterRegistry metrics;
+
+    MetricsCatalogDecorator(Catalog delegate, MeterRegistry metrics) {
+        this.delegate = delegate;
+        this.metrics = metrics;
+    }
+
+    public Product find(String sku) {
+        return metrics.timer("catalog.find").record(() -> delegate.find(sku));
+    }
+}
+
+// --------------- 8. Proxy: enforce access before delegation ---------------
+interface DocumentReader {
+    Document read(UUID documentId);
+}
+
+final class SecuredDocumentProxy implements DocumentReader {
+    private final DocumentReader target;
+    private final AccessPolicy policy;
+    private final CurrentUser currentUser;
+
+    SecuredDocumentProxy(DocumentReader target, AccessPolicy policy,
+                         CurrentUser currentUser) {
+        this.target = target;
+        this.policy = policy;
+        this.currentUser = currentUser;
+    }
+
+    public Document read(UUID documentId) {
+        policy.requireCanRead(currentUser.id(), documentId);
+        return target.read(documentId);
+    }
+}
+// Spring's @Transactional / @PreAuthorize commonly work through proxies.
+
+// --------------- 9. Facade: coordinate report generation ---------------
+@Service
+class ReportFacade {
+    private final ReportValidator validator;
+    private final ReportQuery query;
+    private final ReportRenderer renderer;
+    private final ReportStore store;
+
+    ReportFacade(ReportValidator validator, ReportQuery query,
+                 ReportRenderer renderer, ReportStore store) {
+        this.validator = validator;
+        this.query = query;
+        this.renderer = renderer;
+        this.store = store;
+    }
+
+    StoredReport generate(ReportRequest request) {
+        validator.validate(request);
+        ReportData data = query.load(request);
+        byte[] file = renderer.render(data, request.format());
+        return store.save(file);
+    }
+}
+
+// --------------- 10. Template Method: fixed import workflow ---------------
+abstract class ImportJob {
+    // The invariant workflow is final; subclasses customize the hooks.
+    public final ImportResult run(InputStream input) {
+        List&lt;Row&gt; rows = parse(input);
+        validate(rows);
+        return persist(rows);
+    }
+
+    protected abstract List&lt;Row&gt; parse(InputStream input);
+
+    protected void validate(List&lt;Row&gt; rows) {
+        if (rows.isEmpty()) throw new IllegalArgumentException("No rows to import");
+    }
+
+    protected abstract ImportResult persist(List&lt;Row&gt; rows);
+}
+
+// CSV and JSON importers implement parse/persist while sharing run() ordering.
+
+// --------------- 11. Chain of Responsibility: validation handlers ---------------
+record Signup(String email, String password) {}
+
+interface SignupHandler {
+    void handle(Signup signup);
+    void next(SignupHandler handler);
+}
+
+abstract class BaseSignupHandler implements SignupHandler {
+    private SignupHandler next;
+
+    public void next(SignupHandler handler) { next = handler; }
+
+    protected void continueWith(Signup signup) {
+        if (next != null) next.handle(signup);
+    }
+}
+
+final class EmailValidationHandler extends BaseSignupHandler {
+    public void handle(Signup signup) {
+        if (!signup.email().contains("@")) {
+            throw new IllegalArgumentException("Invalid email");
+        }
+        continueWith(signup);
+    }
+}
+
+final class PasswordPolicyHandler extends BaseSignupHandler {
+    public void handle(Signup signup) {
+        if (signup.password().length() < 12) {
+            throw new IllegalArgumentException("Password is too short");
+        }
+        continueWith(signup);
+    }
+}
+
+// Compose handlers in a deliberate order; never log the raw password.
+
+// --------------- 12. Command: queue an export action ---------------
+interface Command {
+    void execute();
+}
+
+final class ExportNotesCommand implements Command {
+    private final UUID requestedBy;
+    private final ExportRequest request;
+    private final ExportService exports;
+
+    ExportNotesCommand(UUID requestedBy, ExportRequest request,
+                       ExportService exports) {
+        this.requestedBy = requestedBy;
+        this.request = request;
+        this.exports = exports;
+    }
+
+    public void execute() {
+        exports.exportFor(requestedBy, request);
+    }
+}
+
+// A worker can execute this command from a queue. Persist stable IDs/data,
+// use an idempotency key, record status, and retry only transient failures.`
+                }
+            ]
+        },
+        
     ]
 }

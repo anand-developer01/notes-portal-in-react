@@ -10,6 +10,7 @@ import { pythonData as pythonAIData } from "../../notes-data/python-ai";
 import { langChainData } from "../../notes-data/LangChain";
 import { springBootData } from "../../notes-data/spring-boot-notes";
 import { EnglishList } from "../../notes-data/english-notes";
+import { homeNotesData } from "../../notes-data/home-notes";
 
 type Props = {
   collapsed: boolean;
@@ -66,6 +67,7 @@ const SideMenu = ({
     if (course === "python-ai") return pythonAIData.pythonNote;
     if (course === "langchain") return langChainData.langChainNote;
     if (course === "spring-boot") return springBootData.springBootNote;
+    if (course === "general-it") return homeNotesData.commonNote;
     return [];
   }, [course]);
 

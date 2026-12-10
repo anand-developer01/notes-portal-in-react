@@ -75,6 +75,12 @@ export const COURSE_MENU = [
     icon: "E",
     color: "#a78bfa",
   },
+  {
+    title: "General IT",
+    path: "/notes/general-it",
+    icon: "🧠",
+    color: "#8b5cf6",
+  },
 ];
 
 export const MENU = COURSE_MENU;

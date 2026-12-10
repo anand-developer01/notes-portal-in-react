@@ -11,6 +11,7 @@ import { pythonData as pythonAIData } from "../notes-data/python-ai";
 import { langChainData } from "../notes-data/LangChain";
 import { springBootData } from "../notes-data/spring-boot-notes";
 import { EnglishList } from "../notes-data/english-notes";
+import { homeNotesData } from "../notes-data/home-notes";
 import EnglishNotes from "../components/common/EnglishNotes";
 
 const NotesLayout = () => {
@@ -84,6 +85,9 @@ const NotesLayout = () => {
 
       case "english":
         return <EnglishNotes data={filteredEnglishTopics.length ? filteredEnglishTopics : EnglishList} />;
+
+      case "general-it":
+        return <CommonNotes data={homeNotesData.commonNote} />;
 
       default:
         return <div>Course not found</div>;
