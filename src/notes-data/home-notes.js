@@ -2219,6 +2219,218 @@ final class ExportNotesCommand implements Command {
                 }
             ]
         },
+                {
+            id: 1,
+            title: "caching",
+            note: [  
+                {
+                interview: `<b>Quick Interview Answers</b>
+<br/><br/><b>Q1. What is caching?</b>
+<br/>Caching stores a copy of frequently used or expensive-to-get data in a faster or closer storage location so future requests can be served faster.
+<br/><br/><b>Q2. What is a cache hit and cache miss?</b>
+<br/>A cache hit means the requested data exists in the cache. A cache miss means it is absent or expired, so the application reads from the source and usually stores the result in the cache.
+<br/><br/><b>Q3. Why can caching be difficult?</b>
+<br/>The main challenge is maintaining consistency. A cache can become stale, contain the wrong information, or be filled with unused data.
+<br/><br/><b>Q4. What is cache invalidation?</b>
+<br/>It is removing or updating cached data when the original source changes. Common strategies include TTL expiration, explicit delete/update, write-through, write-behind, and event-based invalidation.
+<br/><br/><b>Q5. What is cache-aside?</b>
+<br/>The application first reads the cache. If there is a miss, it reads the database, stores the result in the cache, and returns it.
+<br/><br/><b>Q6. Cache-Control vs TTL?</b>
+<br/>TTL is the cache lifetime. <code>Cache-Control</code> is an HTTP directive that describes whether and for how long browsers, CDNs, and proxies may store a response.
+<br/><br/><b>Q7. What are common cache eviction policies?</b>
+<br/>LRU removes the least recently used item, LFU removes the least frequently used item, FIFO removes the oldest item, and TTL removes expired items.
+<br/><br/><b>Q8. What is cache stampede/thundering herd?</b>
+<br/>It occurs when many requests miss the same cached key at the same time and all query the database or origin simultaneously.`,
+                	definition: `<b>Cache / Caching</b>
+<br/>A cache is temporary storage that keeps a copy of data closer to the place where it is requested.
+<br/><br/><b>Caching</b> is the process of storing and retrieving that copy to reduce network latency, database load, CPU work, disk access, or repeated API calls.
+<br/><br/>Caching assumes that some data can be reused. It does not make every system faster and is not a permanent database. Cache entries can expire or be evicted.`,
+                    text1: `<b>1. What is Cache or Caching?</b>
+A cache is fast, temporary storage used to avoid repeatedly doing expensive work.
+
+<b>Real-time example:</b> A product details page requires a database query, product image lookup, and inventory check. After the first request, the application stores the product response in Redis for five minutes. The next 10,000 users receive the cached response much faster and the database is protected from unnecessary load.
+
+<b>Core cache flow</b>
+<br/>1. Application requests a key such as <code>product:1001</code>.
+<br/>2. If the key exists and has not expired, return a cache <b>hit</b>.
+<br/>3. If the key is missing or expired, perform a cache <b>miss</b>.
+<br/>4. Load the data from the database, API, or disk.
+<br/>5. Store it in the cache with a TTL.
+<br/>6. Return the result.
+
+<b>Cache Hit vs Cache Miss</b>
+<div class='table-res' style='display:block;width:100%;max-width:100%;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;'>
+<table border='1' cellpadding='8' cellspacing='0' style='width:100%;min-width:520px;table-layout:auto;'>
+<thead><tr><th>Term</th><th>Meaning</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>Cache hit</td><td>The data exists in the cache</td><td>Fast response</td></tr>
+<tr><td>Cache miss</td><td>The data does not exist or is expired</td><td>Read the source, then optionally fill the cache</td></tr>
+<tr><td>Cache eviction</td><td>The cache removes an entry due to policy or memory pressure</td><td>Later request becomes a miss</td></tr>
+<tr><td>Cache invalidation</td><td>The cache removes or updates stale data after source changes</td><td>Clients receive fresh data</td></tr>
+</tbody>
+</table></div>
+
+<b>2. Browser Cache</b>
+A browser cache stores resources on the user's device, including HTML, JavaScript, CSS, images, fonts, and API responses.
+
+<b>Real-time example:</b> When a user opens an online course portal, the browser downloads the logo and JavaScript bundle once. It then reloads them from local browser storage instead of downloading them again.
+
+<b>HTTP examples:</b>
+<br/>• <code>Cache-Control: public, max-age=3600</code> permits caching for 3600 seconds.
+<br/>• <code>Cache-Control: no-cache</code> allows storage but requires validation before reuse.
+<br/>• <code>Cache-Control: no-store</code> prevents storing sensitive responses.
+<br/>• <code>ETag</code> lets the browser ask whether a resource changed.
+
+<b>Browser caching is useful for:</b> static assets and repeated page visits.
+<b>Warning:</b> Never cache sensitive personal or authentication data in the browser as a permanent security solution.
+
+<b>3. CDN Cache</b>
+A Content Delivery Network (CDN) caches content at geographically distributed edge servers. It serves users from the nearest edge instead of sending every request to the origin server.
+
+<b>Real-time example:</b> A news image hosted in India is cached in the CDN edge locations of Mumbai, London, and Singapore. A user in London downloads it from the London edge rather than from an Indian origin server.
+
+<b>CDNs commonly cache:</b> images, videos, CSS, JavaScript, downloadable files, and cacheable API responses.
+<b>Benefit:</b> lower latency and less origin-server traffic.
+<b>Challenge:</b> CDN cache invalidation or purge must occur after content changes.
+
+<b>4. Reverse Proxy Cache</b>
+A reverse proxy sits in front of application servers. It receives requests, checks its cache, and may forward a cache miss to the application or origin.
+
+<b>Real-time example:</b> 20,000 users request a public homepage. Varnish or Nginx caches the generated HTML. Only the first or occasional request reaches the application server.
+
+<b>Popular examples:</b> Nginx, Varnish, HAProxy, and cloud load-balancer caching features.
+<b>Good use:</b> public pages and high-volume, read-heavy APIs.
+<b>Not ideal for:</b> personalized responses unless the cache key includes the correct user or data partition.
+
+<b>5. DNS Cache</b>
+DNS caching stores the result of a domain-name lookup, such as mapping <code>example.com</code> to an IP address.
+
+<b>Real-time example:</b> The first request queries the DNS resolver for <code>api.shop.com</code>. The resolver caches the result for its TTL. Later requests reuse that result instead of contacting DNS servers repeatedly.
+
+<b>DNS caches exist at:</b>
+<br/>• Browser
+<br/>• Operating system
+<br/>• Router
+<br/>• ISP or recursive DNS resolver
+<br/>• Authoritative DNS caching layer
+
+<b>TTL effect:</b> Short TTL supports fast DNS changes but creates more queries. Long TTL reduces queries but delays propagation after an IP or record change.
+
+<b>6. Application Cache</b>
+Application-level caching stores application data in memory or a cache service for fast repeated access.
+
+<b>Real-time example:</b> An e-commerce application caches the configuration of a logged-out homepage or frequently opened category page in Redis. This avoids regenerating the data for every request.
+
+<b>Common locations:</b> Redis, Memcached, application memory, framework cache, or an external distributed cache.
+
+<b>7. Database Cache</b>
+Database caching stores query results or frequently accessed database pages in memory. It reduces disk reads and speeds repeated database operations.
+
+<b>Real-time example:</b> A reporting database caches recently used analytical pages. Re-running the same report can reuse the database buffer pool instead of reading the same data blocks from disk.
+
+<b>Database caches may include:</b>
+<br/>• Buffer pools for data and index pages
+<br/>• Query result caches
+<br/>• Prepared statement caches
+<br/>• Database session/cache services
+
+<b>Note:</b> PostgreSQL/MySQL use internal buffer pool caches. External Redis caching is application-level caching, even if it is used together with a database.
+
+<b>8. Object Cache</b>
+An object cache stores serialized application objects or complete response objects by key instead of repeatedly rebuilding or retrieving them.
+
+<b>Real-time example:</b> Cache <code>user:101</code> with a User object, <code>order:5001</code> with an Order summary, or <code>cart:101</code> with product IDs and quantities.
+
+<pre style='white-space:pre;overflow-x:auto;max-width:100%;padding:12px;background:#f1f5f9;border-radius:8px;'>
+// Conceptual object-cache flow
+User user = cache.get("user:101");
+
+if (user == null) {                    // cache miss
+    user = database.findUserById(101); // source of truth
+    cache.put("user:101", user, 300);  // TTL = 300 seconds
+}
+
+return user;
+</pre>
+
+<b>Cache Patterns</b>
+<br/><b>Cache-aside:</b> Application checks the cache; on miss, reads the database and fills the cache.
+<br/><b>Read-through:</b> Cache library or service loads the source automatically on a miss.
+<br/><b>Write-through:</b> Write data to the cache and database together.
+<br/><b>Write-behind/write-back:</b> Update the cache immediately and the database asynchronously.
+<br/><b>Refresh-ahead:</b> Refresh popular entries before expiration.
+
+<b>TTL and Invalidation</b>
+<br/>• TTL prevents stale entries from remaining forever.
+<br/>• Explicit invalidation removes a key after a database update.
+<br/>• Event-based invalidation uses Kafka, pub/sub, or application events.
+<br/>• A short TTL gives fresher data but more misses.
+<br/>• A long TTL gives fewer misses but higher staleness risk.
+
+<b>Cache Eviction Policies</b>
+<br/>• LRU: remove the least recently used entry.
+<br/>• LFU: remove the least frequently used entry.
+<br/>• FIFO: remove the oldest entry.
+<br/>• Random: remove a random entry.
+<br/>• TTL: remove expired entries.
+
+<b>Cache Consistency and Failure Risks</b>
+<br/>• Stale data: source changed but cache was not invalidated.
+<br/>• Cache stampede: many threads miss and query the source together.
+<br/>• Hot key: one key receives excessive traffic.
+<br/>• Cold start: an empty cache causes many misses.
+<br/>• Cache failure: the system should continue with the database or degraded response.
+<br/>• Sensitive data: do not cache secret or private content longer than policy permits.
+
+<b>Interview Selection Tip:</b> The best cache depends on data volatility and consistency requirements. Browser and CDN caching are ideal for static public content. Redis is common for application/object caching. Database buffer pools are automatic database performance caches. DNS caching is primarily TTL-based and is not application data caching.`,
+                    code1: `// --------------- Cache-aside example in Java-style pseudocode ---------------
+class ProductCacheService {
+
+    private final Cache&lt;String, Product&gt; cache;
+    private final ProductRepository database;
+
+    ProductCacheService(Cache&lt;String, Product&gt; cache,
+                        ProductRepository database) {
+        this.cache = cache;
+        this.database = database;
+    }
+
+    Product getProduct(int productId) {
+        String key = "product:" + productId;
+
+        // 1. Try cache
+        Product product = cache.get(key);
+
+        // 2. Cache miss: load from the source
+        if (product == null) {
+            product = database.findById(productId);
+
+            if (product != null) {
+                // 3. Store with a 5-minute TTL
+                cache.put(key, product, 300);
+            }
+        }
+
+        return product;
+    }
+
+    void updateProduct(Product updatedProduct) {
+        // 4. Update source of truth
+        database.update(updatedProduct);
+
+        // 5. Invalidate stale cached object
+        cache.delete("product:" + updatedProduct.getId());
+    }
+}
+
+// HTTP cache header example
+// Cache-Control: public, max-age=3600
+
+// Redis-style TTL example
+// SET product:1001 "{\"name\":\"Laptop\",\"price\":50000}\" EX 300`
+                }
+            ]
+        },
         
     ]
 }

@@ -3387,6 +3387,208 @@ public class EmployeeMapDemo {
         },
         {
             id: 1,
+            title: "List vs Set vs Map",
+            note: [
+                {
+                    interview: `
+<b>Q1: What is the main difference between List, Set, and Map?</b>
+<br/>• List stores an ordered sequence of elements.
+<br/>• Set stores unique elements.
+<br/>• Map stores unique keys and their associated values.
+
+<br/><b>Q2: Does Set maintain insertion order?</b>
+<br/>No, it depends on the implementation. HashSet does not guarantee order, LinkedHashSet maintains insertion order, and TreeSet maintains sorted order.
+
+<br/><b>Q3: Can a Map contain duplicate keys or values?</b>
+<br/>No duplicate keys are allowed, but duplicate values are allowed. Inserting the same key replaces its existing value.
+
+<br/><b>Q4: Why is ArrayList faster for get() than LinkedList?</b>
+<br/>ArrayList provides index-based random access in O(1). LinkedList must traverse nodes and is usually O(n) for get(index).
+
+<br/><b>Q5: When should I use ArrayList, HashSet, or HashMap?</b>
+<br/>• ArrayList: Ordered records and frequent index access.
+<br/>• HashSet: Unique values and membership checks.
+<br/>• HashMap: Fast lookup by a unique key.
+
+<br/><b>Q6: What is the difference between fail-fast and fail-safe iterators?</b>
+<br/>Fail-fast iterators throw ConcurrentModificationException when the collection is modified directly during iteration. Concurrent collections provide fail-safe behavior and weakly consistent iteration.`,
+                    definition: `
+<b>Collection Framework Overview</b>
+<br/>Java Collection interfaces group objects for storage, iteration, searching, sorting, and processing.
+
+<br/><b>List:</b> An ordered Collection that allows duplicate elements and positional access.
+<br/><b>Set:</b> A Collection that does not allow duplicate elements; uniqueness depends on equals() and hashCode().
+<br/><b>Map:</b> An independent key-value structure. It is not a Collection subtype, even though it is part of the Java Collections Framework.
+
+<br/><b>Common rules:</b>
+<br/>1. List and Set are child interfaces of Collection.
+<br/>2. Map is a separate interface.
+<br/>3. Hash-based implementations use hashing for fast lookup.
+<br/>4. Sorted implementations use Comparable or Comparator.`,
+                    text1: `
+<b>Java Collections: List vs Set vs Map</b>
+
+<b>1. List</b>
+• Maintains insertion order in ArrayList and LinkedList.
+• Allows duplicate elements.
+• Supports positional access using get(index) and set(index, value).
+• Common implementations: ArrayList, LinkedList, Vector.
+• ArrayList: backed by a dynamic array; fast random access and iteration.
+• LinkedList: doubly linked nodes; fast insertion/removal near the head or tail.
+• Time complexity: add/get(O(1) for ArrayList), add(index)/remove(index)(O(n)).
+
+<b>Real-time example:</b> Store the order history of an e-commerce customer. The same product may appear more than once and the order of items is important.
+
+<b>2. Set</b>
+• Stores unique elements.
+• A duplicate is not added again.
+• HashSet: no insertion-order guarantee, average O(1) operations.
+• LinkedHashSet: maintains insertion order, slightly more memory.
+• TreeSet: sorted order, O(log n) operations, does not allow null.
+• Custom objects require correct equals() and hashCode() implementations for HashSet.
+
+<b>Real-time example:</b> Store unique logged-in user IDs or unique product categories.
+
+<b>3. Map</b>
+• Stores key-value pairs.
+• Keys must be unique; values may be duplicate.
+• Adding an existing key replaces or merges its value depending on the put method used.
+• HashMap: no key-order guarantee, average O(1) operations.
+• LinkedHashMap: maintains key insertion/access order.
+• Hashtable: legacy, synchronized, does not allow null keys or values.
+• TreeMap: sorted by natural key order or Comparator, O(log n) operations.
+
+<b>Real-time example:</b> Map employee ID to Employee details, product SKU to price, or HTTP status code to a message.`,
+                    code1: `// --------------- Complete List, Set and Map example ---------------
+import java.util.*;
+
+class CollectionsDemo {
+    public static void main(String[] args) {
+
+        // List: duplicates allowed and index access is available
+        List&lt;String&gt; orderItems = new ArrayList&lt;&gt;();
+        orderItems.add("Laptop");
+        orderItems.add("Mouse");
+        orderItems.add("Laptop"); // duplicate allowed
+
+        System.out.println("List: " + orderItems);
+        System.out.println("Second item: " + orderItems.get(1));
+
+        // Set: duplicates are removed
+        Set&lt;String&gt; categories = new HashSet&lt;&gt;();
+        categories.add("Electronics");
+        categories.add("Accessories");
+        categories.add("Electronics"); // duplicate ignored
+
+        System.out.println("Set: " + categories);
+
+        // Map: unique keys with associated values
+        Map&lt;Integer, String&gt; employeeById = new HashMap&lt;&gt;();
+        employeeById.put(101, "Anand");
+        employeeById.put(102, "John");
+        employeeById.put(101, "Priya"); // replaces Anand
+
+        System.out.println("Map: " + employeeById);
+        System.out.println("Employee 102: " + employeeById.get(102));
+
+        // Iterate over a Map
+        for (Map.Entry&lt;Integer, String&gt; entry : employeeById.entrySet()) {
+            System.out.println(entry.getKey() + " = " + entry.getValue());
+        }
+    }
+}
+
+// Output (HashSet order is not guaranteed):
+// List: [Laptop, Mouse, Laptop]
+// Second item: Mouse
+// Set: [Accessories, Electronics]
+// Map: {101=Priya, 102=John}
+// Employee 102: John`
+                },
+                {
+                    text1: `
+<b>Quick Comparison</b>
+
+<table style="width:100%; border-collapse:collapse;">
+<tr>
+<th style="border:1px solid #cbd5e1; padding:8px;">Feature</th>
+<th style="border:1px solid #cbd5e1; padding:8px;">List</th>
+<th style="border:1px solid #cbd5e1; padding:8px;">Set</th>
+<th style="border:1px solid #cbd5e1; padding:8px;">Map</th>
+</tr>
+<tr>
+<td style="border:1px solid #cbd5e1; padding:8px;">Stores</td>
+<td style="border:1px solid #cbd5e1; padding:8px;">Elements</td>
+<td style="border:1px solid #cbd5e1; padding:8px;">Unique elements</td>
+<td style="border:1px solid #cbd5e1; padding:8px;">Key-value pairs</td>
+</tr>
+<tr>
+<td style="border:1px solid #cbd5e1; padding:8px;">Duplicates</td>
+<td style="border:1px solid #cbd5e1; padding:8px;">Allowed</td>
+<td style="border:1px solid #cbd5e1; padding:8px;">Not allowed</td>
+<td style="border:1px solid #cbd5e1; padding:8px;">Keys not allowed; values allowed</td>
+</tr>
+<tr>
+<td style="border:1px solid #cbd5e1; padding:8px;">Access</td>
+<td style="border:1px solid #cbd5e1; padding:8px;">By index</td>
+<td style="border:1px solid #cbd5e1; padding:8px;">By element/iterator</td>
+<td style="border:1px solid #cbd5e1; padding:8px;">By key</td>
+</tr>
+<tr>
+<td style="border:1px solid #cbd5e1; padding:8px;">Order</td>
+<td style="border:1px solid #cbd5e1; padding:8px;">Insertion/index order</td>
+<td style="border:1px solid #cbd5e1; padding:8px;">Implementation dependent</td>
+<td style="border:1px solid #cbd5e1; padding:8px;">Implementation dependent</td>
+</tr>
+<tr>
+<td style="border:1px solid #cbd5e1; padding:8px;">Examples</td>
+<td style="border:1px solid #cbd5e1; padding:8px;">ArrayList, LinkedList</td>
+<td style="border:1px solid #cbd5e1; padding:8px;">HashSet, LinkedHashSet, TreeSet</td>
+<td style="border:1px solid #cbd5e1; padding:8px;">HashMap, LinkedHashMap, TreeMap</td>
+</tr>
+</table>`
+                },
+                {
+                    text1: `
+<b>Implementation Selection Guide</b>
+
+<b>Choose ArrayList when:</b>
+• You need fast random access.
+• Items are mainly read or appended.
+• Index position is required.
+
+<b>Choose LinkedList when:</b>
+• Insertions/removals happen frequently at both ends.
+• Iteration and sequential access are more important than random access.
+• You need Queue or Deque operations.
+
+<b>Choose HashSet when:</b>
+• Duplicates must be eliminated.
+• Fast contains/add/remove operations are required.
+• No order is needed.
+
+<b>Choose LinkedHashSet when:</b>
+• Uniqueness and insertion order are both required.
+
+<b>Choose TreeSet when:</b>
+• Elements must remain sorted.
+
+<b>Choose HashMap when:</b>
+• Fast key-based lookup is required.
+• Key order is not required.
+
+<b>Choose LinkedHashMap when:</b>
+• Key insertion order or access order is required.
+
+<b>Choose TreeMap when:</b>
+• Keys must remain sorted.
+
+<b>Interview Tip:</b> Always explain the trade-off. For example, "I use ArrayList because it gives O(1) indexed access and my application mainly searches and appends records."`
+                }
+            ]
+        },
+        {
+            id: 1,
             section: "Data Structures and Algorithms",
             title: "Pagination",
             note: [
@@ -5575,8 +5777,194 @@ error: call to this must be first statement in constructor super(); `,
             title: "super Keyword",
             note: [
                 {
-                    text1: ``,
-                    code1: ``
+                interview: `<b>Interview answer:</b> The <code>super</code> keyword refers to the immediate parent (superclass) of a subclass. It has three main uses: <code>super()</code> calls a parent constructor, <code>super.member</code> accesses a hidden parent field, and <code>super.method()</code> calls a parent method even when it is overridden.
+<br/><br/><b>Important points:</b>
+<br/>• Java automatically inserts <code>super()</code> as the first statement of a constructor if it is not written.
+<br/>• <code>super()</code> must be the first statement and cannot be combined in the same constructor with <code>this()</code>.
+<br/>• <code>super</code> refers only to the immediate parent, not a grandparent shortcut.
+<br/>• <code>super</code> cannot be used in static context.
+<br/>• Private parent members cannot be accessed with <code>super</code> because they are not inherited.
+<br/>• <code>super</code> is mainly used for constructor reuse and adding child behavior while still calling parent behavior.`,
+                	definition: `<b>super Keyword</b>
+<br/>In Java, <code>super</code> is a reference keyword that refers to the immediate parent class object.
+<br/><br/>It is used to:
+<br/>1. Call a parent constructor using <code>super(...)</code>.
+<br/>2. Access a parent variable using <code>super.variableName</code>.
+<br/>3. Call a parent method using <code>super.methodName(...)</code>.`,
+                    text1: `<b>1. Why do we use super?</b>
+A child class inherits functionality from a parent class. Sometimes the child also needs to:
+<br/>• initialize parent fields;
+<br/>• access a parent field hidden by a child field;
+<br/>• call a parent method before or after adding child behavior.
+
+<b>2. super() - Call Parent Constructor</b>
+<pre style='white-space:pre;overflow-x:auto;max-width:100%;padding:12px;background:#f1f5f9;border-radius:8px;'>
+class Employee {
+    Employee(String name) {
+        System.out.println("Employee constructor: " + name);
+    }
+}
+
+class Manager extends Employee {
+    Manager(String name) {
+        super(name); // calls Employee(String name)
+    }
+}
+</pre>
+
+When <code>Manager</code> is created, Java must also construct the parent <code>Employee</code> first. A parent constructor call is placed at the beginning of the child constructor.
+
+<b>Rules for super():</b>
+<br/>• It must be the first executable statement in the constructor.
+<br/>• It can call only the immediate parent constructor.
+<br/>• A constructor cannot use both <code>super()</code> and <code>this()</code>.
+<br/>• If no <code>super(...)</code> is written, Java automatically calls <code>super()</code>, the parent no-argument constructor.
+
+<b>Example of automatic super():</b>
+<pre style='white-space:pre;overflow-x:auto;max-width:100%;padding:12px;background:#f1f5f9;border-radius:8px;'>
+class Parent {
+    Parent() {
+        System.out.println("Parent constructor");
+    }
+}
+
+class Child extends Parent {
+    Child() {
+        // Java inserts super(); as the first statement
+        System.out.println("Child constructor");
+    }
+}
+</pre>
+
+<b>3. super.variable - Access Hidden Parent Field</b>
+A child field can have the same name as a parent field. <code>super</code> explicitly accesses the parent field.
+
+<pre style='white-space:pre;overflow-x:auto;max-width:100%;padding:12px;background:#f1f5f9;border-radius:8px;'>
+class Person {
+    String name = "Parent Name";
+}
+
+class Employee extends Person {
+    String name = "Employee Name";
+
+    void printNames() {
+        System.out.println(name);       // Employee field
+        System.out.println(super.name); // Person field
+    }
+}
+</pre>
+
+<b>Interview caution:</b> Field hiding is allowed, but it can make code confusing. Many designs prefer private fields and getter methods rather than using two variables with the same name.
+
+<b>4. super.method() - Call Overridden Parent Method</b>
+When a child overrides a parent method, <code>super.method()</code> calls the parent implementation.
+
+<b>Real-time example:</b> Every payment type must perform validation, but each payment type also adds its own processing.
+
+<pre style='white-space:pre;overflow-x:auto;max-width:100%;padding:12px;background:#f1f5f9;border-radius:8px;'>
+class Payment {
+    void validate() {
+        System.out.println("Validating payment details");
+    }
+}
+
+class UpiPayment extends Payment {
+    @Override
+    void validate() {
+        super.validate(); // reuse parent validation
+        System.out.println("Validating UPI PIN");
+    }
+}
+</pre>
+
+<b>5. super Is Not for Static Context</b>
+<code>super</code> refers to an instance of the parent class. Therefore, it cannot be used in static methods or static blocks.
+
+<pre style='white-space:pre;overflow-x:auto;max-width:100%;padding:12px;background:#f1f5f9;border-radius:8px;'>
+class Parent {
+    void display() {
+        System.out.println("Parent");
+    }
+}
+
+class Child extends Parent {
+    static void invalidExample() {
+        // super.display(); // Compile error: cannot use super in static context
+    }
+}
+</pre>
+
+<b>6. super vs this</b>
+<div class='table-res' style='display:block;width:100%;max-width:100%;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;'>
+<table border='1' cellpadding='8' cellspacing='0' style='width:100%;min-width:520px;table-layout:auto;'>
+<thead><tr><th>Keyword</th><th>Refers to</th><th>Main Uses</th></tr></thead>
+<tbody>
+<tr><td><code>this</code></td><td>Current class object</td><td>Access current fields/methods or call another constructor</td></tr>
+<tr><td><code>super</code></td><td>Immediate parent class object</td><td>Call parent constructor, access hidden field, or call overridden method</td></tr>
+</tbody>
+</table></div>
+
+<b>Rules:</b>
+<br/>• <code>this()</code> calls a constructor of the current class.
+<br/>• <code>super()</code> calls a constructor of the parent class.
+<br/>• Both constructors calls must be the first statement.
+<br/>• <code>this()</code> and <code>super()</code> cannot appear together in the same constructor.
+
+<b>7. Real-Time Example: Employee and Manager</b>
+The parent employee sets a common employee ID and salary. The manager extends it and adds department information while reusing employee data.`,
+                    code1: `// --------------- Complete super keyword example ---------------
+class Employee {
+    String name;
+    double salary;
+
+    Employee(String name, double salary) {
+        this.name = name;
+        this.salary = salary;
+        System.out.println("Employee created");
+    }
+
+    void showDetails() {
+        System.out.println("Employee: " + name);
+        System.out.println("Salary: " + salary);
+    }
+}
+
+class Manager extends Employee {
+    String department;
+
+    Manager(String name, double salary, String department) {
+        super(name, salary); // 1. Call parent constructor
+        this.department = department;
+    }
+
+    @Override
+    void showDetails() {
+        super.showDetails(); // 2. Call parent method
+        System.out.println("Department: " + department);
+    }
+
+    void printParentName(String name) {
+        super.name = name; // 3. Access parent field
+        System.out.println("Manager name updated: " + super.name);
+    }
+}
+
+public class SuperKeywordExample {
+    public static void main(String[] args) {
+        Manager manager =
+                new Manager("Anand", 75000, "Engineering");
+
+        manager.showDetails();
+        manager.printParentName("Anand Kumar");
+    }
+}
+
+// Output:
+// Employee created
+// Employee: Anand
+// Salary: 75000.0
+// Department: Engineering
+// Manager name updated: Anand Kumar`
                 }
             ]
         },
@@ -5585,10 +5973,199 @@ error: call to this must be first statement in constructor super(); `,
             title: "Polymorphism",
             note: [
                 {
-                    text1: `Polymorphism means many forms. 
-A single object can refer to the super-class or sub-class depending on the reference type which is called 
-polymorphism.`,
-                    code1: ``
+                    interview: `<b>Interview answer:</b> Polymorphism means many forms. In Java, the same method call or variable reference can behave differently based on the actual object or based on the available method signature.
+<br/><br/><b>Compile-time polymorphism</b> is method overloading: the compiler selects a method based on method name, parameter types, count, and order.
+<br/><br/><b>Runtime polymorphism</b> is method overriding: the JVM selects the child implementation based on the actual object type, even if the reference variable is of parent type.
+<br/><br/><b>Example:</b>
+<pre style='white-space:pre;overflow-x:auto;max-width:100%;padding:12px;background:#f1f5f9;border-radius:8px;'>
+Payment payment = new CreditCardPayment();
+payment.process(); // executes CreditCardPayment.process()
+</pre>
+<br/>The reference type is <code>Payment</code>, but the actual runtime object is <code>CreditCardPayment</code>. This is called dynamic method dispatch.`,
+                    definition: `<b>Polymorphism</b>
+<br/>Polymorphism means "many forms". It allows one interface or parent reference to represent behavior from different child classes.
+<br/><br/><b>Java polymorphism is mainly classified as:</b>
+<br/>• Compile-time polymorphism: Method overloading
+<br/>• Runtime polymorphism: Method overriding
+<br/><br/>The reference type decides what can be checked and accessed at compile time. The actual object type decides which overridden method is executed at runtime.`,
+                    text1: `<b>1. What is Polymorphism?</b>
+Polymorphism means that one method call or variable can take multiple forms depending on the method signature or the actual object.
+
+<b>Real-time example:</b> An online payment system has a common <code>Payment</code> interface. The application can process a credit card, UPI payment, or cash-on-delivery payment through the same <code>process()</code> method. The specific payment implementation executes based on the selected object.
+
+<b>2. Types of Polymorphism in Java</b>
+<div class='table-res' style='display:block;width:100%;max-width:100%;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;'>
+<table border='1' cellpadding='8' cellspacing='0' style='width:100%;min-width:620px;table-layout:auto;'>
+<thead><tr><th>Type</th><th>Achieved by</th><th>Decision made by</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td>Compile-time / Static</td><td>Method overloading</td><td>Compiler</td><td><code>print(int)</code>, <code>print(String)</code></td></tr>
+<tr><td>Runtime / Dynamic</td><td>Method overriding</td><td>JVM at runtime</td><td>Parent reference, child method implementation</td></tr>
+</tbody>
+</table></div>
+
+<b>3. Compile-Time Polymorphism: Method Overloading</b>
+Overloading occurs when multiple methods have the same name but different parameter lists in the same class or inherited context.
+
+<b>Parameter difference can be:</b>
+<br/>• Number of parameters
+<br/>• Type of parameters
+<br/>• Order of parameter types
+
+<pre style='white-space:pre;overflow-x:auto;max-width:100%;padding:12px;background:#f1f5f9;border-radius:8px;'>
+class Calculator {
+    int add(int a, int b) {
+        return a + b;
+    }
+
+    double add(double a, double b) {
+        return a + b;
+    }
+
+    int add(int a, int b, int c) {
+        return a + b + c;
+    }
+}
+</pre>
+
+The compiler chooses <code>add</code> based on the arguments. Overloading is not based on return type alone.
+
+<b>4. Runtime Polymorphism: Method Overriding</b>
+Overriding occurs when a child class provides a new implementation for an inherited method.
+
+<pre style='white-space:pre;overflow-x:auto;max-width:100%;padding:12px;background:#f1f5f9;border-radius:8px;'>
+class Payment {
+    void process() {
+        System.out.println("Processing general payment");
+    }
+}
+
+class UpiPayment extends Payment {
+    @Override
+    void process() {
+        System.out.println("Processing UPI payment");
+    }
+}
+</pre>
+
+<pre style='white-space:pre;overflow-x:auto;max-width:100%;padding:12px;background:#f1f5f9;border-radius:8px;'>
+Payment payment = new UpiPayment();
+payment.process(); // Calls UpiPayment.process()
+</pre>
+
+Although the variable has type <code>Payment</code>, the object is a <code>UpiPayment</code>. The JVM executes the child implementation. This is <b>dynamic method dispatch</b>.
+
+<b>5. Upcasting and Downcasting</b>
+<br/><b>Upcasting:</b> Assigning a child object to a parent reference. It is implicit and supports polymorphism.
+<pre style='white-space:pre;overflow-x:auto;max-width:100%;padding:12px;background:#f1f5f9;border-radius:8px;'>
+Payment payment = new CreditCardPayment(); // upcasting
+</pre>
+
+<b>Downcasting:</b> Casting a parent reference back to a child type. It requires an explicit cast and should be guarded using <code>instanceof</code>.
+<pre style='white-space:pre;overflow-x:auto;max-width:100%;padding:12px;background:#f1f5f9;border-radius:8px;'>
+if (payment instanceof CreditCardPayment cardPayment) {
+    cardPayment.getCardNumber();
+}
+</pre>
+
+<b>Reference type vs Object type</b>
+<br/>• Reference type controls which methods and fields are available at compile time.
+<br/>• Object type determines which overridden method implementation is selected at runtime.
+
+<b>Example:</b>
+<pre style='white-space:pre;overflow-x:auto;max-width:100%;padding:12px;background:#f1f5f9;border-radius:8px;'>
+Payment payment = new UpiPayment();
+payment.process(); // available because Payment has process()
+                   // executed from UpiPayment
+
+// payment.verifyUpiPin(); // compile error if UpiPayment-only
+</pre>
+
+<b>6. Real-Time Example: Notification System</b>
+A notification service can send a message as email, SMS, or push notification. The caller uses one <code>send()</code> method, while each child implementation performs a different action.
+
+<b>7. Benefits of Polymorphism</b>
+<br/>• Reduces conditional logic.
+<br/>• Makes code extensible.
+<br/>• Allows child-specific behavior behind a common interface.
+<br/>• Supports loose coupling and easier testing.
+
+<b>8. Method Overloading vs Overriding</b>
+<div class='table-res' style='display:block;width:100%;max-width:100%;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;'>
+<table border='1' cellpadding='8' cellspacing='0' style='width:100%;min-width:620px;table-layout:auto;'>
+<thead><tr><th>Feature</th><th>Overloading</th><th>Overriding</th></tr></thead>
+<tbody>
+<tr><td>Where</td><td>Same class or inherited context</td><td>Parent/child classes</td></tr>
+<tr><td>Parameters</td><td>Must differ</td><td>Must be the same</td></tr>
+<tr><td>Return type</td><td>May differ, but cannot be the only difference</td><td>Covariant return may be used</td></tr>
+<tr><td>Binding</td><td>Compile time</td><td>Runtime</td></tr>
+<tr><td>Inheritance required</td><td>No</td><td>Yes</td></tr>
+</tbody>
+</table></div>
+
+<b>9. Important Interview Points</b>
+<br/>• Static and private methods cannot be overridden.
+<br/>• Final methods cannot be overridden.
+<br/>• Constructors are not polymorphic.
+<br/>• Fields are not dynamically dispatched; they follow reference-type access rules.
+<br/>• Use <code>@Override</code> to let the compiler verify a correct override.
+<br/>• Polymorphism does not mean every object is converted or cloned; it means behavior is selected through an interface or parent reference.`,
+                    code1: `// --------------- Complete Polymorphism Example ---------------
+class Payment {
+    void process() {
+        System.out.println("Processing general payment");
+    }
+}
+
+class UpiPayment extends Payment {
+    @Override
+    void process() {
+        System.out.println("Processing UPI payment");
+    }
+}
+
+class CreditCardPayment extends Payment {
+    @Override
+    void process() {
+        System.out.println("Processing credit card payment");
+    }
+}
+
+class PaymentService {
+
+    // Compile-time polymorphism: method overloading
+    void validate(int otp) {
+        System.out.println("Validating numeric OTP: " + otp);
+    }
+
+    void validate(String upiPin) {
+        System.out.println("Validating UPI PIN");
+    }
+}
+
+public class PolymorphismExample {
+    public static void main(String[] args) {
+
+        // Runtime polymorphism
+        Payment payment;
+
+        payment = new UpiPayment();
+        payment.process(); // UPI implementation
+
+        payment = new CreditCardPayment();
+        payment.process(); // Credit card implementation
+
+        // Compile-time polymorphism
+        PaymentService service = new PaymentService();
+        service.validate(123456);
+        service.validate("1234");
+    }
+}
+
+// Output:
+// Processing UPI payment
+// Processing credit card payment
+// Validating numeric OTP: 123456
+// Validating UPI PIN`
                 }
             ]
         },
@@ -6740,9 +7317,437 @@ public class MultithreadingExample {
 // Writing audit record on audit-worker
 // Completed ORD-1042
 // All work finished on main`
+                },
+                {
+                    interview: `<b>Interview answer:</b> A lambda expression is not a new way of creating a Thread object. It is a shorter implementation of a functional interface such as <b>Runnable</b>. Example: <code>new Thread(() -&gt; processOrder()).start()</code> creates a Thread and passes a Runnable task to it. For production applications, I normally use <b>ExecutorService</b> instead of creating every Thread manually because a thread pool reuses threads and controls resource usage. <b>Virtual threads</b>, available from Java 21, are lightweight threads for tasks that spend much of their time waiting for I/O. They improve the scalability of blocking applications, but they do not make CPU-heavy code faster by themselves.`,
+                    definition: `<b>Additional ways to run a task in Java</b>
+<br/><b>3. Lambda with Runnable:</b> Use lambda syntax for a short task because <code>Runnable</code> is a functional interface with one abstract method: <code>void run()</code>.
+<br/><b>4. ExecutorService:</b> Submit tasks to a managed thread pool. The executor creates and reuses worker threads and separates task submission from thread management.
+<br/><b>5. Virtual threads:</b> Lightweight threads introduced as a stable feature in Java 21. They are useful for high-concurrency, I/O-heavy workloads and are usually created through <code>Executors.newVirtualThreadPerTaskExecutor()</code> or <code>Thread.ofVirtual().start(...)</code>.`,
+                    text1: `<b>3. Lambda expression with Runnable</b>
+<code>Runnable</code> is a functional interface because it declares only one abstract method:
+<br/><code>void run()</code>
+
+A lambda supplies the implementation of <code>run()</code>. It does not replace <code>Thread</code>; it is passed to a <code>Thread</code> constructor or an executor.
+
+<br/><b>Real-time example:</b> Send a payment-confirmation email after an order is placed.
+<pre style='white-space:pre;overflow-x:auto;max-width:100%;padding:12px;background:#f1f5f9;border-radius:8px;'>
+Runnable confirmationTask = () -> {
+    System.out.println("Sending email...");
+};
+
+Thread emailThread = new Thread(confirmationTask, "email-worker");
+emailThread.start();
+
+// Short form
+new Thread(() -> System.out.println("Email sent"), "email-worker").start();
+</pre>
+
+<b>When to use:</b> A small, one-time task where creating a named Runnable class would add unnecessary code.
+<b>When not to use:</b> Do not create unbounded platform threads manually for hundreds of short tasks. Use a thread pool instead.
+
+<br/><b>4. ExecutorService (thread pool)</b>
+An <code>ExecutorService</code> manages worker threads for you. Submit <code>Runnable</code> work with <code>execute()</code> or <code>submit()</code>. Use <code>shutdown()</code> and <code>awaitTermination()</code> during application shutdown.
+
+<br/><b>Real-time example:</b> Process 1,000 order records using at most four worker threads.
+
+<br/><b>Important methods:</b>
+• <code>execute(Runnable)</code>: submits work; it does not return a result.
+• <code>submit(Runnable)</code>: returns a <code>Future&lt;?&gt;</code>.
+• <code>submit(Callable&lt;T&gt;)</code>: executes work that returns a value and may throw a checked exception.
+• <code>shutdown()</code>: stops accepting new tasks and finishes submitted tasks.
+• <code>shutdownNow()</code>: attempts to stop active tasks and returns queued tasks.
+
+<b>Common pool choices:</b>
+• <code>Executors.newFixedThreadPool(n)</code>: fixed number of reusable platform threads.
+• <code>Executors.newCachedThreadPool()</code>: creates threads as needed and reuses idle threads.
+• <code>Executors.newVirtualThreadPerTaskExecutor()</code>: creates a virtual thread for each submitted task (Java 21+).
+• <code>Executors.newScheduledThreadPool(n)</code>: schedules delayed or periodic tasks.
+
+For production systems, prefer <code>ThreadPoolExecutor</code> or a framework-managed executor when custom queue size and rejection policy are important.
+
+<br/><b>5. Virtual threads (Java 21)</b>
+Virtual threads are lightweight threads managed by the JDK rather than by the operating system. They are designed for applications with many concurrent blocking operations, such as database calls, REST calls, file operations, and message broker requests.
+
+<br/><b>They are not: </b>
+• a replacement for every platform thread;
+• automatically faster for CPU-heavy calculations;
+• a reason to remove synchronization or ignore thread safety.
+
+<b>Real-time example:</b> A payment service receives 10,000 concurrent requests. It can create many virtual threads, and each request can wait for an external API without permanently holding a large platform-thread pool.
+
+<br/><b>Creating virtual threads:</b>
+<pre style='white-space:pre;overflow-x:auto;max-width:100%;padding:12px;background:#f1f5f9;border-radius:8px;'>
+// Java 21+
+Thread virtual = Thread.ofVirtual()
+        .name("payment-request")
+        .start(() -> callPaymentGateway());
+
+virtual.join();
+</pre>
+
+<b>Platform Thread vs Virtual Thread</b>
+<br/>• Platform threads are common OS threads and are more expensive to create.
+<br/>• Virtual threads are cheaper and are designed for very high concurrency.
+<br/>• Platform threads are generally better represented as a bounded pool.
+<br/>• Virtual threads work well for blocking I/O when a task waits often.
+<br/>• Use profiling and load testing before selecting a model.`,
+                    code1: `// Requires Java 21 or later for virtual-thread APIs
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.Callable;
+
+public class ThreadCreationMethods {
+    public static void main(String[] args) throws Exception {
+
+        // --------------- 3: Lambda expression implements Runnable ---------------
+        Thread lambdaWorker = new Thread(() -> {
+            System.out.println("Lambda task on "
+                    + Thread.currentThread());
+        }, "lambda-worker");
+        lambdaWorker.start();
+        lambdaWorker.join();
+
+        // --------------- 4: ExecutorService thread pool ---------------
+        ExecutorService platformPool =
+                Executors.newFixedThreadPool(2);
+
+        for (int order = 1; order &lt;= 5; order++) {
+            final int orderNumber = order;
+
+            platformPool.submit(() -> {
+                System.out.println("Processing order " + orderNumber
+                        + " on " + Thread.currentThread().getName());
+                try {
+                    Thread.sleep(200);
+                } catch (InterruptedException exception) {
+                    Thread.currentThread().interrupt();
+                }
+            });
+        }
+
+        platformPool.shutdown();
+        while (!platformPool.isTerminated()) {
+            platformPool.awaitTermination(1, java.util.concurrent.TimeUnit.SECONDS);
+        }
+
+        // Callable returns a value, unlike Runnable
+        ExecutorService resultPool =
+                Executors.newSingleThreadExecutor();
+
+        Callable&lt;Integer&gt; calculateTax = () -> 2500 * 18 / 100;
+        Future&lt;Integer&gt; taxFuture = resultPool.submit(calculateTax);
+
+        System.out.println("Calculated tax: " + taxFuture.get());
+        resultPool.shutdown();
+
+        // --------------- 5: Virtual threads in Java 21+ ---------------
+        try (ExecutorService virtualPool =
+                     Executors.newVirtualThreadPerTaskExecutor()) {
+
+            for (int request = 1; request &lt;= 10000; request++) {
+                final int requestNumber = request;
+
+                virtualPool.submit(() -> {
+                    // In a real app: call a database or REST API here.
+                    // Virtual threads give this blocking call better scalability.
+                    System.out.println("Request " + requestNumber
+                            + " on " + Thread.currentThread());
+                });
+            }
+        } // shutdown and wait for submitted virtual tasks
+
+        // Direct virtual-thread creation
+        Thread paymentThread = Thread.ofVirtual()
+                .name("payment-worker")
+                .start(() -> System.out.println(
+                        "Calling payment gateway on "
+                                + Thread.currentThread()));
+
+        paymentThread.join();
+    }
+}`
+                },
+                {
+                    interview: `<b>Interview answer:</b> A worker thread is a thread that executes submitted background or application work instead of running the main entry-point method. In a manually created thread, the worker receives a <code>Runnable</code> task and runs it through <code>start()</code>. In an application server or thread pool, a pool of worker threads repeatedly takes tasks from a queue, executes them, and becomes available for the next task.
+<br/><br/>A worker thread is not a special Java class. It is a <code>Thread</code> or virtual thread used for a work role. <code>Thread.currentThread().getName()</code> identifies the worker currently executing a task.
+<br/><br/>The main thread does not automatically wait for a worker thread unless <code>join()</code>, <code>Future.get()</code>, or another synchronization mechanism is used.`,
+                    definition: `<b>What is a Worker Thread?</b>
+<br/>A worker thread is a background execution thread that performs a specific task while the main thread or other application threads continue doing their work.
+<br/><br/>The term "worker" describes the thread's role, not a separate Java API. A normal Java thread becomes a worker thread when it is assigned work such as payment processing, email sending, inventory update, file processing, or database access.`,
+                    text1: `<b>1. Worker Thread in Simple Words</b>
+The main thread starts the application and begins <code>main()</code>. A worker thread handles background or parallel work, such as:
+<br/>• Processing an order
+<br/>• Sending an email
+<br/>• Uploading a file
+<br/>• Calling a database or external API
+<br/>• Performing a CPU-heavy calculation
+
+<b>Real-world example: Online Shopping Application</b>
+<div class='table-res' style='display:block;width:100%;max-width:100%;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;'>
+<table border='1' cellpadding='8' cellspacing='0' style='width:100%;min-width:520px;table-layout:auto;'>
+<thead><tr><th>Thread</th><th>Responsibility</th></tr></thead>
+<tbody>
+<tr><td>Main thread</td><td>Starts the application and handles <code>main()</code> or the initial request</td></tr>
+<tr><td>Worker thread 1</td><td>Processes payment</td></tr>
+<tr><td>Worker thread 2</td><td>Sends order confirmation email</td></tr>
+<tr><td>Worker thread 3</td><td>Updates inventory</td></tr>
+</tbody>
+</table></div>
+
+<b>2. Main Thread vs Worker Thread</b>
+<div class='table-res' style='display:block;width:100%;max-width:100%;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;'>
+<table border='1' cellpadding='8' cellspacing='0' style='width:100%;min-width:520px;table-layout:auto;'>
+<thead><tr><th>Feature</th><th>Main Thread</th><th>Worker Thread</th></tr></thead>
+<tbody>
+<tr><td>Creation</td><td>Created automatically by the JVM for the application entry point</td><td>Created manually or by an executor/thread pool</td></tr>
+<tr><td>Starting code</td><td>Executes <code>main()</code> or the framework entry code</td><td>Executes a <code>Runnable</code>, <code>Callable</code>, or task callback</td></tr>
+<tr><td>Purpose</td><td>Starts and controls application flow</td><td>Performs background or parallel work</td></tr>
+<tr><td>Waiting</td><td>Main may finish before an unnamed worker finishes</td><td>A worker may be joined or its <code>Future</code> may be queried</td></tr>
+</tbody>
+</table></div>
+
+<b>Important:</b> The main thread may start workers and finish first. Worker output and main output are not guaranteed to appear in the exact order you expect because thread scheduling is dynamic.
+
+<b>3. Manually Created Worker Thread</b>
+<pre style='white-space:pre;overflow-x:auto;max-width:100%;padding:12px;background:#f1f5f9;border-radius:8px;'>
+Thread worker = new Thread(() -> {
+    System.out.println("Worker started: "
+            + Thread.currentThread().getName());
+}, "payment-worker");
+
+worker.start(); // starts the worker thread
+
+// Optional: make the calling thread wait for this worker
+worker.join();
+</pre>
+
+<b>In this example:</b>
+<br/>• <code>payment-worker</code> is the name of the worker thread.
+<br/>• The lambda is the task implemented by <code>Runnable.run()</code>.
+<br/>• <code>start()</code> schedules the worker.
+<br/>• <code>join()</code> makes the caller wait for worker completion.
+
+<b>4. Worker Threads Using ExecutorService</b>
+In real applications, creating a new thread for every task can consume too many resources. An <code>ExecutorService</code> maintains a pool of reusable worker threads.
+
+<br/><b>Example:</b>
+<pre style='white-space:pre;overflow-x:auto;max-width:100%;padding:12px;background:#f1f5f9;border-radius:8px;'>
+ExecutorService executor =
+        Executors.newFixedThreadPool(3);
+
+executor.submit(() -> processPayment());
+executor.submit(() -> sendEmail());
+executor.submit(() -> updateInventory());
+
+executor.shutdown();
+</pre>
+
+<b>How a fixed thread pool works:</b>
+<br/>• Three worker threads are created.
+<br/>• Tasks are placed in an internal queue.
+<br/>• Idle workers take queued tasks.
+<br/>• Workers are reused instead of recreated for every task.
+<br/>• <code>shutdown()</code> stops accepting new tasks and allows submitted tasks to finish.
+
+<b>5. Worker Thread vs Thread Pool</b>
+<br/>• A worker thread is one execution thread.
+<br/>• A thread pool is a collection that manages multiple reusable worker threads.
+<br/>• The pool owns and reuses workers.
+<br/>• You submit work to the pool rather than creating a thread for every task.
+
+<b>6. Thread-Safety Reminder</b>
+Worker threads share the application's memory. If they update the same mutable variable, use synchronization, an atomic class, immutable data, or a concurrent collection. Otherwise, a race condition or lost update can occur.`,
+                    code1: `import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+public class WorkerThreadExample {
+
+    public static void main(String[] args) throws InterruptedException {
+        System.out.println("Main thread started: "
+                + Thread.currentThread().getName());
+
+        // ---------- Manual worker thread ----------
+        Thread paymentWorker = new Thread(() -> {
+            System.out.println("Processing payment on "
+                    + Thread.currentThread().getName());
+
+            try {
+                Thread.sleep(200);
+            } catch (InterruptedException exception) {
+                Thread.currentThread().interrupt();
+            }
+
+            System.out.println("Payment completed");
+        }, "payment-worker");
+
+        paymentWorker.start();
+
+        // ---------- Worker thread pool ----------
+        ExecutorService executor =
+                Executors.newFixedThreadPool(3);
+
+        for (int taskId = 1; taskId &lt;= 5; taskId++) {
+            int id = taskId;
+
+            executor.submit(() -> {
+                System.out.println(
+                        "Task " + id + " running on "
+                                + Thread.currentThread().getName()
+                );
+            });
+        }
+
+        executor.shutdown();
+
+        // Wait for the pool's submitted tasks to finish.
+        while (!executor.isTerminated()) {
+            executor.awaitTermination(
+                    1, java.util.concurrent.TimeUnit.SECONDS);
+        }
+
+        // Optional: wait for the separately started payment worker.
+        paymentWorker.join();
+
+        System.out.println("Main thread completed");
+    }
+}
+
+// Output order may vary because threads run concurrently.
+// Main thread started: main
+// Processing payment on payment-worker
+// Task 1 running on pool-1-thread-1
+// Task 2 running on pool-1-thread-2
+// Task 3 running on pool-1-thread-3
+// Task 4 running on pool-1-thread-1
+// Task 5 running on pool-1-thread-2
+// Payment completed
+// Main thread completed`
                 }
             ]
-        }, {
+        }, 
+                {
+            id: 1,
+            title: "Thread importand interview quesiotns",
+            note: [  
+                {
+                interview: `<b>Quick Interview Answers</b>
+<br/><br/><b>Q1. What is a worker thread?</b>
+<br/>A worker thread is a thread that executes submitted application or background work.
+<br/><br/><b>Q2. Can multiple worker threads execute simultaneously?</b>
+<br/>Yes, if the JVM schedules them on available CPU cores. Concurrency is always possible; true parallelism depends on available cores and the workload.
+<br/><br/><b>Q3. What is a thread pool?</b>
+<br/>A thread pool is a managed collection of reusable worker threads that execute submitted tasks.
+<br/><br/><b>Q4. Worker thread vs thread pool?</b>
+<br/>A worker thread executes work. A thread pool creates, manages, reuses, and limits worker threads.
+<br/><br/><b>Q5. Is a worker thread always a daemon thread?</b>
+<br/>No. Worker threads can be daemon or non-daemon threads. By default, threads created by most executor configurations are non-daemon. The thread class/creation API determines daemon status.
+<br/><br/><b>Q6. Difference between start() and run()?</b>
+<br/><code>start()</code> asks the JVM to start a new thread and then invokes <code>run()</code>. Calling <code>run()</code> directly executes it on the current thread and does not create a new thread.`,
+                	definition: `<b>Important Java Thread Interview Questions</b>
+<br/>These questions cover thread creation, lifecycle, synchronization, thread pools, executors, and virtual threads. Explain the concept, give a short real-time example, and mention when to use each approach.`,
+                    text1: `<b>Q1. What is a worker thread?</b>
+A worker thread performs assigned tasks, normally outside the main entry-point thread. For example, a background worker can process a payment or send an email.
+
+<b>Q2. Can multiple worker threads execute simultaneously?</b>
+Yes. Multiple worker threads can make progress concurrently. If the machine has multiple CPU cores, separate tasks can execute in parallel.
+
+<b>Q3. What is a thread pool?</b>
+A thread pool is a collection of reusable worker threads. Tasks are submitted to the pool and executed by available workers. It avoids creating a new platform thread for every task.
+
+<b>Q4. What is the difference between a worker thread and a thread pool?</b>
+• Worker thread: executes a task.
+• Thread pool: manages and reuses a set of worker threads.
+
+<b>Q5. Are worker threads always background/daemon threads?</b>
+No. "Worker" describes the assigned role, while "daemon" describes JVM shutdown behavior. Worker threads can be daemon or non-daemon.
+
+<b>Q6. Difference between start() and run()?</b>
+• <code>start()</code> starts a new thread and internally invokes <code>run()</code>.
+• Calling <code>run()</code> directly executes the method on the calling thread.
+
+<b>Q7. Why is implementing Runnable preferred over extending Thread?</b>
+Because Java supports only single inheritance and <code>Runnable</code> separates task logic from thread control. It also works with <code>ExecutorService</code>, which is difficult to use cleanly with a Thread subclass.
+
+<b>Q8. What is the difference between Runnable and Callable?</b>
+• <code>Runnable.run()</code> returns no result and cannot throw a checked exception.
+• <code>Callable.call()</code> returns a value and may throw a checked exception.
+• <code>ExecutorService.submit()</code> returns a <code>Future</code> for a <code>Callable</code>.
+
+<b>Q9. What is a Future?</b>
+A <code>Future</code> represents the result of an asynchronous task. It can report whether the task is completed and retrieve the result using <code>get()</code>. <code>get()</code> blocks until the result is available.
+
+<b>Q10. What is the difference between synchronized and volatile?</b>
+• <code>volatile</code> ensures visibility of a variable but does not provide compound-operation atomicity.
+• <code>synchronized</code> provides mutual exclusion and visibility for a critical section.
+• For <code>count++</code>, use <code>synchronized</code>, <code>AtomicInteger</code>, or a lock; <code>volatile</code> alone is not sufficient.
+
+<b>Q11. What is a race condition?</b>
+A race condition occurs when multiple threads access shared mutable data and the result depends on the timing of operations. Protect shared state with synchronization or atomic/thread-safe abstractions.
+
+<b>Q12. What is the difference between wait(), sleep(), and join()?</b>
+• <code>sleep()</code>: pauses the current thread for a specified time and does not release monitors.
+• <code>wait()</code>: an Object method used in synchronization to release the monitor and wait for notification.
+• <code>join()</code>: makes the calling thread wait until another thread terminates or the timeout expires.
+
+<b>Q13. What happens if you call start() twice on the same Thread?</b>
+It throws <code>IllegalThreadStateException</code>. A Thread object can be started only once.
+
+<b>Q14. What is a deadlock?</b>
+A deadlock occurs when two or more threads wait forever because each thread holds a resource another thread needs. Example: Thread A holds lock 1 and waits for lock 2; Thread B holds lock 2 and waits for lock 1.
+
+<b>Q15. What is the benefit of ExecutorService over manually created threads?</b>
+It reuses worker threads, limits resource usage, queues work, supports cancellation and returned results, and provides controlled shutdown.
+
+<b>Q16. What is the difference between shutdown() and shutdownNow()?</b>
+• <code>shutdown()</code> stops accepting new tasks while existing and queued tasks continue.
+• <code>shutdownNow()</code> attempts to interrupt running tasks and returns queued tasks.
+
+<b>Q17. What are virtual threads?</b>
+Virtual threads are lightweight JDK-managed threads introduced as a stable Java 21 feature. They are useful for high-concurrency, blocking I/O applications, not for every CPU-heavy task.
+
+<b>Q18. Why are virtual threads not a replacement for every thread pool?</b>
+They scale blocking I/O well, but CPU-bound work still depends on available CPU cores. Bounded thread pools, virtual threads, and platform thread models should be selected based on workload and measured load-test results.`,
+                    code1: `// --------------- Interview answers with runnable code ---------------
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+
+public class ThreadInterviewDemo {
+    public static void main(String[] args) throws Exception {
+
+        // Worker thread and start() vs run()
+        Thread worker = new Thread(() -> {
+            System.out.println("Worker: "
+                    + Thread.currentThread().getName());
+        }, "payment-worker");
+
+        worker.start(); // Creates and starts a worker thread
+        worker.join();  // Caller waits for the worker
+
+        // Runnable has no return value
+        ExecutorService pool =
+                Executors.newFixedThreadPool(2);
+
+        pool.execute(() ->
+                System.out.println("Runnable task executed"));
+
+        // Callable returns a value
+        Callable&lt;Integer&gt; calculateTax = () -> 2500 * 18 / 100;
+        Future&lt;Integer&gt; taxFuture =
+                pool.submit(calculateTax);
+
+        System.out.println("Tax: " + taxFuture.get());
+
+        pool.shutdown();
+    }
+}`
+                }
+            ]
+        },
+        {
             id: 1,
             title: "race condition",
             note: [
