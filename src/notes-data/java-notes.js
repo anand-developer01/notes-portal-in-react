@@ -540,9 +540,9 @@ static int maxDepth(TreeNode root) {
     return 1 + Math.max(maxDepth(root.left), maxDepth(root.right));
 }`, [`maxDepth(root of 1 -> children 2,3) -> 2`, `maxDepth(null) -> 0`]
     ]].map(([title, prompt, task, approach, solution, examples]) => ({
-        interview: `<b>${title}</b><br>${prompt}`,
+        interview: `<b>${title}</b>${prompt}`,
         definition: `<b>Task:</b> ${task}`,
-        text1: `<b>${title}</b><br><b>Approach:</b> ${approach}`,
+        text1: `<b>${title}</b><b>Approach:</b> ${approach}`,
         code1: `${solution}
 
 // --------------- Ex1 : ---------------
@@ -2277,41 +2277,41 @@ SCP      -> Java Heap
             note: [
                 {
                     definition: `<b>No. concat() never changes the original String.</b> In Java, <b>String is immutable</b>, so once a String object is created its content cannot be modified. <b>concat(String str)</b> creates and returns a <b>new String object</b> (original + str) and leaves the original object untouched. If you do not store the returned value, the result is lost.`,
-                    text1: `<b>Interview Definition :</b><br>
-<b>public String concat(String str)</b> appends the specified string to the end of the current string and <b>returns a new String</b>. The current object (this) is never modified.<br><br>
+                    text1: `<b>Interview Definition :</b>
+<b>public String concat(String str)</b> appends the specified string to the end of the current string and <b>returns a new String</b>. The current object (this) is never modified.
 
-<b>Why is String immutable? (Most asked follow-up)</b><br>
-1. <b>String Pool (security + memory) :</b> many references can share one pooled literal safely. If it was mutable, changing it through one reference would affect all the others.<br>
-2. <b>Security :</b> Strings are used for DB URLs, usernames, passwords and file paths, and they must not change after validation.<br>
-3. <b>Thread safety :</b> immutable objects are automatically thread-safe.<br>
-4. <b>hashCode caching :</b> the hash is calculated once and cached, so String is a very fast HashMap key.<br>
-5. <b>Class loading :</b> class names are passed as Strings, and they must be safe from modification.<br><br>
+<b>Why is String immutable? (Most asked follow-up)</b>
+1. <b>String Pool (security + memory) :</b> many references can share one pooled literal safely. If it was mutable, changing it through one reference would affect all the others.
+2. <b>Security :</b> Strings are used for DB URLs, usernames, passwords and file paths, and they must not change after validation.
+3. <b>Thread safety :</b> immutable objects are automatically thread-safe.
+4. <b>hashCode caching :</b> the hash is calculated once and cached, so String is a very fast HashMap key.
+5. <b>Class loading :</b> class names are passed as Strings, and they must be safe from modification.
 
-<b>Key Points of concat() :</b><br>
-1. <b>Return type is String</b>, so you must assign the result: <b>s = s.concat("x");</b><br>
-2. <b>Original object stays same</b>, and the new object is created in the <b>heap</b> (not in the String Pool).<br>
-3. <b>Special case :</b> if the argument is an <b>empty string ""</b>, concat() returns the <b>same object (this)</b> and no new object is created.<br>
-4. <b>concat(null)</b> throws <b>NullPointerException</b>.<br>
-5. <b>concat() accepts only String</b> (not int, char or Object), whereas <b>+</b> accepts anything.<br><br>
+<b>Key Points of concat() :</b>
+1. <b>Return type is String</b>, so you must assign the result: <b>s = s.concat("x");</b>
+2. <b>Original object stays same</b>, and the new object is created in the <b>heap</b> (not in the String Pool).
+3. <b>Special case :</b> if the argument is an <b>empty string ""</b>, concat() returns the <b>same object (this)</b> and no new object is created.
+4. <b>concat(null)</b> throws <b>NullPointerException</b>.
+5. <b>concat() accepts only String</b> (not int, char or Object), whereas <b>+</b> accepts anything.
 
-<b>concat() vs + operator vs StringBuilder.append() :</b><br>
-<b>concat()</b> : accepts only String, throws NPE for null, returns a new object, slightly faster for a single join of two strings.<br>
-<b>+ operator</b> : accepts any type, treats null as the text "null", the compiler converts it internally to StringBuilder, and compile-time constants are joined at compile time and stored in the pool.<br>
-<b>StringBuilder / StringBuffer append()</b> : <b>MUTABLE</b>, changes the same object, and is best inside loops. <b>StringBuffer</b> is thread-safe, <b>StringBuilder</b> is faster but not thread-safe.<br><br>
+<b>concat() vs + operator vs StringBuilder.append() :</b>
+<b>concat()</b> : accepts only String, throws NPE for null, returns a new object, slightly faster for a single join of two strings.
+<b>+ operator</b> : accepts any type, treats null as the text "null", the compiler converts it internally to StringBuilder, and compile-time constants are joined at compile time and stored in the pool.
+<b>StringBuilder / StringBuffer append()</b> : <b>MUTABLE</b>, changes the same object, and is best inside loops. <b>StringBuffer</b> is thread-safe, <b>StringBuilder</b> is faster but not thread-safe.
 
-<b>Real-time examples :</b><br>
-1. <b>Email generation :</b> username.concat("@gmail.com") gives a new string, and username remains the same.<br>
-2. <b>Greeting message :</b> "Hello ".concat(name) builds a message without touching the stored name.<br>
-3. <b>Building file path / URL :</b> baseUrl.concat("/api/users") returns a new URL, and baseUrl can be reused for other endpoints.<br>
-4. <b>Loop performance :</b> concat() or + inside a loop of 100000 iterations creates 100000 objects (slow, heavy GC). Use <b>StringBuilder</b> instead.<br><br>
+<b>Real-time examples :</b>
+1. <b>Email generation :</b> username.concat("@gmail.com") gives a new string, and username remains the same.
+2. <b>Greeting message :</b> "Hello ".concat(name) builds a message without touching the stored name.
+3. <b>Building file path / URL :</b> baseUrl.concat("/api/users") returns a new URL, and baseUrl can be reused for other endpoints.
+4. <b>Loop performance :</b> concat() or + inside a loop of 100000 iterations creates 100000 objects (slow, heavy GC). Use <b>StringBuilder</b> instead.
 
-<b>Common Interview Questions :</b><br>
-Q1. Does concat() modify the original string? <b>No, it returns a new String.</b><br>
-Q2. Why does s.concat("x"); alone print the old value? <b>The returned object is not assigned to any variable.</b><br>
-Q3. How many objects are created in String s = "Java".concat("World");? <b>3 objects in total</b>: "Java" (pool), "World" (pool) and the result "JavaWorld" (heap). Only the result is created by concat().<br>
-Q4. Is s1.concat("") == s1? <b>true</b>, because the same object is returned.<br>
-Q5. concat() vs +? <b>concat() works only with String and throws NPE on null, while + works with any type.</b><br>
-Q6. Which one for loops? <b>StringBuilder</b>.<br>
+<b>Common Interview Questions :</b>
+Q1. Does concat() modify the original string? <b>No, it returns a new String.</b>
+Q2. Why does s.concat("x"); alone print the old value? <b>The returned object is not assigned to any variable.</b>
+Q3. How many objects are created in String s = "Java".concat("World");? <b>3 objects in total</b>: "Java" (pool), "World" (pool) and the result "JavaWorld" (heap). Only the result is created by concat().
+Q4. Is s1.concat("") == s1? <b>true</b>, because the same object is returned.
+Q5. concat() vs +? <b>concat() works only with String and throws NPE on null, while + works with any type.</b>
+Q6. Which one for loops? <b>StringBuilder</b>.
 Q7. Is StringBuilder.append() mutating? <b>Yes, it changes the same object.</b>`,
                     code1: `// --------------- Ex1 : concat() does NOT change original string ---------------
 String s1 = "Java";
@@ -2978,27 +2978,110 @@ Examples:
             title: "What is Queue?",
             note: [
                 {
-                    text1: `A Queue is a collection used to store elements in <b>FIFO order (First In First Out)</b>.
-          
-          👉 Think like:
-Bank queue
-Ticket counter
-Printer queue
+                    interview: `In an interview, explain Queue as a <b>Collection interface</b> that represents waiting-line-style data and usually follows <b>FIFO - First In, First Out</b>. The first element inserted is normally the first element removed. Real-time examples include support tickets, printer jobs, customer service lines, and breadth-first search. Use <code>offer()</code> to insert, <code>peek()</code> to inspect the head without removing it, and <code>poll()</code> to remove the head. Important: <code>PriorityQueue</code> is also a Queue implementation, but it orders elements by priority instead of strict FIFO insertion order.`,
+                    definition: `<b>Queue</b> is a Java <b>Collection interface</b> that stores elements before processing them. A normal FIFO Queue inserts elements at the <b>tail</b> and removes them from the <b>head</b>. Queue does not guarantee a fixed implementation: <code>LinkedList</code> and <code>ArrayDeque</code> are common FIFO-style implementations, while <code>PriorityQueue</code> processes elements according to natural or custom priority.`,
+                    text1: `<b>What is Queue?</b>
+A <b>Queue</b> is used when elements must wait for processing in a particular order. In a normal FIFO Queue:
 
-First Come → First Serve`,
-                    code1: `//------------ Ex : 1 -------------
-          import java.util.*;
+<b>1.</b> <b>enqueue</b> means adding an element to the end of the queue.
+<b>2.</b> <b>dequeue</b> means removing an element from the beginning of the queue.
+<b>3.</b> The first element added is generally the first element processed.
+
+<b>Real-time examples:</b>
+<b>1.</b> Customers waiting at a bank counter.
+<b>2.</b> Support requests waiting for an agent.
+<b>3.</b> Print jobs sent to a printer.
+<b>4.</b> Tasks or messages waiting for execution.
+<b>5.</b> Breadth-First Search visiting nodes level by level.
+
+<b>Common Queue Methods</b>
+<table border="1" cellpadding="8" cellspacing="0">
+  <thead>
+    <tr><th>Method</th><th>Purpose</th><th>Behavior on Failure</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>add(element)</code></td><td>Add an element to the tail</td><td>Throws an exception if insertion is rejected</td></tr>
+    <tr><td><code>offer(element)</code></td><td>Add an element to the tail</td><td>Returns false instead of throwing for capacity-restricted queues</td></tr>
+    <tr><td><code>remove()</code></td><td>Remove and return the head</td><td>Throws NoSuchElementException when empty</td></tr>
+    <tr><td><code>poll()</code></td><td>Remove and return the head</td><td>Returns null when empty</td></tr>
+    <tr><td><code>element()</code></td><td>Read the head</td><td>Throws NoSuchElementException when empty</td></tr>
+    <tr><td><code>peek()</code></td><td>Read the head without removing it</td><td>Returns null when empty</td></tr>
+  </tbody>
+</table>
+
+<p><b>Best practice:</b> For bounded or concurrent queues, prefer <code>offer()</code>, <code>poll()</code>, and <code>peek()</code> because they provide safe failure behavior. <code>add()</code>, <code>remove()</code>, and <code>element()</code> throw exceptions in failure situations.</p>
+
+<b>FIFO Queue Example</b>
+<pre><code>Queue&lt;String&gt; supportRequests = new LinkedList&lt;&gt;();
+supportRequests.offer("Ticket-101");
+supportRequests.offer("Ticket-102");
+supportRequests.offer("Ticket-103");
+
+System.out.println(supportRequests.peek()); // Ticket-101
+System.out.println(supportRequests.poll()); // Ticket-101
+System.out.println(supportRequests);        // [Ticket-102, Ticket-103]</code></pre>
+
+<p><b>Interview distinction:</b> A Queue stores a collection of waiting elements, but a <code>PriorityQueue</code> does not strictly follow FIFO. It removes the element with the highest or lowest priority according to natural or custom ordering.</p>`,
+                    code1: `// -------------------- Real-Time Example: Printer Jobs --------------------
+import java.util.LinkedList;
+import java.util.Queue;
+
+class PrinterJob {
+    private final int jobId;
+    private final String documentName;
+
+    PrinterJob(int jobId, String documentName) {
+        this.jobId = jobId;
+        this.documentName = documentName;
+    }
+
+    @Override
+    public String toString() {
+        return "Job-" + jobId + ": " + documentName;
+    }
+}
 
 public class QueueExample {
     public static void main(String[] args) {
+        Queue<PrinterJob> printerQueue = new LinkedList<>();
 
-        Queue<String> queue = new LinkedList<>();
+        // add() and offer() both insert at the end (tail).
+        printerQueue.offer(new PrinterJob(101, "Salary-Report.pdf"));
+        printerQueue.offer(new PrinterJob(102, "Invoice.pdf"));
+        printerQueue.offer(new PrinterJob(103, "Project-Plan.pdf"));
 
-        queue.add("Anand");
-        queue.add("John");
-        queue.add("Priya");
+        // peek() inspects the next job without removing it.
+        System.out.println("Next job: " + printerQueue.peek());
 
-        System.out.println(queue);
+        // poll() removes and returns the first job.
+        while (!printerQueue.isEmpty()) {
+            PrinterJob processedJob = printerQueue.poll();
+            System.out.println("Printing " + processedJob);
+        }
+
+        // poll() safely returns null when the queue becomes empty.
+        System.out.println("Next job after completion: " + printerQueue.peek());
+
+        // -------------------- add(), remove(), and element() --------------------
+        Queue<String> tickets = new LinkedList<>();
+        tickets.add("Ticket-101");
+        tickets.add("Ticket-102");
+
+        System.out.println("Head: " + tickets.element()); // Ticket-101
+        System.out.println("Removed: " + tickets.remove()); // Ticket-101
+        System.out.println("Remaining: " + tickets); // [Ticket-102]
+
+        // Example of PriorityQueue: priority, not strict FIFO
+        Queue<Integer> priorityQueue =
+                new java.util.PriorityQueue<>();
+        priorityQueue.offer(30);
+        priorityQueue.offer(10);
+        priorityQueue.offer(20);
+
+        System.out.println("Highest priority smallest first:");
+        while (!priorityQueue.isEmpty()) {
+            System.out.println(priorityQueue.poll());
+        }
     }
 }`
                 }
@@ -3589,6 +3672,254 @@ class CollectionsDemo {
         },
         {
             id: 1,
+            title: "Comparable and Comparator",
+            note: [
+                {
+                    interview: `<b>Interview answer:</b> <code>Comparable</code> and <code>Comparator</code> are Java interfaces used to define object ordering; they are not separate Stream API operations. <code>Comparable</code> provides an object's natural/default ordering through <code>compareTo()</code>, while <code>Comparator</code> provides external or alternative ordering through <code>compare()</code>. A Stream's <code>sorted()</code> method uses either natural ordering from Comparable or a Comparator supplied as an argument.`,
+                    definition: `<b>Comparable</b> defines the <b>natural ordering</b> of objects in the class that implements it. <b>Comparator</b> defines <b>custom or alternative ordering</b> separately from the data class. Both return a negative value when the first object precedes the second, zero when both have equal ordering, and a positive value when the first object follows the second.`,
+                    text1: `<b>Important Category</b>
+<code>Comparable</code> and <code>Comparator</code> are <b>not part of the Java Stream API</b>. They are Java sorting interfaces used by collection sorting methods and stream sorting.
+
+<b>Concept and package relationship:</b>
+<b>1.</b> <code>Comparable</code> belongs to <code>java.lang</code>.
+<b>2.</b> <code>Comparator</code> belongs to <code>java.util</code>.
+<b>3.</b> <code>Collections.sort()</code> belongs to the Java Collections Framework.
+<b>4.</b> <code>List.sort()</code> belongs to the Java Collections List API.
+<b>5.</b> <code>Stream.sorted()</code> belongs to the Java Stream API.
+<b>6.</b> Lambda expressions and method references make Comparator definitions readable.
+
+<b>1. Comparable - Natural Sorting</b>
+<code>Comparable&lt;T&gt;</code> defines an object's natural/default sorting order.
+
+<b>Key characteristics:</b>
+<b>1.</b> Comparable uses <code>compareTo()</code>.
+<b>2.</b> The class itself implements Comparable.
+<b>3.</b> Sorting logic is part of the model class.
+<b>4.</b> It is suitable when the class has one obvious natural order.
+<b>5.</b> Strings, numbers, Dates, and many JDK classes implement Comparable.
+
+<pre><code>class Employee implements Comparable&lt;Employee&gt; {
+    int age;
+
+    Employee(int age) {
+        this.age = age;
+    }
+
+    @Override
+    public int compareTo(Employee other) {
+        return Integer.compare(this.age, other.age);
+    }
+}</code></pre>
+
+Use natural sorting:
+<pre><code>List&lt;Employee&gt; employees = new ArrayList&lt;&gt;();
+employees.add(new Employee(35));
+employees.add(new Employee(22));
+
+Collections.sort(employees); // Uses compareTo()</code></pre>
+
+The result is sorted by employee age because age is the natural ordering defined inside Employee.
+
+<b>2. Comparator - Custom Sorting</b>
+<code>Comparator&lt;T&gt;</code> defines external or alternative sorting rules.
+
+<b>Key characteristics:</b>
+<b>1.</b> Comparator uses <code>compare()</code>.
+<b>2.</b> Sorting logic is outside the class.
+<b>3.</b> It supports many sorting options for the same class.
+<b>4.</b> It supports lambdas and method references.
+<b>5.</b> It can sort by one field or compose multiple fields.
+
+<pre><code>Comparator&lt;Employee&gt; byAge =
+        (first, second) -> Integer.compare(first.age, second.age);</code></pre>
+
+Use custom sorting:
+<pre><code>List&lt;Employee&gt; employees = new ArrayList&lt;&gt;();
+employees.sort(byAge);</code></pre>
+
+Modern readable Comparator usage:
+<pre><code>Comparator&lt;Employee&gt; byNameThenAge =
+        Comparator.comparing(Employee::getName)
+                  .thenComparingInt(Employee::getAge);</code></pre>
+
+<b>3. Comparable and Comparator with Stream API</b>
+The Stream API does not decide natural or custom ordering. The <code>sorted()</code> operation asks Comparable or Comparator for the ordering rule.
+
+<b>Using Comparable natural sorting:</b>
+<pre><code>employees.stream()
+         .sorted()
+         .forEach(System.out::println);</code></pre>
+
+This works only when Employee implements <code>Comparable&lt;Employee&gt;</code>.
+
+<b>Using Comparator custom sorting:</b>
+<pre><code>employees.stream()
+         .sorted(Comparator.comparing(Employee::getAge))
+         .forEach(System.out::println);</code></pre>
+
+<b>Descending custom sorting:</b>
+<pre><code>employees.stream()
+         .sorted(Comparator.comparingInt(Employee::getAge).reversed())
+         .forEach(System.out::println);</code></pre>
+
+<b>4. Difference Between Comparable and Comparator</b>
+<table border="1" cellpadding="8" cellspacing="0">
+  <thead>
+    <tr><th>Feature</th><th>Comparable</th><th>Comparator</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Package</td><td><code>java.lang</code></td><td><code>java.util</code></td></tr>
+    <tr><td>Method</td><td><code>compareTo()</code></td><td><code>compare()</code></td></tr>
+    <tr><td>Sorting type</td><td>Natural/default sorting</td><td>Custom or alternative sorting</td></tr>
+    <tr><td>Implementation location</td><td>Inside the class</td><td>Outside or in a separate sorting class</td></tr>
+    <tr><td>Class method changed</td><td>Yes, class implements interface</td><td>No change is required in the model class</td></tr>
+    <tr><td>Multiple sorting options</td><td>Only one natural implementation</td><td>Many comparator instances</td></tr>
+    <tr><td>Lambda support</td><td>No direct lambda syntax</td><td>Comparator is a functional interface</td></tr>
+    <tr><td>Stream usage</td><td><code>sorted()</code> without an argument</td><td><code>sorted(comparator)</code></td></tr>
+  </tbody>
+</table>
+
+<b>5. compareTo() and compare() Rules</b>
+<b>Return negative:</b> the first object should come before the second.
+<b>Return zero:</b> both objects have the same ordering position.
+<b>Return positive:</b> the first object should come after the second.
+
+Do not subtract integer or decimal values inside a custom compare implementation.
+
+<pre><code>// Avoid overflow:
+return first.getAge() - second.getAge();
+
+// Preferred:
+return Integer.compare(first.getAge(), second.getAge());
+return Double.compare(first.getSalary(), second.getSalary());</code></pre>
+
+<b>Why Integer.compare() is safer</b>
+Subtraction can overflow for very large values. <code>Integer.compare()</code> and <code>Double.compare()</code> express the ordering directly and avoid this overflow issue.
+
+<b>6. Common Interview Questions</b>
+<b>Question:</b> Can an Employee class use both Comparable and Comparator?
+
+<b>Answer:</b> Yes. Comparable can define the natural order, such as employee ID. Comparators can define custom orders, such as salary, name, or department.
+
+<b>Question:</b> Where does Comparable belong?
+
+<b>Answer:</b> Comparable is a core Java interface from <code>java.lang</code>. Comparator is a Java Collections Framework interface from <code>java.util</code>. Stream API operations such as <code>sorted()</code> consume their ordering rules.
+
+<b>Question:</b> Does sorted() perform sorting itself?
+
+<b>Answer:</b> <code>sorted()</code> is a Stream intermediate operation that creates a sorted stream. Comparable or Comparator supplies the ordering logic.
+
+<b>Remember:</b>
+<b>1.</b> <b>Comparable</b> means "how one object compares itself with another."
+<b>2.</b> <b>Comparator</b> means "how an external rule compares two objects."
+<b>3.</b> <b>Stream.sorted()</b> means "sort stream elements using natural or custom ordering."`,
+                    code1: `import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
+
+// -------------------- Comparable: Natural Ordering --------------------
+class Employee implements Comparable<Employee> {
+    private final int id;
+    private final String name;
+    private final int age;
+    private final double salary;
+
+    Employee(int id, String name, int age, double salary) {
+        this.id = id;
+        this.name = name;
+        this.age = age;
+        this.salary = salary;
+    }
+
+    int getId() {
+        return id;
+    }
+
+    String getName() {
+        return name;
+    }
+
+    int getAge() {
+        return age;
+    }
+
+    double getSalary() {
+        return salary;
+    }
+
+    @Override
+    public int compareTo(Employee other) {
+        // Natural ordering: employee ID.
+        return Integer.compare(this.id, other.id);
+    }
+
+    @Override
+    public String toString() {
+        return id + " " + name + " age=" + age
+                + " salary=" + salary;
+    }
+}
+
+public class ComparableComparatorExample {
+    public static void main(String[] args) {
+        List<Employee> employees = new ArrayList<>();
+        employees.add(new Employee(103, "Hari", 28, 75000));
+        employees.add(new Employee(101, "Ram", 32, 45000));
+        employees.add(new Employee(102, "Shyam", 26, 60000));
+
+        // -------------------- Collections Natural Sorting --------------------
+        Collections.sort(employees);
+        System.out.println("Natural ID order:");
+        employees.forEach(System.out::println);
+
+        // -------------------- Comparator: Custom Name Sorting --------------------
+        Comparator<Employee> byName =
+                Comparator.comparing(Employee::getName);
+        employees.sort(byName);
+        System.out.println("Name order:");
+        employees.forEach(System.out::println);
+
+        // -------------------- Comparator: Salary Descending --------------------
+        Comparator<Employee> bySalaryDescending =
+                Comparator.comparingDouble(Employee::getSalary)
+                          .reversed();
+        employees.sort(bySalaryDescending);
+        System.out.println("Salary descending:");
+        employees.forEach(System.out::println);
+
+        // -------------------- Comparator: Age then Name --------------------
+        Comparator<Employee> byAgeThenName =
+                Comparator.comparingInt(Employee::getAge)
+                          .thenComparing(Employee::getName);
+        employees.sort(byAgeThenName);
+        System.out.println("Age then name:");
+        employees.forEach(System.out::println);
+
+        // -------------------- Stream: Comparable Natural Sorting --------------------
+        System.out.println("Stream natural order:");
+        employees.stream()
+                 .sorted()
+                 .forEach(System.out::println);
+
+        // -------------------- Stream: Comparator Custom Sorting --------------------
+        System.out.println("Stream age ascending:");
+        employees.stream()
+                 .sorted(Comparator.comparingInt(Employee::getAge))
+                 .forEach(System.out::println);
+
+        System.out.println("Stream salary descending:");
+        employees.stream()
+                 .sorted(Comparator.comparingDouble(Employee::getSalary)
+                                   .reversed())
+                 .forEach(System.out::println);
+    }
+}`
+                }
+            ]
+        },
+        {
+            id: 1,
             section: "Data Structures and Algorithms",
             title: "Pagination",
             note: [
@@ -3874,6 +4205,637 @@ Hari
         },
         {
             id: 1,
+            title: "Stream Methods and Their Return Types",
+            note: [
+                {
+                    interview: `A Stream pipeline has intermediate operations, which return another Stream, and a terminal operation, which produces a result or performs an action. For example, an order report can filter paid orders, sort them, and print each one with forEach(). Operations such as max(), min(), findFirst(), and findAny() return Optional because a stream might contain no matching element.`,
+                    definition: `<b>Stream return types determine what can be done next:</b> operations returning <code>Stream&lt;T&gt;</code> can be chained with more stream operations; terminal operations return a final value, an <code>Optional&lt;T&gt;</code>, a count, or no value (<code>void</code>). <code>ifPresent()</code> is an Optional method, not a Stream method.`,
+                    text1: `<h3>Stream Methods and Their Return Types</h3>
+The return type tells you whether a method keeps the pipeline going or finishes it.
+
+<table border="1" cellpadding="8" cellspacing="0">
+  <thead>
+    <tr>
+      <th>Method</th>
+      <th>Return Type</th>
+      <th>Operation Type</th>
+      <th>What to Use Next</th>
+      <th>Typical Use</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>sorted()</code></td><td><code>Stream&lt;T&gt;</code></td><td>Intermediate</td><td>Another stream operation, such as <code>forEach()</code></td><td>Order results by natural order or a Comparator</td></tr>
+    <tr><td><code>filter(predicate)</code></td><td><code>Stream&lt;T&gt;</code></td><td>Intermediate</td><td>Another stream operation, such as <code>map()</code></td><td>Keep only elements that match a condition</td></tr>
+    <tr><td><code>map(function)</code></td><td><code>Stream&lt;R&gt;</code></td><td>Intermediate</td><td>Another stream operation or a terminal operation</td><td>Transform each element into another value or type</td></tr>
+    <tr><td><code>max(comparator)</code></td><td><code>Optional&lt;T&gt;</code></td><td>Terminal</td><td><code>ifPresent()</code>, <code>orElse()</code>, or another Optional method</td><td>Find the greatest element according to a Comparator</td></tr>
+    <tr><td><code>min(comparator)</code></td><td><code>Optional&lt;T&gt;</code></td><td>Terminal</td><td><code>ifPresent()</code>, <code>orElse()</code>, or another Optional method</td><td>Find the least element according to a Comparator</td></tr>
+    <tr><td><code>findFirst()</code></td><td><code>Optional&lt;T&gt;</code></td><td>Terminal</td><td><code>ifPresent()</code>, <code>orElse()</code>, or another Optional method</td><td>Get the first matching element in encounter order</td></tr>
+    <tr><td><code>findAny()</code></td><td><code>Optional&lt;T&gt;</code></td><td>Terminal</td><td><code>ifPresent()</code>, <code>orElse()</code>, or another Optional method</td><td>Get any matching element; useful when order does not matter</td></tr>
+    <tr><td><code>count()</code></td><td><code>long</code></td><td>Terminal</td><td>Store, compare, or print the count</td><td>Count the elements remaining in the pipeline</td></tr>
+    <tr><td><code>forEach(action)</code></td><td><code>void</code></td><td>Terminal</td><td>No further chaining</td><td>Perform an action for each element</td></tr>
+  </tbody>
+</table>
+
+<h3>Intermediate vs. terminal operations</h3>
+<ul>
+  <li><b>Intermediate operations</b> such as <code>filter()</code>, <code>map()</code>, and <code>sorted()</code> return a Stream. They are lazy: they do not process elements until a terminal operation runs.</li>
+  <li><b>Terminal operations</b> such as <code>max()</code>, <code>min()</code>, <code>findFirst()</code>, <code>findAny()</code>, <code>count()</code>, and <code>forEach()</code> finish the pipeline. A Stream cannot be reused after a terminal operation.</li>
+  <li><code>max()</code>, <code>min()</code>, <code>findFirst()</code>, and <code>findAny()</code> can have no result, so they return an <code>Optional&lt;T&gt;</code>. Use <code>ifPresent()</code> to act only when a value exists, or <code>orElse()</code> to provide a fallback.</li>
+  <li><code>ifPresent()</code> belongs to <code>Optional</code>, not <code>Stream</code>. It accepts one value when present; <code>forEach()</code> is a Stream terminal operation that acts on every element.</li>
+  <li>Use <code>sorted()</code> when you need an ordered stream of all results. Use <code>max()</code> or <code>min()</code> when you only need one extreme value.</li>
+</ul>
+
+<h3>Real-time example: order processing</h3>
+For a sales report, filter orders over a minimum amount, sort them for display, map orders to their IDs, count qualifying orders, and find the highest or lowest order. Use a Comparator for the business rule (order amount), and handle Optional results because the order list may be empty.`,
+                    code1: `import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
+import java.util.Comparator;
+import java.util.stream.Collectors;
+
+class Order {
+    private final String id;
+    private final int amount;
+
+    Order(String id, int amount) {
+        this.id = id;
+        this.amount = amount;
+    }
+
+    String getId() {
+        return id;
+    }
+
+    int getAmount() {
+        return amount;
+    }
+
+    @Override
+    public String toString() {
+        return id + " ($" + amount + ")";
+    }
+}
+
+public class OrderStreamExample {
+    public static void main(String[] args) {
+        List<Order> orders = Arrays.asList(
+                new Order("ORD-101", 120),
+                new Order("ORD-102", 650),
+                new Order("ORD-103", 300),
+                new Order("ORD-104", 900));
+
+        // filter() keeps qualifying orders; sorted() orders them by amount.
+        // Both return Stream<Order>, so they can be chained.
+        orders.stream()
+                .filter(order -> order.getAmount() >= 300)
+                .sorted(Comparator.comparingInt(Order::getAmount))
+                .forEach(System.out::println);
+        // ORD-103 ($300)
+        // ORD-102 ($650)
+        // ORD-104 ($900)
+
+        // map() changes each Order into its ID: Stream<Order> -> Stream<String>.
+        List<String> highValueOrderIds = orders.stream()
+                .filter(order -> order.getAmount() >= 500)
+                .map(Order::getId)
+                .collect(Collectors.toList());
+        System.out.println(highValueOrderIds); // [ORD-102, ORD-104]
+
+        // max() and min() return Optional<Order>, not Order.
+        Optional<Order> largestOrder = orders.stream()
+                .max(Comparator.comparingInt(Order::getAmount));
+        largestOrder.ifPresent(order ->
+                System.out.println("Largest: " + order)); // Largest: ORD-104 ($900)
+
+        Optional<Order> smallestOrder = orders.stream()
+                .min(Comparator.comparingInt(Order::getAmount));
+        System.out.println("Smallest: " +
+                smallestOrder.map(Order::getId).orElse("No orders")); // ORD-101
+
+        // findFirst() returns the first matching order in list encounter order.
+        Optional<Order> firstLargeOrder = orders.stream()
+                .filter(order -> order.getAmount() >= 500)
+                .findFirst();
+        System.out.println(firstLargeOrder.map(Order::getId).orElse("No match")); // ORD-102
+
+        // findAny() is appropriate when any match is acceptable.
+        // Do not assume which matching element it returns for a parallel stream.
+        Optional<Order> anyLargeOrder = orders.parallelStream()
+                .filter(order -> order.getAmount() >= 500)
+                .findAny();
+        System.out.println(anyLargeOrder.map(Order::getId).orElse("No match"));
+        // ORD-102 or ORD-104
+
+        // count() returns a long value.
+        long largeOrderCount = orders.stream()
+                .filter(order -> order.getAmount() >= 500)
+                .count();
+        System.out.println("High-value order count: " + largeOrderCount); // 2
+
+        // An empty stream has no maximum: Optional.empty().
+        Optional<Order> noOrder = orders.stream()
+                .filter(order -> order.getAmount() > 1000)
+                .max(Comparator.comparingInt(Order::getAmount));
+        System.out.println(noOrder.map(Order::getId).orElse("No matching order"));
+        // No matching order
+    }
+}`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "All Stream Methods",
+            note: [
+                {
+                    interview: `IntStream is a specialized stream for primitive int values. Its creation, intermediate, and terminal methods avoid boxing, while conversion methods can produce a Stream&lt;Integer&gt;, LongStream, or DoubleStream.`,
+                    definition: `<b>IntStream method reference:</b> creation methods return <code>IntStream</code>, intermediate operations usually return <code>IntStream</code>, and terminal operations return values such as <code>int</code>, <code>long</code>, <code>OptionalInt</code>, or <code>boolean</code>. Use <code>boxed()</code> or <code>mapToObj()</code> to convert primitive results into object streams.`,
+                    text1: `<h3>1. Types of Streams in Java</h3>
+<table border="1" cellpadding="8" cellspacing="0">
+  <thead><tr><th>Stream Type</th><th>Used For</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><code>Stream&lt;T&gt;</code></td><td>Objects</td><td><code>Stream&lt;String&gt;</code></td></tr>
+    <tr><td><code>IntStream</code></td><td>Primitive int</td><td><code>int[]</code></td></tr>
+    <tr><td><code>LongStream</code></td><td>Primitive long</td><td><code>long[]</code></td></tr>
+    <tr><td><code>DoubleStream</code></td><td>Primitive double</td><td><code>double[]</code></td></tr>
+  </tbody>
+</table>
+<p><code>IntStream</code> is preferred for primitive integer data because it avoids the boxing cost of <code>Stream&lt;Integer&gt;</code>.</p>
+
+<h3>2. IntStream Methods - Complete Reference</h3>
+<h4>A. Stream Creation Methods</h4>
+<table border="1" cellpadding="8" cellspacing="0">
+  <thead><tr><th>Method</th><th>Return Type</th><th>Purpose</th></tr></thead>
+  <tbody>
+    <tr><td><code>of()</code></td><td><code>IntStream</code></td><td>Create a stream from supplied values</td></tr>
+    <tr><td><code>range()</code></td><td><code>IntStream</code></td><td>Generate a range with an exclusive end</td></tr>
+    <tr><td><code>rangeClosed()</code></td><td><code>IntStream</code></td><td>Generate a range with an inclusive end</td></tr>
+    <tr><td><code>concat()</code></td><td><code>IntStream</code></td><td>Combine two IntStreams in encounter order</td></tr>
+    <tr><td><code>empty()</code></td><td><code>IntStream</code></td><td>Create a stream containing no elements</td></tr>
+    <tr><td><code>generate()</code></td><td><code>IntStream</code></td><td>Create an infinite stream from a supplier</td></tr>
+    <tr><td><code>iterate()</code></td><td><code>IntStream</code></td><td>Create a sequence using a seed and unary operator</td></tr>
+    <tr><td><code>builder()</code></td><td><code>Builder</code></td><td>Build an IntStream by adding values manually</td></tr>
+  </tbody>
+</table>
+
+<h4>B. Intermediate Operations</h4>
+<table border="1" cellpadding="8" cellspacing="0">
+  <thead><tr><th>Method</th><th>Return Type</th><th>Purpose</th></tr></thead>
+  <tbody>
+    <tr><td><code>filter()</code></td><td><code>IntStream</code></td><td>Keep elements that satisfy a predicate</td></tr>
+    <tr><td><code>map()</code></td><td><code>IntStream</code></td><td>Transform every int into another int</td></tr>
+    <tr><td><code>flatMap()</code></td><td><code>IntStream</code></td><td>Replace every int with an IntStream and flatten the results</td></tr>
+    <tr><td><code>sorted()</code></td><td><code>IntStream</code></td><td>Sort elements in natural ascending order</td></tr>
+    <tr><td><code>distinct()</code></td><td><code>IntStream</code></td><td>Remove duplicate values</td></tr>
+    <tr><td><code>limit()</code></td><td><code>IntStream</code></td><td>Keep at most the specified number of elements</td></tr>
+    <tr><td><code>skip()</code></td><td><code>IntStream</code></td><td>Discard the specified number of initial elements</td></tr>
+    <tr><td><code>peek()</code></td><td><code>IntStream</code></td><td>Observe elements without changing them</td></tr>
+    <tr><td><code>takeWhile()</code></td><td><code>IntStream</code></td><td>Take the ordered prefix that matches</td></tr>
+    <tr><td><code>dropWhile()</code></td><td><code>IntStream</code></td><td>Drop the ordered prefix that matches</td></tr>
+    <tr><td><code>boxed()</code></td><td><code>Stream&lt;Integer&gt;</code></td><td>Box each primitive int into Integer</td></tr>
+    <tr><td><code>mapToObj()</code></td><td><code>Stream&lt;U&gt;</code></td><td>Convert each int into an object</td></tr>
+    <tr><td><code>mapToLong()</code></td><td><code>LongStream</code></td><td>Convert each int into a primitive long</td></tr>
+    <tr><td><code>mapToDouble()</code></td><td><code>DoubleStream</code></td><td>Convert each int into a primitive double</td></tr>
+    <tr><td><code>asLongStream()</code></td><td><code>LongStream</code></td><td>Widen int values to long values</td></tr>
+    <tr><td><code>asDoubleStream()</code></td><td><code>DoubleStream</code></td><td>Widen int values to double values</td></tr>
+  </tbody>
+</table>
+
+<h4>C. Terminal Operations</h4>
+<table border="1" cellpadding="8" cellspacing="0">
+  <thead><tr><th>Method</th><th>Return Type</th><th>Purpose</th></tr></thead>
+  <tbody>
+    <tr><td><code>sum()</code></td><td><code>int</code></td><td>Add all elements</td></tr>
+    <tr><td><code>count()</code></td><td><code>long</code></td><td>Count remaining elements</td></tr>
+    <tr><td><code>average()</code></td><td><code>OptionalDouble</code></td><td>Calculate average, or empty when no elements exist</td></tr>
+    <tr><td><code>max()</code></td><td><code>OptionalInt</code></td><td>Find the largest value</td></tr>
+    <tr><td><code>min()</code></td><td><code>OptionalInt</code></td><td>Find the smallest value</td></tr>
+    <tr><td><code>findFirst()</code></td><td><code>OptionalInt</code></td><td>Find the first element in encounter order</td></tr>
+    <tr><td><code>findAny()</code></td><td><code>OptionalInt</code></td><td>Find any element, especially useful in parallel streams</td></tr>
+    <tr><td><code>anyMatch()</code></td><td><code>boolean</code></td><td>Check whether at least one element matches</td></tr>
+    <tr><td><code>allMatch()</code></td><td><code>boolean</code></td><td>Check whether every element matches</td></tr>
+    <tr><td><code>noneMatch()</code></td><td><code>boolean</code></td><td>Check whether no element matches</td></tr>
+    <tr><td><code>reduce(identity, op)</code></td><td><code>int</code></td><td>Combine elements starting with an identity value</td></tr>
+    <tr><td><code>reduce(op)</code></td><td><code>OptionalInt</code></td><td>Combine elements without an identity value</td></tr>
+    <tr><td><code>toArray()</code></td><td><code>int[]</code></td><td>Collect primitive elements into an array</td></tr>
+    <tr><td><code>forEach()</code></td><td><code>void</code></td><td>Perform an action for every element</td></tr>
+    <tr><td><code>forEachOrdered()</code></td><td><code>void</code></td><td>Perform an action while preserving encounter order</td></tr>
+    <tr><td><code>collect()</code></td><td><code>R</code></td><td>Collect stream values into a mutable result</td></tr>
+    <tr><td><code>summaryStatistics()</code></td><td><code>IntSummaryStatistics</code></td><td>Get count, sum, average, minimum, and maximum</td></tr>
+    <tr><td><code>iterator()</code></td><td><code>PrimitiveIterator.OfInt</code></td><td>Return a primitive iterator for manual iteration</td></tr>
+    <tr><td><code>spliterator()</code></td><td><code>Spliterator.OfInt</code></td><td>Return a primitive spliterator for traversal or splitting</td></tr>
+  </tbody>
+</table>
+
+<h3>3. Stream Type Conversion</h3>
+<table border="1" cellpadding="8" cellspacing="0">
+  <thead><tr><th>Source Type</th><th>Method</th><th>Destination Type</th></tr></thead>
+  <tbody>
+    <tr><td><code>int[]</code></td><td><code>Arrays.stream()</code></td><td><code>IntStream</code></td></tr>
+    <tr><td><code>IntStream</code></td><td><code>toArray()</code></td><td><code>int[]</code></td></tr>
+    <tr><td><code>IntStream</code></td><td><code>boxed()</code></td><td><code>Stream&lt;Integer&gt;</code></td></tr>
+    <tr><td><code>Stream&lt;Integer&gt;</code></td><td><code>mapToInt()</code></td><td><code>IntStream</code></td></tr>
+    <tr><td><code>List&lt;Integer&gt;</code></td><td><code>stream()</code></td><td><code>Stream&lt;Integer&gt;</code></td></tr>
+    <tr><td><code>Stream&lt;Integer&gt;</code></td><td><code>collect(toList())</code></td><td><code>List&lt;Integer&gt;</code></td></tr>
+    <tr><td><code>IntStream</code></td><td><code>mapToLong()</code></td><td><code>LongStream</code></td></tr>
+    <tr><td><code>IntStream</code></td><td><code>mapToDouble()</code></td><td><code>DoubleStream</code></td></tr>
+    <tr><td><code>IntStream</code></td><td><code>mapToObj()</code></td><td><code>Stream&lt;U&gt;</code></td></tr>
+  </tbody>
+</table>
+
+<h3>4. Stream vs. IntStream</h3>
+<table border="1" cellpadding="8" cellspacing="0">
+  <thead><tr><th>Feature</th><th>Stream&lt;T&gt;</th><th>IntStream</th></tr></thead>
+  <tbody>
+    <tr><td>Data type</td><td>Objects</td><td>Primitive int</td></tr>
+    <tr><td>max()</td><td><code>Optional&lt;T&gt;</code></td><td><code>OptionalInt</code></td></tr>
+    <tr><td>min()</td><td><code>Optional&lt;T&gt;</code></td><td><code>OptionalInt</code></td></tr>
+    <tr><td>sum()</td><td>Not available</td><td><code>int</code></td></tr>
+    <tr><td>average()</td><td>Not available</td><td><code>OptionalDouble</code></td></tr>
+    <tr><td>count()</td><td><code>long</code></td><td><code>long</code></td></tr>
+    <tr><td>sorted()</td><td>Supports Comparator</td><td>Natural order only</td></tr>
+    <tr><td>toArray()</td><td><code>Object[]</code></td><td><code>int[]</code></td></tr>
+    <tr><td>toList()</td><td>Available in Java 16+</td><td>Not available directly</td></tr>
+    <tr><td>concat()</td><td><code>Stream.concat()</code></td><td><code>IntStream.concat()</code></td></tr>
+    <tr><td>Boxing</td><td>Required for primitives</td><td>Not required</td></tr>
+  </tbody>
+</table>
+
+<h3>5. Method-by-Method Explanation</h3>
+
+<h4>A. Types and Stream Creation</h4>
+<p><b>1. <code>Stream&lt;T&gt;</code></b> stores object values such as <code>String</code>, <code>Integer</code>, or custom objects. It uses generics and can box primitive values when primitive data is used.</p>
+<p><b>2. <code>IntStream</code></b> is a specialized stream for <b>primitive int values</b>. It provides integer-specific operations such as <code>sum()</code>, <code>average()</code>, and <code>summaryStatistics()</code> without unnecessary boxing.</p>
+<p><b>3. <code>LongStream</code></b> is a specialized stream for primitive <code>long</code> values, mainly used when integer values may exceed the int range.</p>
+<p><b>4. <code>DoubleStream</code></b> is a specialized stream for primitive <code>double</code> values, mainly used for decimal calculations.</p>
+<p><b>5. <code>IntStream.of()</code></b> creates an IntStream containing the <b>explicit values</b> supplied as arguments. It is useful for fixed test data, employee IDs, salaries, or marks.</p>
+<p><b>6. <code>IntStream.range()</code></b> creates consecutive integers from a starting value up to, but <b>not including</b>, the ending value. For example, <code>range(1, 5)</code> produces 1, 2, 3, and 4.</p>
+<p><b>7. <code>IntStream.rangeClosed()</code></b> creates consecutive integers where the <b>ending value is included</b>. For example, <code>rangeClosed(1, 5)</code> produces 1, 2, 3, 4, and 5.</p>
+<p><b>8. <code>IntStream.concat()</code></b> joins two IntStreams into one IntStream. Elements from the <b>first stream appear first</b>, followed by elements from the second stream.</p>
+<p><b>9. <code>IntStream.empty()</code></b> creates an IntStream with <b>no elements</b>. It is useful when a real-time method has no matching records or when an empty stream is required as a result.</p>
+<p><b>10. <code>IntStream.generate()</code></b> creates an <b>infinite stream</b> by repeatedly invoking a supplier function. It must normally be combined with <code>limit()</code> to prevent producing unlimited values.</p>
+<p><b>11. <code>IntStream.iterate()</code></b> creates a sequence from a <b>seed value</b> and a unary operator that calculates each next value. It is useful for ordered sequences such as 2, 4, 6, 8 and is also usually limited.</p>
+<p><b>12. <code>IntStream.builder()</code></b> returns an IntStream builder whose <code>add()</code> method adds values manually and whose <code>build()</code> method creates the final stream. It is useful when values become available one at a time.</p>
+
+<h4>B. Intermediate Operations</h4>
+<p><b>13. <code>filter()</code></b> keeps only elements that satisfy a <b>predicate</b>, a function returning <code>true</code> or <code>false</code>. For example, it can retain salaries greater than 50,000 or marks greater than or equal to 40.</p>
+<p><b>14. <code>map()</code></b> transforms each int into <b>another int</b>. The original element is replaced by the result returned by the mapping function, such as applying a bonus or adding tax.</p>
+<p><b>15. <code>flatMap()</code></b> transforms each int into another IntStream and then <b>flattens all generated streams</b> into one IntStream. It is useful when every input may produce several outputs.</p>
+<p><b>16. <code>sorted()</code></b> arranges IntStream elements in <b>natural ascending order</b>. It produces an intermediate IntStream and does not change the original array or collection.</p>
+<p><b>17. <code>distinct()</code></b> removes <b>duplicate int values</b> and keeps distinct elements according to encounter order. It is useful for unique IDs, room numbers, or categories represented as integers.</p>
+<p><b>18. <code>limit()</code></b> keeps only the <b>first specified number</b> of elements. It is commonly used to limit large or infinite streams to a safe result size.</p>
+<p><b>19. <code>skip()</code></b> discards the <b>first specified number</b> of elements and passes the remaining elements downstream. It is useful for skipping headers or initial page values.</p>
+<p><b>20. <code>peek()</code></b> allows code to <b>inspect or log each element</b> without changing the element. It is mainly used for debugging and should not replace a terminal operation for performing final business actions.</p>
+<p><b>21. <code>takeWhile()</code></b> takes elements from the start of an ordered stream while the predicate remains <b>true</b>, then stops at the first element that fails. Later elements are not processed even if they would match.</p>
+<p><b>22. <code>dropWhile()</code></b> drops elements from the start of an ordered stream while the predicate remains <b>true</b>. Processing of the stream resumes at the first non-matching element, and later elements are retained even if they match the predicate.</p>
+<p><b>23. <code>boxed()</code></b> converts primitive <code>int</code> values into <b><code>Integer</code> objects</b> and returns a <code>Stream&lt;Integer&gt;</code>. It is required when integer values must be used with object-based collectors or APIs.</p>
+<p><b>24. <code>mapToObj()</code></b> converts each primitive int into a <b>custom object or text value</b> and returns a <code>Stream&lt;U&gt;</code>. It is useful for creating IDs, labels, objects, or report lines.</p>
+<p><b>25. <code>mapToLong()</code></b> converts each int into a primitive <b>long</b> and returns a <code>LongStream</code>. It is useful when values need to move outside the int range or match a long-based API.</p>
+<p><b>26. <code>mapToDouble()</code></b> converts each int into a primitive <b>double</b> and returns a <code>DoubleStream</code>. It is useful for decimal calculations such as taxes, percentages, or averages.</p>
+<p><b>27. <code>asLongStream()</code></b> widens every int value to a <b>long value</b>. It is a simple primitive conversion when no custom mapping logic is required.</p>
+<p><b>28. <code>asDoubleStream()</code></b> widens every int value to a <b>double value</b>. It is useful when primitive integer data must participate in decimal calculations.</p>
+
+<h4>C. Terminal Operations</h4>
+<p><b>29. <code>sum()</code></b> adds all remaining int values and returns an <b><code>int</code></b>. For example, a stream of order amounts can calculate the total invoice value.</p>
+<p><b>30. <code>count()</code></b> counts all remaining elements and returns a <b><code>long</code></b>. It is useful after filtering records that match a business rule.</p>
+<p><b>31. <code>average()</code></b> calculates the arithmetic average and returns an <b><code>OptionalDouble</code></b>. The result is empty when the stream contains no elements, so the application should use <code>isPresent()</code>, <code>orElse()</code>, or <code>orElseThrow()</code>.</p>
+<p><b>32. <code>max()</code></b> returns the <b>largest int</b> as an <code>OptionalInt</code>. It is used for maximum salary, highest score, or greatest order amount.</p>
+<p><b>33. <code>min()</code></b> returns the <b>smallest int</b> as an <code>OptionalInt</code>. It is useful for the lowest salary, minimum stock, or smallest order amount.</p>
+<p><b>34. <code>findFirst()</code></b> returns the <b>first element in encounter order</b> as an <code>OptionalInt</code>. It is deterministic for ordered streams and may return an empty Optional when no element remains.</p>
+<p><b>35. <code>findAny()</code></b> returns <b>any matching element</b> as an <code>OptionalInt</code>. In a parallel stream, the result is allowed to vary because there is no need to preserve first-element semantics.</p>
+<p><b>36. <code>anyMatch()</code></b> returns <b><code>true</code> if at least one element</b> satisfies the predicate. It may stop early when a matching element is found.</p>
+<p><b>37. <code>allMatch()</code></b> returns <b><code>true</code> only if every element</b> satisfies the predicate. An empty stream is considered to satisfy allMatch(), while it stops early on the first failure.</p>
+<p><b>38. <code>noneMatch()</code></b> returns <b><code>true</code> if no element</b> satisfies the predicate. It is useful for checking that no record is blocked, negative, or out of stock.</p>
+<p><b>39. <code>reduce(identity, op)</code></b> combines values starting from an <b>identity value</b> and returns an <code>int</code>. The identity must not change the result, such as 0 for addition or 1 for multiplication.</p>
+<p><b>40. <code>reduce(op)</code></b> combines elements without an identity and returns an <b><code>OptionalInt</code></b>. It is suitable when combining values has no meaningful identity or the stream might be empty.</p>
+<p><b>41. <code>toArray()</code></b> finishes the pipeline and collects the remaining primitive values into a new <b><code>int[]</code></b>. It is useful when downstream code requires an ordinary primitive array.</p>
+<p><b>42. <code>forEach()</code></b> performs an action for <b>every remaining element</b> and returns <code>void</code>. With a parallel stream, execution order is not guaranteed.</p>
+<p><b>43. <code>forEachOrdered()</code></b> performs an action for every element while <b>preserving encounter order</b>. It is useful for parallel streams whose output must appear in the original sequence.</p>
+<p><b>44. <code>collect()</code></b> collects stream values into a <b>mutable or custom result</b>. IntStream is normally boxed or combined with an IntStream-supported collector form because primitive-specific collection is performed by collectors such as <code>toList()</code> after <code>boxed()</code>.</p>
+<p><b>45. <code>summaryStatistics()</code></b> performs one pass and returns an <b><code>IntSummaryStatistics</code></b> containing count, sum, average, minimum, and maximum values.</p>
+<p><b>46. <code>iterator()</code></b> returns a <b><code>PrimitiveIterator.OfInt</code></b> for manual iteration with <code>hasNext()</code> and <code>nextInt()</code>. It is useful when a traditional loop API is required.</p>
+<p><b>47. <code>spliterator()</code></b> returns a <b><code>Spliterator.OfInt</code></b> for primitive traversal and splitting. It supports internal processing and parallel stream partitioning.</p>
+
+<h4>D. Stream Conversion Methods</h4>
+<p><b>48. <code>Arrays.stream(int[])</code></b> converts an existing primitive int array into an <b><code>IntStream</code></b>. It avoids first converting every int element into an object.</p>
+<p><b>49. <code>IntStream.toArray()</code></b> is the reverse conversion: it converts an IntStream into a <b>primitive <code>int[]</code></b>.</p>
+<p><b>50. <code>IntStream.boxed()</code></b> converts primitive ints into <b>boxed Integer objects</b> and allows collection with object collectors or use in APIs requiring <code>Stream&lt;Integer&gt;</code>.</p>
+<p><b>51. <code>Stream.mapToInt()</code></b> converts object values such as <code>Integer</code>, <code>String</code>, or custom objects into a primitive <b><code>IntStream</code></b> through an <code>IntUnaryOperator</code> or method reference.</p>
+<p><b>52. <code>List.stream()</code></b> starts with a List and creates a <b><code>Stream&lt;Integer&gt;</code></b>, from which <code>mapToInt()</code> can create an IntStream.</p>
+<p><b>53. <code>Stream.collect(toList())</code></b> converts object stream values into a <b><code>List&lt;Integer&gt;</code></b> or <code>List&lt;T&gt;</code>. It is commonly used after <code>boxed()</code> or object mapping.</p>
+<p><b>54. <code>IntStream.mapToObj()</code></b> converts primitive ints into <b>objects</b>, producing a <code>Stream&lt;U&gt;</code> that can create strings, DTOs, or custom domain objects.</p>
+
+<h4>E. Stream Execution and Lifecycle</h4>
+<p><b>55. <code>parallel()</code></b> enables parallel execution. Independent operations may run on multiple threads, so it should be used only when splitting, computation, and shared-state handling are safe.</p>
+<p><b>56. <code>sequential()</code></b> switches stream processing back to <b>single-threaded sequential execution</b>.</p>
+<p><b>57. <code>isParallel()</code></b> checks whether the stream is currently configured for <b>parallel execution</b> and returns a boolean.</p>
+<p><b>58. <code>unordered()</code></b> removes an ordering constraint from the stream. This can improve performance for operations that do not require encounter order, but it must not be used when the result depends on order.</p>
+<p><b>59. <code>onClose()</code></b> registers a close handler that runs when <code>close()</code> is called or a closed stream pipeline is released.</p>
+<p><b>60. <code>close()</code></b> closes the stream and executes registered close handlers. It is mainly relevant to streams backed by resources or custom close-aware sources.</p>`,
+                    code1: `import java.util.Arrays;
+import java.util.IntSummaryStatistics;
+import java.util.OptionalDouble;
+import java.util.OptionalInt;
+import java.util.PrimitiveIterator;
+import java.util.Spliterator;
+import java.util.stream.DoubleStream;
+import java.util.stream.IntStream;
+import java.util.stream.LongStream;
+import java.util.stream.Stream;
+
+public class IntStreamMethodsExample {
+    public static void main(String[] args) {
+
+        // -------------------- IntStream.of() --------------------
+        // Create an IntStream from salary values.
+        int salaryTotal = IntStream.of(45000, 60000, 75000).sum();
+
+        // -------------------- IntStream.range() --------------------
+        // Print 1 to 4 because range() excludes the end value.
+        IntStream.range(1, 5).forEach(System.out::println);
+
+        // -------------------- IntStream.rangeClosed() --------------------
+        // Print seat numbers 1 to 5 including both ends.
+        IntStream.rangeClosed(1, 5).forEach(System.out::println);
+
+        // -------------------- IntStream.concat() --------------------
+        // Combine morning and evening shifts in order.
+        IntStream.concat(IntStream.of(1, 2), IntStream.of(3, 4))
+                .forEach(System.out::println);
+
+        // -------------------- IntStream.empty() --------------------
+        // An empty attendance stream has zero elements.
+        long emptyCount = IntStream.empty().count();
+
+        // -------------------- IntStream.generate() --------------------
+        // Generate the first five table values as 100 repeatedly.
+        // limit() is needed because generate() is infinite.
+        IntStream.generate(() -> 100).limit(5).forEach(System.out::println);
+
+        // -------------------- IntStream.iterate() --------------------
+        // Generate 2, 4, 6, 8, 10 using a seed and update function.
+        IntStream.iterate(2, number -> number + 2)
+                .limit(5)
+                .forEach(System.out::println);
+
+        // -------------------- IntStream.builder() --------------------
+        // Build inventory quantities one value at a time.
+        IntStream inventory = IntStream.builder()
+                .add(12)
+                .add(18)
+                .add(25)
+                .build();
+        inventory.forEach(System.out::println);
+
+        // -------------------- filter() --------------------
+        // Keep salaries greater than 50000.
+        IntStream.of(45000, 60000, 75000)
+                .filter(salary -> salary > 50000)
+                .forEach(System.out::println);
+
+        // -------------------- map() --------------------
+        // Add a 10 percent bonus to each salary.
+        IntStream.of(45000, 60000, 75000)
+                .map(salary -> salary + salary / 10)
+                .forEach(System.out::println);
+
+        // -------------------- flatMap() --------------------
+        // Expand each quantity into unit numbers, such as 1..quantity.
+        IntStream.of(2, 3)
+                .flatMap(quantity -> IntStream.rangeClosed(1, quantity))
+                .forEach(System.out::println);
+
+        // -------------------- sorted() --------------------
+        // Sort product quantities in natural ascending order.
+        IntStream.of(30, 10, 20).sorted().forEach(System.out::println);
+
+        // -------------------- distinct() --------------------
+        // Remove repeated room numbers.
+        IntStream.of(101, 102, 101, 103).distinct()
+                .forEach(System.out::println);
+
+        // -------------------- limit() --------------------
+        // Process only the first three online orders.
+        IntStream.rangeClosed(1, 100).limit(3).forEach(System.out::println);
+
+        // -------------------- skip() --------------------
+        // Skip the first two header-like values.
+        IntStream.of(100, 200, 300, 400).skip(2)
+                .forEach(System.out::println);
+
+        // -------------------- peek() --------------------
+        // Inspect each salary while the pipeline continues.
+        IntStream.of(45000, 60000)
+                .peek(salary -> System.out.println("Processing " + salary))
+                .map(salary -> salary / 1000)
+                .forEach(thousands -> System.out.println(thousands + "k"));
+
+        // -------------------- takeWhile() --------------------
+        // Take scores while they are at least 60.
+        // Stops as soon as the first 50 is encountered.
+        IntStream.of(80, 70, 60, 50, 90).takeWhile(score -> score >= 60)
+                .forEach(System.out::println);
+
+        // -------------------- dropWhile() --------------------
+        // Skip scores while they are below 60.
+        // Elements after the first 60 are retained even if low later.
+        IntStream.of(40, 50, 60, 55, 70).dropWhile(score -> score < 60)
+                .forEach(System.out::println);
+
+        // -------------------- boxed() --------------------
+        // Box primitive ints so they can be collected into a List<Integer>.
+        Stream<Integer> integerStream =
+                IntStream.of(10, 20, 30).boxed();
+        java.util.List<Integer> numbers = integerStream
+                .collect(java.util.stream.Collectors.toList());
+
+        // -------------------- mapToObj() --------------------
+        // Convert primitive marks into strings for a result label.
+        Stream<String> marks = IntStream.of(75, 82)
+                .mapToObj(mark -> "Mark: " + mark);
+
+        // -------------------- mapToLong() --------------------
+        // Convert employee IDs to LongStream for long-range IDs.
+        LongStream employeeIds = IntStream.of(101, 102).mapToLong(id -> id);
+
+        // -------------------- mapToDouble() --------------------
+        // Convert rupee values to DoubleStream for tax calculation.
+        DoubleStream rupees = IntStream.of(100, 200)
+                .mapToDouble(value -> value * 1.18);
+
+        // -------------------- asLongStream() --------------------
+        // Widen int counters to longs for an API count type.
+        LongStream counters = IntStream.of(10, 20).asLongStream();
+
+        // -------------------- asDoubleStream() --------------------
+        // Widen int prices to doubles for decimal operations.
+        DoubleStream prices = IntStream.of(250, 500).asDoubleStream();
+
+        // -------------------- sum() --------------------
+        // Add all order amounts.
+        int orderTotal = IntStream.of(120, 650, 300).sum();
+
+        // -------------------- count() --------------------
+        // Count high-value order amounts.
+        long highValueCount = IntStream.of(120, 650, 300)
+                .filter(amount -> amount >= 300)
+                .count();
+
+        // -------------------- average() --------------------
+        // Find the average salary; empty streams return no average.
+        OptionalDouble salaryAverage =
+                IntStream.of(45000, 60000, 75000).average();
+        System.out.println(salaryAverage.orElse(0));
+
+        // -------------------- max() --------------------
+        // Find the highest order amount.
+        OptionalInt maxOrder = IntStream.of(120, 650, 300).max();
+        System.out.println(maxOrder.orElse(0));
+
+        // -------------------- min() --------------------
+        // Find the lowest order amount.
+        OptionalInt minOrder = IntStream.of(120, 650, 300).min();
+        System.out.println(minOrder.orElse(0));
+
+        // -------------------- findFirst() --------------------
+        // Get the first even employee ID.
+        OptionalInt firstEven = IntStream.rangeClosed(1, 10)
+                .filter(id -> id % 2 == 0)
+                .findFirst();
+
+        // -------------------- findAny() --------------------
+        // Get any high-score mark. The result is not guaranteed
+        // when the stream is parallel.
+        OptionalInt anyHighMark = IntStream.of(55, 78, 92)
+                .filter(mark -> mark >= 75)
+                .findAny();
+
+        // -------------------- anyMatch() --------------------
+        // Check whether any salary exceeds 70000.
+        boolean hasExecutiveSalary =
+                IntStream.of(45000, 60000, 75000)
+                        .anyMatch(salary -> salary > 70000);
+
+        // -------------------- allMatch() --------------------
+        // Check whether every account balance is positive.
+        boolean allPositive =
+                IntStream.of(100, 250, 500).allMatch(balance -> balance > 0);
+
+        // -------------------- noneMatch() --------------------
+        // Check whether no item is out of stock.
+        boolean noneOutOfStock =
+                IntStream.of(12, 8, 25).noneMatch(stock -> stock == 0);
+
+        // -------------------- reduce(identity, op) --------------------
+        // Multiply quantities starting from identity 1.
+        int quantityProduct = IntStream.of(2, 3, 4)
+                .reduce(1, (left, right) -> left * right);
+
+        // -------------------- reduce(op) --------------------
+        // Add without an identity. Empty streams return OptionalInt.empty().
+        OptionalInt reduceSum = IntStream.of(100, 200, 300)
+                .reduce((left, right) -> left + right);
+
+        // -------------------- toArray() --------------------
+        // Convert remaining values into an int[].
+        int[] passMarks = IntStream.of(35, 55, 72)
+                .filter(mark -> mark >= 40)
+                .toArray();
+
+        // -------------------- forEach() --------------------
+        // Print every invoice ID.
+        IntStream.of(101, 102, 103).forEach(System.out::println);
+
+        // -------------------- forEachOrdered() --------------------
+        // Print invoice IDs in encounter order on a parallel stream.
+        IntStream.of(101, 102, 103).parallel()
+                .forEachOrdered(System.out::println);
+
+        // -------------------- collect() --------------------
+        // IntStream does not add primitive-specific collectors.
+        // Box it, then collect distinct quantities into a set.
+        java.util.Set<Integer> quantities = IntStream.of(2, 2, 5)
+                .boxed()
+                .collect(java.util.stream.Collectors.toSet());
+
+        // -------------------- summaryStatistics() --------------------
+        // Get count, sum, average, minimum, and maximum together.
+        IntSummaryStatistics scoreStats =
+                IntStream.of(55, 70, 85).summaryStatistics();
+        System.out.println(scoreStats);
+
+        // -------------------- iterator() --------------------
+        // Iterate manually over student roll numbers.
+        PrimitiveIterator.OfInt iterator =
+                IntStream.of(1, 2, 3).iterator();
+        while (iterator.hasNext()) {
+            System.out.println(iterator.nextInt());
+        }
+
+        // -------------------- spliterator() --------------------
+        // Create a primitive spliterator for split traversal.
+        Spliterator.OfInt spliterator =
+                IntStream.of(10, 20, 30).spliterator();
+        spliterator.forEachRemaining(System.out::println);
+
+        // -------------------- Arrays.stream() --------------------
+        // Convert an int[] to IntStream.
+        int[] array = {10, 20, 30};
+        IntStream fromArray = Arrays.stream(array);
+
+        // -------------------- Stream.mapToInt() --------------------
+        // Convert a Stream<Integer> to IntStream.
+        IntStream fromObjects = Stream.of(10, 20, 30)
+                .mapToInt(Integer::intValue);
+
+        // -------------------- List.stream() --------------------
+        // Convert a List<Integer> to Stream<Integer>, then to IntStream.
+        java.util.List<Integer> list = Arrays.asList(10, 20, 30);
+        IntStream fromList = list.stream().mapToInt(Integer::intValue);
+
+        // -------------------- Stream.collect(toList()) --------------------
+        // Collect boxed stream values into a List<Integer>.
+        java.util.List<Integer> collected = IntStream.of(10, 20)
+                .boxed()
+                .collect(java.util.stream.Collectors.toList());
+
+        // -------------------- parallel() --------------------
+        // Enable parallel execution for independent operations.
+        int parallelSum = IntStream.rangeClosed(1, 100)
+                .parallel()
+                .sum();
+
+        // -------------------- sequential() --------------------
+        // Switch back to sequential execution.
+        IntStream.of(1, 2, 3).parallel().sequential()
+                .forEach(System.out::println);
+
+        // -------------------- isParallel() --------------------
+        // Check which execution mode is currently configured.
+        boolean isParallel = IntStream.of(1, 2, 3).parallel().isParallel();
+
+        // -------------------- unordered() --------------------
+        // Remove ordering constraints to allow more flexible processing.
+        int[] unorderedValues = IntStream.of(3, 1, 2)
+                .unordered()
+                .distinct()
+                .toArray();
+
+        // -------------------- onClose() --------------------
+        // Register code that runs when close() is called.
+        IntStream closeableStream = IntStream.of(1, 2, 3)
+                .onClose(() -> System.out.println("Stream closed"));
+
+        // -------------------- close() --------------------
+        // Run registered close handlers.
+        closeableStream.close();
+    }
+}`
+                }
+            ]
+        },
+        {
+            id: 1,
             title: "collect(Collectors.toMap())",
             note: [
                 {
@@ -3981,52 +4943,12 @@ public class StreamExample {
         },
         {
             id: 1,
-            title: "stream map",
-            note: [
-                {
-                    text1: ``,
-                    code1: ``
-                }
-            ]
-        },
-        {
-            id: 1,
-            title: "stream filter",
-            note: [
-                {
-                    text1: ``,
-                    code1: ``
-                }
-            ]
-        },
-        {
-            id: 1,
-            title: "stream reduce",
-            note: [
-                {
-                    text1: ``,
-                    code1: ``
-                }
-            ]
-        },
-        {
-            id: 1,
-            title: "stream sorted(), distinct(), limit()",
-            note: [
-                {
-                    text1: ``,
-                    code1: ``
-                }
-            ]
-        },
-        {
-            id: 1,
             title: "real-time examples",
             note: [
                 {
                     text1: ``,
                     code1: `//------------- Ex : 1 -----------
-          import java.util.*;
+import java.util.*;
 
 class User {
     private int id;
@@ -4095,19 +5017,19 @@ public class StreamUser {
         
         //Output: microservices 
         
-//         🧠 Step-by-Step Explanation
-//         1️⃣ words.stream()
-// Convert List → Stream
-// 2️⃣ Comparator.comparingInt(String::length)
-// Compares strings based on length
-// Equivalent to:
-// (s1, s2) -> Integer.compare(s1.length(), s2.length())
-// 3️⃣ .max(...)
-// Finds the maximum element
-// Here: string with maximum length
-// 4️⃣ .orElse("")
-// If list is empty → return "" (default value)
-// Prevents NullPointerException
+        //         🧠 Step-by-Step Explanation
+        //         1️⃣ words.stream()
+        // Convert List → Stream
+        // 2️⃣ Comparator.comparingInt(String::length)
+        // Compares strings based on length
+        // Equivalent to:
+        // (s1, s2) -> Integer.compare(s1.length(), s2.length())
+        // 3️⃣ .max(...)
+        // Finds the maximum element
+        // Here: string with maximum length
+        // 4️⃣ .orElse("")
+        // If list is empty → return "" (default value)
+        // Prevents NullPointerException
 
 
 // ----------- 🔥 1️⃣ Longest Username ------------
@@ -4185,6 +5107,8 @@ Longest Username: Christopher
             title: "Method Reference :: ",
             note: [
                 {
+                    interview: `In an interview, explain Method Reference as a Java 8 shorthand for a lambda expression that directly calls an existing method. Use <code>Class::method</code> for static methods, <code>object::method</code> for instance methods, and <code>Class::instanceMethod</code> for methods invoked on each stream element. It improves readability only when the lambda simply calls an existing method.`,
+                    definition: `<b>Method Reference</b> uses the <code>::</code> operator to refer to an existing method or constructor without invoking it immediately. It is a <b>compact replacement for a lambda expression</b> when the lambda only passes arguments to an existing method. The referenced method must match the <b>functional interface</b> parameter and return-type requirements.`,
                     text1: `n Java, the double colon :: is known as the Method Reference operator. Introduced in Java 8, it’s a shorthand syntax used to refer to a method without actually invoking it.
           
           Think of it as a cleaner, more readable way to write a Lambda Expression. Instead of describing how to do something, you’re just pointing to an existing method that already does it.
@@ -4672,6 +5596,8 @@ public class OptionalRealtimeExamples {
             title: "Generics",
             note: [
                 {
+                    interview: `In an interview, explain Generics as a Java feature that allows classes, interfaces, and methods to work with type parameters while providing compile-time type safety. Give a real-time example such as <code>List&lt;String&gt; names</code>, which prevents adding non-String values and removes the need for casting. Also mention that generic type information is erased at runtime by type erasure.`,
+                    definition: `<b>Generics</b> allow a class, interface, or method to operate on different data types using a <b>type parameter</b>, such as <code>&lt;T&gt;</code>. They provide <b>compile-time type safety</b>, reduce explicit casting, and improve code reusability. For example, <code>List&lt;String&gt;</code> represents a list that is intended to contain only String objects.`,
                     text1: `<b>Definition of Generics in Java</b>
 <b>Generics in Java</b> is a feature that allows you to write <b>classes, interfaces, and methods with a placeholder for types</b>, so that you can use the same code with different data types <b>in a type-safe way</b>.
           <b>Why Use Generics?</b>
@@ -4730,6 +5656,8 @@ intBox.setValue(100);`
             title: "Lambda functions",
             note: [
                 {
+                    interview: `In an interview, explain a lambda function as a <b>short implementation of a functional interface</b>. It provides the implementation for the interface's single abstract method using syntax such as <code>(parameters) -> expression</code>. A lambda has no separate name and is not a method stored independently; it is treated as an object of the functional interface target type. Real-time examples include filtering employees with <code>employee -&gt; employee.getSalary() &gt; 50000</code> or running a task with <code>() -&gt; sendEmail()</code>.`,
+                    definition: `<b>Lambda expression:</b> A lambda is a <b>concise way to implement a functional interface</b>. It describes the parameters, optional body, and behavior without writing a complete anonymous class or named method. The syntax is <code>(parameters) -> expression-or-block</code>, and the target functional interface determines the parameter types and return type. For example, <code>Predicate&lt;Integer&gt; isEven = number -&gt; number % 2 == 0;</code>.`,
                     text1: `Lambda functions in Java are a <b>short way to write anonymous functions (functions without a name).</b> They are mainly used with <b>functional interfaces</b> and introduced in Java 8 to support functional programming.
           
           ✅ Simple Definition
@@ -4964,16 +5892,6 @@ class Test
         {
             id: 1,
             section: "Oops",
-            title: "Pagination",
-            note: [
-                {
-                    text1: ``,
-                    code1: ``
-                }
-            ]
-        },
-        {
-            id: 1,
             title: "Constructor",
             note: [
                 {
@@ -5511,58 +6429,354 @@ public class Main {
 
         {
             id: 1,
-            title: "Static Method",
+            title: "Java static Keyword - Complete Tutorial",
             note: [
                 {
-                    text1: `A static method belongs to the class rather than the object. 
-There is no need to create the object to call the static methods. 
-A static method can access and change the value of the static variable. 
-          
-          This error highlights one of the most important rules in Java: <b>A static method belongs to the class, not to an object</b>.
-<b>The Problem Ex : 3</b>
-When you mark a method as static, it exists even if you haven't created a new MyClass(). However, variables like <b>c</b> or <b>b</b> are <b>instance variables</b>—they only exist when an object is created.
-static context: The "Class Level." It doesn't know which object's <b>c</b> or <b>b</b> you are talking about.
-this keyword: Refers to the current object. Since a static method doesn't have a "current object," using this inside it is impossible.`,
-                    code1: `// -------------------- Ex : 3 -------------
-          // A static method belongs to the class, not to an object.
-          class MyClass {
-    public int a = 7;
-    public int b = 2;
-    MyClass(int a, int b){
-        this.a = a;
-        this.b = b;
+                    interview: `<b>Interview answer:</b> The <code>static</code> keyword creates <b>class-level members</b>. Static variables, methods, blocks, and nested classes belong to the class definition rather than to a particular object. Static variables have one shared copy; static methods are called through the class name and cannot directly access instance members or use <code>this</code> or <code>super</code>. For example, <code>Car.count</code> tracks the total number of Car objects. Instance methods can access both static and instance members, while static methods can directly access only static members.`,
+                    definition: `<b>static</b> is a Java keyword used to create <b>class-level variables, methods, blocks, imports, and nested classes</b>. A static member belongs to the class and is shared by all objects of that class. Static members are loaded through the class rather than through an object and are accessed using the <code>ClassName.memberName</code> syntax where possible.`,
+                    text1: `<b>1. What is static in Java?</b>
+The <code>static</code> keyword creates class-level variables, methods, blocks, and nested classes.
+
+A <b>static member belongs to the class rather than to an individual object</b>.
+
+<b>Important points</b>
+<b>1.</b> Static members are shared among all objects.
+<b>2.</b> Static members can be used without creating an object.
+<b>3.</b> Static members are normally accessed through the class name.
+<b>4.</b> Static members are initialized when the class is initialized.
+
+<b>2. Static Variable vs Instance Variable</b>
+An <b>instance variable</b> creates a separate copy for every object.
+
+<pre><code>class Car {
+    String color;
+    int count = 0;
+
+    Car(String color) {
+        this.color = color;
+        count++;
     }
-    
-    public static int Calc(){
-        return this.a + this.b;
+}</code></pre>
+
+Creating three Car objects gives three separate <code>count</code> copies. If each constructor increments its own copy, every object's <code>count</code> is 1.
+
+A <b>static variable</b> creates only one copy shared by every object.
+
+<pre><code>class Car {
+    String color;
+    static int count = 0;
+
+    Car(String color) {
+        this.color = color;
+        count++;
+    }
+}</code></pre>
+
+Creating three Car objects increments the same <code>count</code> from 0 to 3. The preferred access form is <code>Car.count</code>.
+
+<b>3. Static Method</b>
+A static method belongs to the class and can be called without creating an object.
+
+<pre><code>class Car {
+    static int count = 0;
+
+    static void showCount() {
+        System.out.println("Total Cars: " + count);
     }
 }
+
+Car.showCount();</code></pre>
+
+<b>Static method rules</b>
+<b>1.</b> It can directly access static variables.
+<b>2.</b> It can directly call other static methods.
+<b>3.</b> It cannot directly access instance variables.
+<b>4.</b> It cannot directly call instance methods.
+<b>5.</b> It cannot use <code>this</code> or <code>super</code>.
+
+<b>4. Why can't a static method access instance variables directly?</b>
+An instance variable belongs to a particular object, while a static method belongs to the class. Java does not know which object's instance variable should be accessed.
+
+<pre><code>class Car {
+    String color = "Red";
+
+    static void showColor() {
+        // System.out.println(color); // Compilation error
+    }
+}</code></pre>
+
+The instance variable can be accessed by passing an object reference:
+
+<pre><code>static void showColor(Car car) {
+    System.out.println(car.color);
+}
+
+Car.showColor(new Car());</code></pre>
+
+<b>5. Why can't <i>this</i> or <i>super</i> be used inside a static method?</b>
+<code>this</code> refers to the current object, and a static method does not run for a particular object. <code>super</code> also depends on an instance hierarchy and cannot be used from static context. Therefore, neither keyword is allowed in a static method or static block.
+
+<b>6. Static vs Instance Members</b>
+<table border="1" cellpadding="8" cellspacing="0">
+  <thead>
+    <tr><th>Feature</th><th>Static Member</th><th>Instance Member</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Belongs to</td><td>Class</td><td>Object</td></tr>
+    <tr><td>Memory copy</td><td>One shared copy</td><td>Separate copy for every object</td></tr>
+    <tr><td>Object required</td><td>No</td><td>Yes</td></tr>
+    <tr><td>Preferred access</td><td><code>ClassName.member</code></td><td><code>objectReference.member</code></td></tr>
+    <tr><td><code>this</code> keyword</td><td>Not allowed</td><td>Allowed</td></tr>
+    <tr><td>Access instance variables</td><td>No direct access</td><td>Yes</td></tr>
+    <tr><td>Access static variables</td><td>Yes</td><td>Yes</td></tr>
+  </tbody>
+</table>
+
+<b>7. Types of Static Members</b>
+<b>1.</b> Static variables
+<b>2.</b> Static methods
+<b>3.</b> Static blocks
+<b>4.</b> Static nested classes
+
+<b>Static variable</b>
+A static variable has one shared value for every instance of the class.
+
+<pre><code>class Employee {
+    static String companyName = "ABC Technologies";
+    String employeeName;
+}</code></pre>
+
+<b>Static method</b>
+A static method belongs to the class and is not an instance operation.
+
+<pre><code>static int calculateTax(int salary) {
+    return salary * 10 / 100;
+}</code></pre>
+
+<b>Static block</b>
+A static block executes once when the class is initialized. It is commonly used to initialize static configuration or static resources.
+
+<pre><code>class DatabaseConfig {
+    static String url;
+
+    static {
+        url = "jdbc:mysql://localhost:3306/app";
+        System.out.println("Static block executed");
+    }
+}</code></pre>
+
+Static blocks execute before <code>main()</code>, before static variable values are used, and before objects are created. Multiple static blocks execute in their written order.
+
+<b>Static nested class</b>
+A static nested class is associated with the outer class rather than an outer object. It can access only static members of the outer class directly.
+
+<pre><code>class Outer {
+    static class Result {
+        int value;
+    }
+}
+
+Outer.Result result = new Outer.Result();</code></pre>
+
+<b>8. Static Import</b>
+A static import allows static fields or methods to be used without repeatedly writing the class name.
+
+<pre><code>import static java.lang.Math.sqrt;
+import static java.lang.Integer.MAX_VALUE;
+
+double result = sqrt(16); // 4.0
+int maximum = MAX_VALUE;</code></pre>
+
+Static import should be used carefully because excessive static imports can make it unclear which class owns a method or field.
+
+<b>9. Common Interview Questions</b>
+<b>Question:</b> What is the output?
+
+<pre><code>class Car {
+    static int count = 0;
+
+    Car() {
+        count++;
+    }
+}
+
 public class Main {
-    public static void main(String[] args){
-        System.out.println(MyClass.Calc());
+    public static void main(String[] args) {
+        Car a = new Car();
+        Car b = new Car();
+        Car c = new Car();
+
+        System.out.println(a.count);
+        System.out.println(Car.count);
+    }
+}</code></pre>
+
+<b>Output:</b>
+<pre><code>3
+3</code></pre>
+
+Accessing <code>count</code> through <code>a</code> works, but Java style recommends <code>Car.count</code> because count is static.
+
+<b>Question:</b> Can a static method access instance members through an object?
+
+<b>Answer:</b> Yes, but only when it receives or creates an object reference. It cannot access an instance member directly from the static context.
+
+<pre><code>static void showColor(Car car) {
+    System.out.println(car.color);
+}</code></pre>
+
+<b>10. Interview Memory Rule</b>
+<b>Instance variable:</b> one copy per object.
+<b>Static variable:</b> one shared copy for the class.
+<b>Instance method:</b> can directly access static and instance members.
+<b>Static method:</b> can directly access static members only.
+<b>Static block:</b> executes once when the class is initialized.
+<b>Static nested class:</b> does not require an instance of the outer class.`,
+                    code1: `// -------------------- 1. Instance Variable --------------------
+class InstanceCounter {
+    int count = 0;
+
+    InstanceCounter() {
+        count++;
     }
 }
+
+InstanceCounter first = new InstanceCounter();
+InstanceCounter second = new InstanceCounter();
+InstanceCounter third = new InstanceCounter();
+
+System.out.println(first.count);  // 1
+System.out.println(second.count); // 1
+System.out.println(third.count);  // 1
+
+// -------------------- 2. Static Variable --------------------
+class StaticCounter {
+    static int count = 0;
+
+    StaticCounter() {
+        count++;
+    }
+}
+
+StaticCounter one = new StaticCounter();
+StaticCounter two = new StaticCounter();
+StaticCounter three = new StaticCounter();
+
+System.out.println(StaticCounter.count); // 3
+
+// -------------------- 3. Static Method --------------------
+class Car {
+    static int count = 0;
+
+    String color;
+
+    Car(String color) {
+        this.color = color;
+        count++;
+    }
+
+    static void showCount() {
+        System.out.println("Total cars: " + count);
+    }
+
+    static void showColor(Car car) {
+        System.out.println("Color: " + car.color);
+    }
+}
+
+Car redCar = new Car("Red");
+Car blueCar = new Car("Blue");
+
+Car.showCount();          // Total cars: 2
+Car.showColor(redCar);    // Color: Red
+
+// -------------------- Static Method Error --------------------
+class InvalidStaticExample {
+    String color = "Red";
+
+    // The following code would fail to compile:
+    // static void showColor() {
+    //     System.out.println(color); // No object context
+    // }
+
+    // Correct static method
+    static void showColor(InvalidStaticExample car) {
+        System.out.println(car.color);
+    }
+}
+
+// -------------------- 4. Static Block --------------------
+class DatabaseConfig {
+    static String url;
+    static int retryCount;
+
+    static {
+        url = "jdbc:mysql://localhost:3306/app";
+        retryCount = 3;
+        System.out.println("Static block executed");
+    }
+
+    static void printConfig() {
+        System.out.println(url);
+        System.out.println("Retries: " + retryCount);
+    }
+}
+
+DatabaseConfig.printConfig();
 
 // Output:
-// ERROR!
-// Main.java:266: error: non-static variable this cannot be referenced from a static context
-//         return this.a + this.b;
-//                ^
-// Main.java:266: error: non-static variable this cannot be referenced from a static context
-//         return this.a + this.b;
-//                         ^
-// 2 errors
-// === Code Exited With Errors ===
-//========= Correct way ==========
-class MyClass {
-    static int x = 7;
-    static int y = 2;
+// Static block executed
+// jdbc:mysql://localhost:3306/app
+// Retries: 3
 
-    public static int Calc() {
-        return x + y; // 'this' is removed
+// -------------------- 5. Static Nested Class --------------------
+class Outer {
+    static int departmentId = 10;
+
+    static class EmployeeResult {
+        static String status = "ACTIVE";
+
+        void printDepartment() {
+            System.out.println("Department: " + departmentId);
+        }
     }
 }
-          `
+
+Outer.EmployeeResult result = new Outer.EmployeeResult();
+result.printDepartment(); // Department: 10
+System.out.println(Outer.EmployeeResult.status); // ACTIVE
+
+// -------------------- 6. Static Import --------------------
+import static java.lang.Math.sqrt;
+import static java.lang.Math.pow;
+
+System.out.println(sqrt(25));       // 5.0
+System.out.println(pow(2, 3));      // 8.0
+
+// -------------------- 7. Interview Output Question --------------------
+class Test {
+    static int x = 10;
+
+    Test() {
+        x += 5;
+    }
+}
+
+Test test1 = new Test();
+Test test2 = new Test();
+
+System.out.println(test1.x); // 20
+
+// -------------------- 8. Main Method --------------------
+// public static void main(String[] args)
+//
+// public: JVM can access the method
+// static: JVM can call it without creating an object
+// void: main performs work and does not return a value
+// String[] args: receives command-line arguments
+//
+// Therefore, the JVM can start an application from the class directly.
+`
                 }
             ]
         },
@@ -5777,7 +6991,7 @@ error: call to this must be first statement in constructor super(); `,
             title: "super Keyword",
             note: [
                 {
-                interview: `<b>Interview answer:</b> The <code>super</code> keyword refers to the immediate parent (superclass) of a subclass. It has three main uses: <code>super()</code> calls a parent constructor, <code>super.member</code> accesses a hidden parent field, and <code>super.method()</code> calls a parent method even when it is overridden.
+                    interview: `<b>Interview answer:</b> The <code>super</code> keyword refers to the immediate parent (superclass) of a subclass. It has three main uses: <code>super()</code> calls a parent constructor, <code>super.member</code> accesses a hidden parent field, and <code>super.method()</code> calls a parent method even when it is overridden.
 <br/><br/><b>Important points:</b>
 <br/>• Java automatically inserts <code>super()</code> as the first statement of a constructor if it is not written.
 <br/>• <code>super()</code> must be the first statement and cannot be combined in the same constructor with <code>this()</code>.
@@ -5785,7 +6999,7 @@ error: call to this must be first statement in constructor super(); `,
 <br/>• <code>super</code> cannot be used in static context.
 <br/>• Private parent members cannot be accessed with <code>super</code> because they are not inherited.
 <br/>• <code>super</code> is mainly used for constructor reuse and adding child behavior while still calling parent behavior.`,
-                	definition: `<b>super Keyword</b>
+                    definition: `<b>super Keyword</b>
 <br/>In Java, <code>super</code> is a reference keyword that refers to the immediate parent class object.
 <br/><br/>It is used to:
 <br/>1. Call a parent constructor using <code>super(...)</code>.
@@ -5965,6 +7179,304 @@ public class SuperKeywordExample {
 // Salary: 75000.0
 // Department: Engineering
 // Manager name updated: Anand Kumar`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "final keyword",
+            note: [
+                {
+                    interview: `<b>Interview answer:</b> In Java, <code>final</code> prevents reassignment or extension, depending on where it is used. A final variable can be assigned only once, a final method cannot be overridden, and a final class cannot be extended. A final instance field must be initialized during declaration or in every constructor. A final object reference is reassigned only once, but it does not make the object's internal data immutable. For example, <code>final List&lt;String&gt; names = new ArrayList&lt;&gt;()</code> prevents changing the reference, but the list contents can still be modified.`,
+                    definition: `<b>final</b> is a Java keyword that restricts reassignment or inheritance. It can be applied to variables, methods, classes, parameters, local variables, and effectively-final variables used by lambdas and inner classes. Final means different things for each target: a final variable cannot be reassigned, a final method cannot be overridden, and a final class cannot be subclassed.`,
+                    text1: `<b>Final Keyword in Java</b>
+The <code>final</code> keyword is used to define values or behaviors that <b>must not change or be overridden</b>.
+
+<b>1. final Variable</b>
+A final variable can be assigned <b>only once</b>.
+
+<pre><code>final double TAX_RATE = 0.18;
+
+// TAX_RATE = 0.20; // Compilation error</code></pre>
+
+Java naming conventions recommend <b>UPPER_CASE</b> names for final static constants.
+
+<b>Final local variable example:</b>
+<pre><code>void calculate() {
+    final int quantity = 10;
+    // quantity = 20; // Not allowed
+}</code></pre>
+
+<b>2. final Instance Variable</b>
+A final instance variable must receive a value during declaration or in every constructor of the class.
+
+<pre><code>class Employee {
+    final int employeeId;
+    String name;
+
+    Employee(int employeeId, String name) {
+        this.employeeId = employeeId;
+        this.name = name;
+    }
+}</code></pre>
+
+The employee ID cannot be reassigned after the object is constructed, but fields that are not final can still change.
+
+<b>3. final Static Variable</b>
+A final static variable is a class constant.
+
+<pre><code>class AppConfig {
+    public static final double TAX_RATE = 0.18;
+    public static final String APP_NAME = "Notes Portal";
+}</code></pre>
+
+Access it as:
+<pre><code>double tax = AppConfig.TAX_RATE;</code></pre>
+
+Static constants should normally be <code>public static final</code> when they are shared across packages.
+
+<b>4. final Reference Variable</b>
+final does not make a referenced object immutable.
+
+<pre><code>final List&lt;String&gt; names = new ArrayList&lt;&gt;();
+names.add("Ram");
+names.add("Shyam");
+
+// names = new ArrayList&lt;&gt;(); // Not allowed
+</code></pre>
+
+Here, the <code>names</code> reference cannot be reassigned, but the ArrayList contents can change. To make a collection truly immutable, use unmodifiable wrappers or immutable collection APIs.
+
+<pre><code>List&lt;String&gt; immutableNames =
+        List.of("Ram", "Shyam");</code></pre>
+
+<b>5. final Method</b>
+A final method cannot be overridden by a subclass.
+
+<pre><code>class Payment {
+    final void validate() {
+        System.out.println("Validating payment");
+    }
+}
+
+class CreditCardPayment extends Payment {
+    // void validate() { } // Compilation error
+}</code></pre>
+
+Use final methods when an inherited method represents a required, security-sensitive, or business-critical operation that subclasses must not change.
+
+<b>6. final Class</b>
+A final class cannot be extended.
+
+<pre><code>final class SecurityUtils {
+    static String encrypt(String value) {
+        return "encrypted-" + value;
+    }
+}
+
+// class CustomSecurityUtils extends SecurityUtils { } // Not allowed
+</code></pre>
+
+Important JDK final classes include <code>String</code>, <code>Integer</code>, and many immutable utility types.
+
+<b>7. final Parameter</b>
+A final parameter cannot be reassigned inside the method.
+
+<pre><code>void printName(final String name) {
+    // name = "Other"; // Not allowed
+    System.out.println(name);
+}</code></pre>
+
+<b>8. final Constructor</b>
+Constructors cannot be declared final. Constructors are not inherited or overridden, so the <code>final</code> modifier is unnecessary.
+
+<b>9. final Interface or Abstract Method</b>
+An interface itself is a contract and cannot be declared final because it may be implemented. An abstract method cannot be final because a final method cannot be overridden and an abstract method requires implementation in a subclass.
+
+<b>10. Effectively Final</b>
+A local variable is <b>effectively final</b> if it is never reassigned after initialization, even if it is not explicitly declared with final.
+
+<pre><code>int tax = 18;
+
+Runnable task = () -&gt; {
+    System.out.println(tax);
+};
+
+// tax = 20; // This would remove effective-final status</code></pre>
+
+Lambda expressions and anonymous inner classes can capture local variables only when they are final or effectively final.
+
+<b>Types of final usage</b>
+<table border="1" cellpadding="8" cellspacing="0">
+  <thead>
+    <tr><th>Target</th><th>Meaning</th><th>Example</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Variable</td><td>Cannot be reassigned</td><td><code>final int age = 25;</code></td></tr>
+    <tr><td>Method parameter</td><td>Cannot be reassigned inside the method</td><td><code>void print(final String name)</code></td></tr>
+    <tr><td>Instance field</td><td>Must be initialized per object</td><td><code>final int id;</code></td></tr>
+    <tr><td>Static field</td><td>Shared class constant</td><td><code>static final double TAX = 0.18;</code></td></tr>
+    <tr><td>Method</td><td>Cannot be overridden</td><td><code>final void validate()</code></td></tr>
+    <tr><td>Class</td><td>Cannot be extended</td><td><code>final class SecurityUtils</code></td></tr>
+  </tbody>
+</table>
+
+<b>Final vs static final</b>
+<b>final:</b> prevents reassignment or extension.
+<b>static final:</b> creates one shared class-level constant.
+
+<b>Important interview points</b>
+<b>1.</b> <code>final</code> variable references can be reassigned in a loop? No, final variables cannot be reassigned.
+<b>2.</b> <code>final</code> object means immutable? No, final only fixes the reference.
+<b>3.</b> <code>final</code> method can be overloaded? Yes, overloaded methods can be final if they match the final-method rules.
+<b>4.</b> <code>final</code> class can be instantiated? Yes, final classes can be instantiated but cannot be extended.
+<b>5.</b> <code>final</code> method can be static? Yes, static and final are independent modifiers.
+<b>6.</b> Can an abstract class have final methods? Yes, an abstract class can define concrete final methods.
+
+<b>Real-time use cases</b>
+<b>1.</b> Employee ID and transaction ID fields.
+<b>2.</b> Tax, currency, API version, and configuration constants.
+<b>3.</b> Fixed payment validation behavior.
+<b>4.</b> Utility classes that must not be subclassed.
+<b>5.</b> Capturing configuration values in lambdas and streams.`,
+                    code1: `// -------------------- Real-Time Example 1: Final Constant --------------------
+class AppConfig {
+    public static final String APP_NAME = "Notes Portal";
+    public static final double TAX_RATE = 0.18;
+}
+
+double tax = 1000 * AppConfig.TAX_RATE;
+System.out.println(AppConfig.APP_NAME);
+System.out.println("Tax: " + tax);
+
+// -------------------- Real-Time Example 2: Final Instance Variable --------------------
+class Employee {
+    private final int employeeId;
+    private String name;
+
+    Employee(int employeeId, String name) {
+        this.employeeId = employeeId;
+        this.name = name;
+    }
+
+    int getEmployeeId() {
+        return employeeId;
+    }
+
+    void updateName(String name) {
+        this.name = name;
+    }
+
+    void printEmployee() {
+        System.out.println(employeeId + " " + name);
+    }
+}
+
+Employee employee = new Employee(101, "Anand");
+employee.updateName("Anand Kumar");
+employee.printEmployee();
+
+// The employee ID remains 101.
+// employee.employeeId = 200; // Compilation error
+
+// -------------------- Real-Time Example 3: Final Reference --------------------
+import java.util.ArrayList;
+import java.util.List;
+
+final List<String> employeeNames = new ArrayList<>();
+employeeNames.add("Ram");
+employeeNames.add("Shyam");
+
+// employeeNames = new ArrayList<>(); // Not allowed
+
+System.out.println(employeeNames);
+
+// -------------------- Real-Time Example 4: Immutable Collection --------------------
+List<String> fixedRoles = List.of("Admin", "Manager", "Employee");
+// fixedRoles.add("Guest"); // UnsupportedOperationException
+
+// -------------------- Real-Time Example 5: Final Method --------------------
+class Payment {
+    final void validatePayment() {
+        System.out.println("Payment validation completed");
+    }
+
+    void processPayment() {
+        System.out.println("Processing payment");
+    }
+}
+
+class CreditCardPayment extends Payment {
+    @Override
+    void processPayment() {
+        System.out.println("Processing credit card payment");
+    }
+
+    // void validatePayment() { } // Compilation error
+}
+
+Payment payment = new CreditCardPayment();
+payment.validatePayment();
+payment.processPayment();
+
+// -------------------- Real-Time Example 6: Final Class --------------------
+final class SecurityUtils {
+    private SecurityUtils() {
+    }
+
+    static String maskCard(String cardNumber) {
+        if (cardNumber == null || cardNumber.length() < 4) {
+            return "****";
+        }
+        return "**** **** **** "
+                + cardNumber.substring(cardNumber.length() - 4);
+    }
+}
+
+System.out.println(SecurityUtils.maskCard("1234567812345678"));
+// **** **** **** 5678
+
+// class CustomSecurityUtils extends SecurityUtils { }
+// Not allowed because SecurityUtils is final.
+
+// -------------------- Real-Time Example 7: Final Parameter --------------------
+class ReceiptService {
+    static void printReceipt(final double amount) {
+        // amount = 500; // Compilation error
+        System.out.println("Receipt amount: " + amount);
+    }
+}
+
+ReceiptService.printReceipt(450.50);
+
+// -------------------- Real-Time Example 8: Effectively Final Lambda --------------------
+import java.util.List;
+
+int minimumSalary = 50000;
+
+List<Integer> salaries = List.of(45000, 60000, 75000);
+
+salaries.stream()
+        .filter(salary -> salary >= minimumSalary)
+        .forEach(System.out::println);
+
+// minimumSalary is effectively final.
+// minimumSalary = 60000; // Then the lambda would not compile.
+
+// -------------------- Real-Time Interview Question --------------------
+class FinalReferenceExample {
+    final int[] marks = {45, 55, 70};
+
+    void updateMarks() {
+        marks[0] = 80; // Allowed: array contents change
+        // marks = new int[] {100}; // Not allowed: reference cannot change
+    }
+}
+
+FinalReferenceExample result = new FinalReferenceExample();
+result.updateMarks();
+System.out.println(result.marks[0]); // 80
+`
                 }
             ]
         },
@@ -6624,8 +8136,214 @@ Used when no specifier is written
             title: "Difference between String, String Builder, and String Buffer.",
             note: [
                 {
-                    text1: ``,
-                    code1: ``
+                    interview: `<b>Interview answer:</b> <code>String</code>, <code>StringBuilder</code>, and <code>StringBuffer</code> are all Java classes used to represent text. <code>String</code> is <b>immutable</b>, so every modification creates a new String object. <code>StringBuilder</code> is <b>mutable and not synchronized</b>, making it the preferred choice for single-threaded string construction. <code>StringBuffer</code> is <b>mutable and synchronized</b>, making it thread-safe but usually slower. In an application that builds an HTML report in one thread, I would use <code>StringBuilder</code>; in a shared multithreaded text buffer, I would consider <code>StringBuffer</code>.`,
+                    definition: `<b>String</b> represents immutable character text. <b>StringBuilder</b> represents mutable, unsynchronized text and is optimized for single-threaded modifications. <b>StringBuffer</b> represents mutable, synchronized text and provides thread-safe operations for concurrent environments. Immutable means the original object cannot change after creation; mutable means methods can modify the existing object.`,
+                    text1: `<b>String, StringBuilder, and StringBuffer</b>
+All three classes store text, but they differ in <b>immutability, thread safety, performance, and intended usage</b>.
+
+<b>1. String</b>
+<code>String</code> is immutable. Once a String object is created, its value cannot be changed.
+
+Example:
+<pre><code>String name = "Ram";
+name = name.concat(" Kumar");</code></pre>
+
+The first object remains unchanged, and <code>name</code> points to a newly created String object containing <code>"Ram Kumar"</code>.
+
+Use String when:
+<b>1.</b> The text will not change frequently.
+<b>2.</b> The value is used as a configuration, name, URL, key, or constant.
+<b>3.</b> String pooling or security should be considered.
+
+Do not use String for repeated concatenation inside a large loop because each modification can create an intermediate object. The compiler may optimize simple cases, but StringBuilder is clearer for repeated modifications.
+
+<b>2. StringBuilder</b>
+<code>StringBuilder</code> is mutable and <b>not synchronized</b>.
+
+Example:
+<pre><code>StringBuilder message = new StringBuilder("Hello");
+message.append(" ");
+message.append("Anand");</code></pre>
+
+The same object is modified and becomes <code>"Hello Anand"</code>. StringBuilder is faster for string construction in a <b>single-threaded</b> environment because it does not perform synchronization.
+
+Use StringBuilder for:
+<b>1.</b> Building JSON, HTML, SQL, logs, or reports.
+<b>2.</b> Repeated append, insert, delete, or reverse operations.
+<b>3.</b> Normal application code where only one thread modifies the object.
+
+<b>3. StringBuffer</b>
+<code>StringBuffer</code> is mutable and <b>synchronized</b>.
+
+Example:
+<pre><code>StringBuffer log = new StringBuffer();
+log.append("Request started");
+log.append(" and completed");</code></pre>
+
+Each synchronized operation is safe for use across multiple threads. It is slower than StringBuilder because each operation may acquire synchronization locks.
+
+Use StringBuffer when the same mutable text object is accessed or modified by <b>multiple threads</b>. Modern concurrent programs often use StringBuilder in a thread-confined area and a thread-safe collection or concurrent structure for shared state; StringBuffer is still available when synchronized mutable text is specifically required.
+
+<b>Clear Difference Table</b>
+<table border="1" cellpadding="8" cellspacing="0">
+  <thead>
+    <tr><th>Feature</th><th>String</th><th>StringBuilder</th><th>StringBuffer</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Mutability</td><td>Immutable</td><td>Mutable</td><td>Mutable</td></tr>
+    <tr><td>Thread-safe</td><td>Yes, by immutability</td><td>No</td><td>Yes, synchronized</td></tr>
+    <tr><td>Performance</td><td>Slow for repeated modification</td><td>Fast</td><td>Slower than StringBuilder</td></tr>
+    <tr><td>Modification</td><td>Creates a new object</td><td>Changes the existing object</td><td>Changes the existing object</td></tr>
+    <tr><td>Methods</td><td>concat(), replace(), substring(), toUpperCase()</td><td>append(), insert(), delete(), reverse()</td><td>Same mutable operations as StringBuilder</td></tr>
+    <tr><td>Since</td><td>Java 1.0</td><td>Java 1.5</td><td>Java 1.0</td></tr>
+    <tr><td>Preferred for</td><td>Fixed text and constants</td><td>Single-threaded text building</td><td>Legacy or explicitly synchronized text building</td></tr>
+  </tbody>
+</table>
+
+<b>Why String is Immutable?</b>
+String immutability provides:
+<b>1.</b> Safe reuse through the String pool.
+<b>2.</b> Predictable hash values for HashMap and HashSet keys.
+<b>3.</b> Safe use without defensive copies in many APIs.
+<b>4.</b> Security advantages for passwords, URLs, file names, and database values.
+
+<b>Memory behavior</b>
+<pre><code>String text = "Java";
+text = text + " 8";
+text = text + " 17";
+text = text + " 21";</code></pre>
+
+This may create intermediate String objects, although the JVM and compiler can optimize some cases. For repeated construction, StringBuilder is clearer and more efficient.
+
+<pre><code>StringBuilder text = new StringBuilder("Java");
+text.append(" 8").append(" 17").append(" 21");</code></pre>
+
+<b>Concise Interview Rule</b>
+<b>String:</b> Immutable text.
+<b>StringBuilder:</b> Mutable text for one thread.
+<b>StringBuffer:</b> Mutable text with synchronization for thread safety.
+
+<b>Short selection guide</b>
+<b>1.</b> Use <code>String</code> for fixed values.
+<b>2.</b> Use <code>StringBuilder</code> for normal loop or report construction.
+<b>3.</b> Use <code>StringBuffer</code> only when explicitly synchronized mutable text is required.`,
+                    code1: `// -------------------- Real-Time Example 1: String --------------------
+String employeeName = "Anand";
+String updatedName = employeeName.concat(" Kumar");
+
+System.out.println(employeeName);   // Anand
+System.out.println(updatedName);    // Anand Kumar
+
+// concat() does not change the original String.
+
+// -------------------- Real-Time Example 2: StringBuilder --------------------
+class InvoiceReport {
+    static String createInvoice(int invoiceId, String customer,
+                                double amount) {
+        StringBuilder report = new StringBuilder();
+
+        report.append("Invoice ID: ")
+              .append(invoiceId)
+              .append("\\nCustomer: ")
+              .append(customer)
+              .append("\\nAmount: ")
+              .append(amount);
+
+        return report.toString();
+    }
+}
+
+String invoice = InvoiceReport.createInvoice(
+        101, "Anand", 2450.75
+);
+System.out.println(invoice);
+
+// Output:
+// Invoice ID: 101
+// Customer: Anand
+// Amount: 2450.75
+
+// -------------------- Real-Time Example 3: Loop Performance --------------------
+String repeatedConcatenation = "";
+for (int index = 1; index <= 5; index++) {
+    repeatedConcatenation += "Item-" + index + ", ";
+}
+
+StringBuilder efficientBuilder = new StringBuilder();
+for (int index = 1; index <= 5; index++) {
+    efficientBuilder.append("Item-")
+                    .append(index)
+                    .append(", ");
+}
+
+System.out.println(repeatedConcatenation);
+System.out.println(efficientBuilder);
+
+// -------------------- Real-Time Example 4: StringBuffer --------------------
+class SharedLog {
+    private final StringBuffer buffer = new StringBuffer();
+
+    synchronized void appendLog(String message) {
+        buffer.append(Thread.currentThread().getName())
+              .append(": ")
+              .append(message)
+              .append("\\n");
+    }
+
+    String readLog() {
+        return buffer.toString();
+    }
+}
+
+SharedLog log = new SharedLog();
+Thread orderThread = new Thread(
+        () -> log.appendLog("Order processed"),
+        "Order-Worker"
+);
+Thread paymentThread = new Thread(
+        () -> log.appendLog("Payment completed"),
+        "Payment-Worker"
+);
+
+orderThread.start();
+paymentThread.start();
+
+try {
+    orderThread.join();
+    paymentThread.join();
+} catch (InterruptedException exception) {
+    Thread.currentThread().interrupt();
+}
+
+System.out.println(log.readLog());
+
+// -------------------- Common StringBuilder Operations --------------------
+StringBuilder editor = new StringBuilder("Java 17");
+
+editor.append(" LTS");       // Java 17 LTS
+editor.insert(5, "SE ");     // Java SE 17 LTS
+editor.replace(0, 4, "JDK"); // JDK SE 17 LTS
+editor.delete(4, 7);         // JDK 17 LTS
+editor.reverse();            // STL 71 DKJ
+editor.reverse();            // JDK 17 LTS
+
+System.out.println(editor);
+
+// -------------------- Interview Problem --------------------
+String first = new String("Java");
+String second = new String("Java");
+
+StringBuilder builderOne = new StringBuilder("Java");
+StringBuilder builderTwo = new StringBuilder("Java");
+
+System.out.println(first == second);          // false
+System.out.println(first.equals(second));     // true
+System.out.println(builderOne == builderTwo); // false
+System.out.println(builderOne.equals(builderTwo)); // false
+
+// StringBuilder does not override equals() for text comparison.
+// Use builderOne.toString().equals(builderTwo.toString()) for text comparison.
+`
                 }
             ]
         },
@@ -7626,13 +9344,13 @@ public class WorkerThreadExample {
 // Main thread completed`
                 }
             ]
-        }, 
-                {
+        },
+        {
             id: 1,
             title: "Thread importand interview quesiotns",
-            note: [  
+            note: [
                 {
-                interview: `<b>Quick Interview Answers</b>
+                    interview: `<b>Quick Interview Answers</b>
 <br/><br/><b>Q1. What is a worker thread?</b>
 <br/>A worker thread is a thread that executes submitted application or background work.
 <br/><br/><b>Q2. Can multiple worker threads execute simultaneously?</b>
@@ -7645,7 +9363,7 @@ public class WorkerThreadExample {
 <br/>No. Worker threads can be daemon or non-daemon threads. By default, threads created by most executor configurations are non-daemon. The thread class/creation API determines daemon status.
 <br/><br/><b>Q6. Difference between start() and run()?</b>
 <br/><code>start()</code> asks the JVM to start a new thread and then invokes <code>run()</code>. Calling <code>run()</code> directly executes it on the current thread and does not create a new thread.`,
-                	definition: `<b>Important Java Thread Interview Questions</b>
+                    definition: `<b>Important Java Thread Interview Questions</b>
 <br/>These questions cover thread creation, lifecycle, synchronization, thread pools, executors, and virtual threads. Explain the concept, give a short real-time example, and mention when to use each approach.`,
                     text1: `<b>Q1. What is a worker thread?</b>
 A worker thread performs assigned tasks, normally outside the main entry-point thread. For example, a background worker can process a payment or send an email.
@@ -8904,65 +10622,65 @@ The standard way to perform a shallow copy is by implementing the <b>Cloneable</
             note: [
                 {
                     definition: `<b>A Webhook is an HTTP callback.</b> It is a mechanism where <b>one system (provider) automatically sends an HTTP POST request to a URL of another system (consumer)</b> the moment an <b>event</b> happens, so the consumer does not need to keep asking "is there any update?". It is also called <b>"Reverse API"</b> or <b>"Push-based API"</b> : instead of you calling the API, the API calls you. In Java, the consumer side is usually a <b>REST endpoint (Spring Boot @RestController)</b>, and the sender side uses <b>HttpClient / RestTemplate / WebClient</b>.`,
-                    text1: `<b>Interview Definition :</b><br>
-<b>Webhook = Event + HTTP POST + Callback URL.</b> You register a <b>public callback URL</b> with the provider (Razorpay, Stripe, GitHub, PayPal, Twilio, Slack). When an event occurs (payment success, code pushed, SMS delivered), the provider sends a <b>JSON payload</b> to your URL. Your Java application receives it, <b>verifies it</b>, <b>processes it</b> and replies with <b>HTTP 2xx</b> quickly.<br><br>
+                    text1: `<b>Interview Definition :</b>
+<b>Webhook = Event + HTTP POST + Callback URL.</b> You register a <b>public callback URL</b> with the provider (Razorpay, Stripe, GitHub, PayPal, Twilio, Slack). When an event occurs (payment success, code pushed, SMS delivered), the provider sends a <b>JSON payload</b> to your URL. Your Java application receives it, <b>verifies it</b>, <b>processes it</b> and replies with <b>HTTP 2xx</b> quickly.
 
-<b>Polling vs Webhook (Most asked) :</b><br>
-<b>Polling (Pull) :</b> client calls the server every few seconds asking for status. Wastes requests and has delay.<br>
-<b>Webhook (Push) :</b> server calls the client only when something happens. <b>Real time, fewer calls, less load.</b><br>
-<b>Webhook vs API :</b> in a normal API <b>you are the client</b>, in a webhook <b>you are the server</b> and the provider is the client.<br>
-<b>Webhook vs WebSocket :</b> webhook is a <b>one time HTTP request per event</b> (server to server, no open connection). WebSocket is a <b>persistent two way connection</b> (usually browser to server).<br><br>
+<b>Polling vs Webhook (Most asked) :</b>
+<b>Polling (Pull) :</b> client calls the server every few seconds asking for status. Wastes requests and has delay.
+<b>Webhook (Push) :</b> server calls the client only when something happens. <b>Real time, fewer calls, less load.</b>
+<b>Webhook vs API :</b> in a normal API <b>you are the client</b>, in a webhook <b>you are the server</b> and the provider is the client.
+<b>Webhook vs WebSocket :</b> webhook is a <b>one time HTTP request per event</b> (server to server, no open connection). WebSocket is a <b>persistent two way connection</b> (usually browser to server).
 
-<b>How does it work? (Step by step flow)</b><br>
-1. <b>Register :</b> you give your callback URL (for example https://myapp.com/webhooks/payment) and a <b>secret key</b> to the provider dashboard.<br>
-2. <b>Event happens :</b> customer completes the payment on the provider side.<br>
-3. <b>Provider sends HTTP POST :</b> JSON body + headers (event id, <b>signature</b>) to your URL.<br>
-4. <b>Your endpoint receives :</b> reads the <b>raw body</b> and the signature header.<br>
-5. <b>Verify signature :</b> calculate <b>HMAC-SHA256</b> of the raw body using the shared secret and compare it with the header. Reject with <b>401</b> if it does not match.<br>
-6. <b>Check idempotency :</b> if this <b>event id</b> was already processed, ignore it (providers can send the same event more than once).<br>
-7. <b>Respond fast with 200 OK</b> and process the heavy work <b>asynchronously</b> (update order, send email, generate invoice).<br>
-8. <b>Retry :</b> if you return non-2xx or time out, the provider <b>retries</b> with exponential backoff (for example after 1 min, 5 min, 30 min ...), so your logic must be safe for duplicates.<br><br>
+<b>How does it work? (Step by step flow)</b>
+1. <b>Register :</b> you give your callback URL (for example https://myapp.com/webhooks/payment) and a <b>secret key</b> to the provider dashboard.
+2. <b>Event happens :</b> customer completes the payment on the provider side.
+3. <b>Provider sends HTTP POST :</b> JSON body + headers (event id, <b>signature</b>) to your URL.
+4. <b>Your endpoint receives :</b> reads the <b>raw body</b> and the signature header.
+5. <b>Verify signature :</b> calculate <b>HMAC-SHA256</b> of the raw body using the shared secret and compare it with the header. Reject with <b>401</b> if it does not match.
+6. <b>Check idempotency :</b> if this <b>event id</b> was already processed, ignore it (providers can send the same event more than once).
+7. <b>Respond fast with 200 OK</b> and process the heavy work <b>asynchronously</b> (update order, send email, generate invoice).
+8. <b>Retry :</b> if you return non-2xx or time out, the provider <b>retries</b> with exponential backoff (for example after 1 min, 5 min, 30 min ...), so your logic must be safe for duplicates.
 
-<b>Webhook Receiver in Java (Spring Boot) - Key Points :</b><br>
-1. Create a <b>@PostMapping</b> endpoint that is <b>publicly reachable</b> (use <b>ngrok</b> for local testing).<br>
-2. Read the body as <b>raw String (@RequestBody String)</b> for signature verification. If you let Spring convert it to an object first, the raw bytes change and the signature will not match.<br>
-3. <b>Always verify the signature</b> (HMAC), otherwise anybody can call your URL and fake a "payment success".<br>
-4. Use <b>MessageDigest.isEqual()</b> for comparison (constant time) to avoid timing attacks.<br>
-5. Make the handler <b>idempotent</b> (store processed event ids in DB with a unique constraint).<br>
-6. <b>Return 200 quickly</b> (within a few seconds) and push the heavy work to <b>@Async / queue (Kafka, RabbitMQ)</b>.<br>
-7. <b>Use HTTPS</b> only, and keep the secret in <b>environment variables / vault</b>, never in code.<br>
-8. <b>Log the event id and payload</b> for debugging and replay.<br><br>
+<b>Webhook Receiver in Java (Spring Boot) - Key Points :</b>
+1. Create a <b>@PostMapping</b> endpoint that is <b>publicly reachable</b> (use <b>ngrok</b> for local testing).
+2. Read the body as <b>raw String (@RequestBody String)</b> for signature verification. If you let Spring convert it to an object first, the raw bytes change and the signature will not match.
+3. <b>Always verify the signature</b> (HMAC), otherwise anybody can call your URL and fake a "payment success".
+4. Use <b>MessageDigest.isEqual()</b> for comparison (constant time) to avoid timing attacks.
+5. Make the handler <b>idempotent</b> (store processed event ids in DB with a unique constraint).
+6. <b>Return 200 quickly</b> (within a few seconds) and push the heavy work to <b>@Async / queue (Kafka, RabbitMQ)</b>.
+7. <b>Use HTTPS</b> only, and keep the secret in <b>environment variables / vault</b>, never in code.
+8. <b>Log the event id and payload</b> for debugging and replay.
 
-<b>Webhook Sender in Java - Key Points (when your system is the provider) :</b><br>
-1. Store subscriber URLs + secret in DB.<br>
-2. When the event happens, build JSON, <b>sign it</b> (HMAC) and send POST with <b>java.net.http.HttpClient</b> (Java 11+) or <b>WebClient</b>.<br>
-3. Set <b>connect and read timeouts</b>, and <b>retry with backoff</b> on failure.<br>
-4. After max retries move the event to a <b>dead letter / failed table</b> for manual replay.<br><br>
+<b>Webhook Sender in Java - Key Points (when your system is the provider) :</b>
+1. Store subscriber URLs + secret in DB.
+2. When the event happens, build JSON, <b>sign it</b> (HMAC) and send POST with <b>java.net.http.HttpClient</b> (Java 11+) or <b>WebClient</b>.
+3. Set <b>connect and read timeouts</b>, and <b>retry with backoff</b> on failure.
+4. After max retries move the event to a <b>dead letter / failed table</b> for manual replay.
 
-<b>Real-time examples :</b><br>
-1. <b>Payment gateway (Razorpay / Stripe / PayPal) :</b> user pays, the browser may close before returning to your site, but the gateway still sends <b>payment.success</b> webhook, so your order is marked PAID reliably.<br>
-2. <b>GitHub :</b> on every push, GitHub calls your Jenkins / CI server URL, which starts the build automatically (CI/CD trigger).<br>
-3. <b>Twilio / SMS :</b> delivery status (delivered / failed) is posted to your URL.<br>
-4. <b>Slack / Teams alerts :</b> your Java app posts a JSON message to an incoming webhook URL to send alerts to a channel (here you are the sender).<br>
-5. <b>E-commerce shipping :</b> courier service sends "out for delivery" and "delivered" events to update the order status page.<br><br>
+<b>Real-time examples :</b>
+1. <b>Payment gateway (Razorpay / Stripe / PayPal) :</b> user pays, the browser may close before returning to your site, but the gateway still sends <b>payment.success</b> webhook, so your order is marked PAID reliably.
+2. <b>GitHub :</b> on every push, GitHub calls your Jenkins / CI server URL, which starts the build automatically (CI/CD trigger).
+3. <b>Twilio / SMS :</b> delivery status (delivered / failed) is posted to your URL.
+4. <b>Slack / Teams alerts :</b> your Java app posts a JSON message to an incoming webhook URL to send alerts to a channel (here you are the sender).
+5. <b>E-commerce shipping :</b> courier service sends "out for delivery" and "delivered" events to update the order status page.
 
-<b>Common Problems and Solutions :</b><br>
-<b>Duplicate events</b> : use event id + unique DB constraint (idempotency).<br>
-<b>Out of order events</b> : check the event timestamp / status before updating.<br>
-<b>Slow endpoint causing retries</b> : respond 200 first, process async.<br>
-<b>Fake calls</b> : verify HMAC signature (and optionally allow only provider IPs).<br>
-<b>Lost events when your server is down</b> : provider retries, and you can also use the provider's "resend event" option or a reconciliation job.<br><br>
+<b>Common Problems and Solutions :</b>
+<b>Duplicate events</b> : use event id + unique DB constraint (idempotency).
+<b>Out of order events</b> : check the event timestamp / status before updating.
+<b>Slow endpoint causing retries</b> : respond 200 first, process async.
+<b>Fake calls</b> : verify HMAC signature (and optionally allow only provider IPs).
+<b>Lost events when your server is down</b> : provider retries, and you can also use the provider's "resend event" option or a reconciliation job.
 
-<b>Common Interview Questions :</b><br>
-Q1. What is a webhook? <b>An HTTP callback where the provider POSTs event data to your URL when something happens.</b><br>
-Q2. Webhook vs polling? <b>Webhook is push based and real time, polling is pull based and wasteful.</b><br>
-Q3. How do you secure a webhook? <b>HTTPS + HMAC signature verification + secret in vault + optional IP allow list + replay protection with timestamp.</b><br>
-Q4. How do you handle duplicate webhook calls? <b>Idempotency using the unique event id.</b><br>
-Q5. What status code should you return? <b>200 / 2xx on success. Non-2xx or timeout triggers a retry.</b><br>
-Q6. Why return 200 quickly and process later? <b>To avoid provider timeouts and retries, so use @Async or a message queue.</b><br>
-Q7. How to test locally? <b>ngrok / localtunnel to expose localhost, or Postman / curl to send a sample payload.</b><br>
-Q8. Webhook vs WebSocket? <b>Webhook is a one time server to server HTTP call, WebSocket is a persistent two way connection.</b><br>
-Q9. Why read the raw body? <b>The signature is calculated on the exact raw bytes, any re-serialization changes it.</b><br>
+<b>Common Interview Questions :</b>
+Q1. What is a webhook? <b>An HTTP callback where the provider POSTs event data to your URL when something happens.</b>
+Q2. Webhook vs polling? <b>Webhook is push based and real time, polling is pull based and wasteful.</b>
+Q3. How do you secure a webhook? <b>HTTPS + HMAC signature verification + secret in vault + optional IP allow list + replay protection with timestamp.</b>
+Q4. How do you handle duplicate webhook calls? <b>Idempotency using the unique event id.</b>
+Q5. What status code should you return? <b>200 / 2xx on success. Non-2xx or timeout triggers a retry.</b>
+Q6. Why return 200 quickly and process later? <b>To avoid provider timeouts and retries, so use @Async or a message queue.</b>
+Q7. How to test locally? <b>ngrok / localtunnel to expose localhost, or Postman / curl to send a sample payload.</b>
+Q8. Webhook vs WebSocket? <b>Webhook is a one time server to server HTTP call, WebSocket is a persistent two way connection.</b>
+Q9. Why read the raw body? <b>The signature is calculated on the exact raw bytes, any re-serialization changes it.</b>
 Q10. Which Java classes are used? <b>Spring: @RestController, @PostMapping, @RequestHeader, @Async. Sender: HttpClient, WebClient, RestTemplate. Security: Mac (HmacSHA256), MessageDigest.isEqual.</b>`,
                     code1: `// --------------- Ex1 : Polling vs Webhook (concept) ---------------
 // POLLING (bad) : client keeps asking
@@ -9719,7 +11437,105 @@ System.out.println(searchText); // Notebook | Pen | Bag`
             title: "Senior Java Stream Coding Questions - 4 Years Experience",
             note: [
                 {
-                    interview: `<b>Q01. Filter paid orders</b><br>An order service stores paid, pending, and cancelled orders. Return only orders that can be sent to fulfillment.`,
+                    interview: `<b>Q01. Find the missing numbers in a range</b>Given an integer array, find every number between 0 and 6 that is not present in the array. Duplicate values should be ignored.`,
+                    definition: `<b>Task:</b> From the array <code>{2, 3, 3, 4, 4, 5, 4, 7, 8, 9, 1}</code>, return all missing integers in the range <code>0</code> to <code>6</code> inclusive of <code>0</code> and exclusive of <code>7</code>. The array is not guaranteed to contain unique values.`,
+                    text1: `<b>Output:</b> <code>[0, 6]</code><b>Approach:</b> Convert the array into a <code>Set</code> so duplicate values are removed and membership checks become faster. Then generate the required range with <code>IntStream.range()</code> and keep only values that are absent from the set. <code>boxed()</code> converts primitive stream values into <code>Integer</code> objects.<b>Interview follow-up:</b> This can also be solved with a boolean array, sorting, or XOR. If the range is <code>0..n</code>, a boolean array or set-based solution is simple and easy to explain.`,
+                    code1: `// --------------- Ex1 : ---------------
+        class Main {
+            public static void main(String[] args) {
+                int [] array = {2,3,3,4,4,5,4,7,8,9,1};
+                Set<Integer> collect = Arrays.stream(array)
+                    .boxed()
+                    .collect(Collectors.toSet());
+
+                List<Integer> list = IntStream.range(0,7)
+                    .boxed()
+                    .filter(i -> !collect.contains(i))
+                    .toList();
+
+                System.out.println(list);
+            }
+        }
+
+// --------------- Ex2 : Boolean array / HashSet loop ---------------
+        class MissingNumbers {
+            public static List<Integer> findMissing(int[] array, int start, int end) {
+                boolean[] present = new boolean[end - start + 1];
+
+                for (int value : array) {
+                    if (value >= start && value <= end) {
+                        present[value - start] = true;
+                    }
+                }
+
+                List<Integer> missing = new ArrayList<>();
+                for (int i = start; i <= end; i++) {
+                    if (!present[i - start]) {
+                        missing.add(i);
+                    }
+                }
+                return missing;
+            }
+
+            public static void main(String[] args) {
+                int[] array = {2, 3, 3, 4, 4, 5, 4, 7, 8, 9, 1};
+                System.out.println(findMissing(array, 0, 6)); // [0, 6]
+            }
+        }
+
+// --------------- Ex3 : Sorting approach ---------------
+        class MissingNumbersSorting {
+            public static List<Integer> findMissing(int[] array, int start, int end) {
+                int[] sorted = Arrays.copyOf(array, array.length);
+                Arrays.sort(sorted);
+
+                List<Integer> missing = new ArrayList<>();
+                int index = 0;
+
+                for (int value = start; value <= end; value++) {
+                    while (index < sorted.length && sorted[index] < value) {
+                        index++;
+                    }
+
+                    if (index >= sorted.length || sorted[index] != value) {
+                        missing.add(value);
+                    }
+                }
+                return missing;
+            }
+
+            public static void main(String[] args) {
+                int[] array = {2, 3, 3, 4, 4, 5, 4, 7, 8, 9, 1};
+                System.out.println(findMissing(array, 0, 6)); // [0, 6]
+            }
+        }
+
+// --------------- Ex4 : HashSet loop ---------------
+        class MissingNumbersHashSet {
+            public static List<Integer> findMissing(int[] array, int start, int end) {
+                Set<Integer> present = new HashSet<>();
+                for (int value : array) {
+                    present.add(value);
+                }
+
+                List<Integer> missing = new ArrayList<>();
+                for (int value = start; value <= end; value++) {
+                    if (!present.contains(value)) {
+                        missing.add(value);
+                    }
+                }
+                return missing;
+            }
+
+            public static void main(String[] args) {
+                int[] array = {2, 3, 3, 4, 4, 5, 4, 7, 8, 9, 1};
+                System.out.println(findMissing(array, 0, 6)); // [0, 6]
+            }
+        }
+    `
+                },
+                {
+                    interview: `<b>Q01. Filter paid orders</b>An order service stores paid, pending, and cancelled orders. Return only orders that can be sent to fulfillment.`,
                     definition: `<b>Task:</b> Given Order objects with a status, return a list containing only orders whose status is PAID.`,
                     text1: `<b>Approach:</b> Use filter with a predicate and collect the matching values. Streams do not mutate the source list; this pipeline is lazy until collection.`,
                     code1: `// Assume Order has getStatus().
@@ -9734,7 +11550,7 @@ List<Order> paid = orders.stream()
 // [] -> []`
                 },
                 {
-                    interview: `<b>Q02. Map order entities to response DTOs</b><br>An API should expose only order ID and amount instead of returning persistence entities.`,
+                    interview: `<b>Q02. Map order entities to response DTOs</b>An API should expose only order ID and amount instead of returning persistence entities.`,
                     definition: `<b>Task:</b> Transform each Order into an OrderSummary while preserving encounter order.`,
                     text1: `<b>Approach:</b> Use map for the one-to-one transformation. Keep mapping logic side-effect-free so it remains safe in a parallel pipeline.`,
                     code1: `List<OrderSummary> summaries = orders.stream()
@@ -9748,7 +11564,7 @@ List<Order> paid = orders.stream()
 // [] -> []`
                 },
                 {
-                    interview: `<b>Q03. Flatten order line items</b><br>A report needs one stream of every item across all customer orders.`,
+                    interview: `<b>Q03. Flatten order line items</b>A report needs one stream of every item across all customer orders.`,
                     definition: `<b>Task:</b> Convert List&lt;Order&gt; where each order has a list of items into one List&lt;OrderItem&gt;.`,
                     text1: `<b>Approach:</b> Use flatMap to map each order to its item stream and flatten the nested streams. The result contains all items in encounter order.`,
                     code1: `List<OrderItem> items = orders.stream()
@@ -9762,7 +11578,7 @@ List<Order> paid = orders.stream()
 // [[], [X]] -> [X]`
                 },
                 {
-                    interview: `<b>Q04. Find distinct product categories</b><br>A product page should show each category once, preserving the first-seen order.`,
+                    interview: `<b>Q04. Find distinct product categories</b>A product page should show each category once, preserving the first-seen order.`,
                     definition: `<b>Task:</b> Return unique category names from a list of products.`,
                     text1: `<b>Approach:</b> Map to the category and use distinct. For custom objects, distinct relies on equals() and hashCode(); mapping to a key is often clearer.`,
                     code1: `List<String> categories = products.stream()
@@ -9777,7 +11593,7 @@ List<Order> paid = orders.stream()
 // [Music, Music] -> [Music]`
                 },
                 {
-                    interview: `<b>Q05. Sort products by price then name</b><br>A catalog must sort products from cheapest to most expensive and use the name as a tie-breaker.`,
+                    interview: `<b>Q05. Sort products by price then name</b>A catalog must sort products from cheapest to most expensive and use the name as a tie-breaker.`,
                     definition: `<b>Task:</b> Return products ordered by ascending price, then ascending product name.`,
                     text1: `<b>Approach:</b> Compose comparators with thenComparing. Use comparingDouble for a numeric price and avoid subtraction-based comparators because subtraction can overflow.`,
                     code1: `List<Product> sorted = products.stream()
@@ -9792,7 +11608,7 @@ List<Order> paid = orders.stream()
 // [] -> []`
                 },
                 {
-                    interview: `<b>Q06. Group employees by department</b><br>An HR report needs each department mapped to its employees.`,
+                    interview: `<b>Q06. Group employees by department</b>An HR report needs each department mapped to its employees.`,
                     definition: `<b>Task:</b> Return Map&lt;String, List&lt;Employee&gt;&gt; grouped by department name.`,
                     text1: `<b>Approach:</b> Use groupingBy with the department classifier. The default downstream collector stores each group as a List.`,
                     code1: `Map<String, List<Employee>> byDepartment = employees.stream()
@@ -9805,7 +11621,7 @@ List<Order> paid = orders.stream()
 // [] -> {}`
                 },
                 {
-                    interview: `<b>Q07. Count orders by status</b><br>A dashboard needs the number of orders in each processing state.`,
+                    interview: `<b>Q07. Count orders by status</b>A dashboard needs the number of orders in each processing state.`,
                     definition: `<b>Task:</b> Return a status-to-count map without first building lists for each status.`,
                     text1: `<b>Approach:</b> Use groupingBy with counting as the downstream collector. This directly aggregates each group to a Long count.`,
                     code1: `Map<Status, Long> counts = orders.stream()
@@ -9818,7 +11634,7 @@ List<Order> paid = orders.stream()
 // [] -> {}`
                 },
                 {
-                    interview: `<b>Q08. Calculate average salary by department</b><br>A compensation report needs each department's mean salary.`,
+                    interview: `<b>Q08. Calculate average salary by department</b>A compensation report needs each department's mean salary.`,
                     definition: `<b>Task:</b> Return Map&lt;String, Double&gt; containing each department's average salary.`,
                     text1: `<b>Approach:</b> Group by department and use averagingDouble downstream. If no employees exist, the result is an empty map rather than a fabricated average.`,
                     code1: `Map<String, Double> averageSalary = employees.stream()
@@ -9832,7 +11648,7 @@ List<Order> paid = orders.stream()
 // [] -> {}`
                 },
                 {
-                    interview: `<b>Q09. Sum revenue by product category</b><br>A finance service needs total sales amount for each category.`,
+                    interview: `<b>Q09. Sum revenue by product category</b>A finance service needs total sales amount for each category.`,
                     definition: `<b>Task:</b> Group order lines by category and sum their line totals.`,
                     text1: `<b>Approach:</b> Use groupingBy with summingDouble. Keep currency in integer minor units in production to avoid floating-point rounding.`,
                     code1: `Map<String, Double> revenueByCategory = orderItems.stream()
@@ -9846,7 +11662,7 @@ List<Order> paid = orders.stream()
 // [] -> {}`
                 },
                 {
-                    interview: `<b>Q10. Find the highest-paid employee per department</b><br>An HR endpoint needs one highest-paid employee for every department.`,
+                    interview: `<b>Q10. Find the highest-paid employee per department</b>An HR endpoint needs one highest-paid employee for every department.`,
                     definition: `<b>Task:</b> Return a map from department to its employee with the maximum salary.`,
                     text1: `<b>Approach:</b> Combine groupingBy with maxBy and a salary comparator. The value is Optional because a maximum may be absent for an empty group.`,
                     code1: `Map<String, Optional<Employee>> highestByDepartment = employees.stream()
@@ -9860,7 +11676,7 @@ List<Order> paid = orders.stream()
 // [] -> {}`
                 },
                 {
-                    interview: `<b>Q11. Find the second-highest distinct salary</b><br>A payroll report should return the second salary level, not the second employee after sorting.`,
+                    interview: `<b>Q11. Find the second-highest distinct salary</b>A payroll report should return the second salary level, not the second employee after sorting.`,
                     definition: `<b>Task:</b> Return the second-highest distinct salary as an OptionalDouble.`,
                     text1: `<b>Approach:</b> Map to primitive doubles, remove duplicate salary values, sort descending, skip the highest, and select the next. Sorting costs O(n log n).`,
                     code1: `OptionalDouble secondSalary = employees.stream()
@@ -9879,7 +11695,7 @@ List<Order> paid = orders.stream()
 // [50000] -> OptionalDouble.empty`
                 },
                 {
-                    interview: `<b>Q12. Get the top three employees by salary</b><br>A management dashboard needs the three highest-paid employees, with deterministic tie ordering by employee ID.`,
+                    interview: `<b>Q12. Get the top three employees by salary</b>A management dashboard needs the three highest-paid employees, with deterministic tie ordering by employee ID.`,
                     definition: `<b>Task:</b> Return at most three employees ordered by descending salary and ascending ID.`,
                     text1: `<b>Approach:</b> Compose a reversed salary comparator with an ID tie-breaker, then use limit. For very large streams, a bounded priority queue can reduce sorting work.`,
                     code1: `List<Employee> topThree = employees.stream()
@@ -9895,7 +11711,7 @@ List<Order> paid = orders.stream()
 // [] -> []`
                 },
                 {
-                    interview: `<b>Q13. Partition orders by a value threshold</b><br>A review queue separates large-value orders from regular orders.`,
+                    interview: `<b>Q13. Partition orders by a value threshold</b>A review queue separates large-value orders from regular orders.`,
                     definition: `<b>Task:</b> Return a Boolean-keyed map where true contains orders at or above the threshold.`,
                     text1: `<b>Approach:</b> Use partitioningBy for exactly two groups. Unlike groupingBy, the result always has true and false keys.`,
                     code1: `Map<Boolean, List<Order>> partitions = orders.stream()
@@ -9908,7 +11724,7 @@ List<Order> paid = orders.stream()
 // [] -> {false=[], true=[]}`
                 },
                 {
-                    interview: `<b>Q14. Count valid and invalid records</b><br>A batch processor needs counts for records on both sides of a validation predicate.`,
+                    interview: `<b>Q14. Count valid and invalid records</b>A batch processor needs counts for records on both sides of a validation predicate.`,
                     definition: `<b>Task:</b> Return Boolean-to-count results using a downstream collector.`,
                     text1: `<b>Approach:</b> Combine partitioningBy with counting to avoid materializing both record lists when only counts are required.`,
                     code1: `Map<Boolean, Long> validCounts = records.stream()
@@ -9921,7 +11737,7 @@ List<Order> paid = orders.stream()
 // [] -> {false=0, true=0}`
                 },
                 {
-                    interview: `<b>Q15. Calculate an order total with reduce</b><br>A receipt calculation combines line totals into one amount.`,
+                    interview: `<b>Q15. Calculate an order total with reduce</b>A receipt calculation combines line totals into one amount.`,
                     definition: `<b>Task:</b> Reduce a list of decimal line amounts to a total with a correct identity value.`,
                     text1: `<b>Approach:</b> Use reduce with zero as the additive identity. For primitive numeric values, mapToDouble().sum() is often simpler and avoids custom accumulation.`,
                     code1: `double total = lineTotals.stream()
@@ -9934,7 +11750,7 @@ List<Order> paid = orders.stream()
 // [] -> 0.0`
                 },
                 {
-                    interview: `<b>Q16. Produce numeric summary statistics</b><br>A monitoring report needs count, sum, minimum, maximum, and average from response times.`,
+                    interview: `<b>Q16. Produce numeric summary statistics</b>A monitoring report needs count, sum, minimum, maximum, and average from response times.`,
                     definition: `<b>Task:</b> Compute all common integer summary statistics in one traversal.`,
                     text1: `<b>Approach:</b> Convert to IntStream and use summaryStatistics. The returned statistics object handles the empty-stream case explicitly.`,
                     code1: `IntSummaryStatistics stats = responseTimes.stream()
@@ -9948,7 +11764,7 @@ List<Order> paid = orders.stream()
 // [] -> count=0; average is 0.0`
                 },
                 {
-                    interview: `<b>Q17. Average transaction amount with primitive streams</b><br>A payment service reports average transaction amount without boxing each numeric value.`,
+                    interview: `<b>Q17. Average transaction amount with primitive streams</b>A payment service reports average transaction amount without boxing each numeric value.`,
                     definition: `<b>Task:</b> Return OptionalDouble average for the input amounts.`,
                     text1: `<b>Approach:</b> Use mapToDouble to avoid boxed numeric intermediates, then average. OptionalDouble represents empty input safely.`,
                     code1: `OptionalDouble average = amounts.stream()
@@ -9962,7 +11778,7 @@ List<Order> paid = orders.stream()
 // no transactions -> OptionalDouble.empty`
                 },
                 {
-                    interview: `<b>Q18. Create an SKU frequency map</b><br>An inventory import can contain repeated SKUs, and the result should count every occurrence.`,
+                    interview: `<b>Q18. Create an SKU frequency map</b>An inventory import can contain repeated SKUs, and the result should count every occurrence.`,
                     definition: `<b>Task:</b> Convert a list of SKU strings into a map of SKU to count.`,
                     text1: `<b>Approach:</b> Use toMap with a value mapper that returns one and a merge function that sums duplicates. The two-argument overload would throw for duplicate keys.`,
                     code1: `Map<String, Integer> skuCounts = skus.stream()
@@ -9975,7 +11791,7 @@ List<Order> paid = orders.stream()
 // [X] -> {X=1}`
                 },
                 {
-                    interview: `<b>Q19. Keep the latest value for duplicate keys</b><br>A customer event feed may contain multiple updates per customer. Build a map containing the latest event.`,
+                    interview: `<b>Q19. Keep the latest value for duplicate keys</b>A customer event feed may contain multiple updates per customer. Build a map containing the latest event.`,
                     definition: `<b>Task:</b> Map customer ID to event, choosing the event with the later timestamp on collision.`,
                     text1: `<b>Approach:</b> Use toMap with a merge function that compares timestamps. Ensure timestamps use a comparable, consistent time representation.`,
                     code1: `Map<String, Event> latestByCustomer = events.stream()
@@ -9989,7 +11805,7 @@ List<Order> paid = orders.stream()
 // unique customer IDs -> each event is retained`
                 },
                 {
-                    interview: `<b>Q20. Build a sorted map from a stream</b><br>A report requires order IDs in natural key order after the collection is complete.`,
+                    interview: `<b>Q20. Build a sorted map from a stream</b>A report requires order IDs in natural key order after the collection is complete.`,
                     definition: `<b>Task:</b> Collect ID/value pairs into a TreeMap.`,
                     text1: `<b>Approach:</b> Use the four-argument toMap overload with TreeMap::new as the map supplier. Include a merge function if duplicate IDs are possible.`,
                     code1: `Map<String, Order> ordersById = orders.stream()
@@ -10003,7 +11819,7 @@ List<Order> paid = orders.stream()
 // [] -> {}`
                 },
                 {
-                    interview: `<b>Q21. Count words in support tickets</b><br>A text analytics job needs case-insensitive word frequencies from ticket comments.`,
+                    interview: `<b>Q21. Count words in support tickets</b>A text analytics job needs case-insensitive word frequencies from ticket comments.`,
                     definition: `<b>Task:</b> Normalize whitespace and case, then return each word's count.`,
                     text1: `<b>Approach:</b> Split normalized text into words and collect with groupingBy and counting. Guard blank input before splitting.`,
                     code1: `Map<String, Long> wordCounts = comments.stream()
@@ -10018,7 +11834,7 @@ List<Order> paid = orders.stream()
 // [""] -> {}`
                 },
                 {
-                    interview: `<b>Q22. Find repeated words with streams</b><br>A moderation report should list words appearing more than once, ordered by frequency.`,
+                    interview: `<b>Q22. Find repeated words with streams</b>A moderation report should list words appearing more than once, ordered by frequency.`,
                     definition: `<b>Task:</b> Return words with counts greater than one, sorted by descending count.`,
                     text1: `<b>Approach:</b> First group and count; then stream the map entries, filter duplicates, sort, and collect. This uses an intermediate frequency map.`,
                     code1: `List<Map.Entry<String, Long>> repeated = words.stream()
@@ -10035,7 +11851,7 @@ List<Order> paid = orders.stream()
 // [one, two] -> []`
                 },
                 {
-                    interview: `<b>Q23. Find the first non-repeating character</b><br>A parser needs the earliest character that appears once, preserving encounter order.`,
+                    interview: `<b>Q23. Find the first non-repeating character</b>A parser needs the earliest character that appears once, preserving encounter order.`,
                     definition: `<b>Task:</b> Return an Optional character that is unique and appears first in the string.`,
                     text1: `<b>Approach:</b> Use a LinkedHashMap collector to preserve first-seen order, count each character, and select the first count of one.`,
                     code1: `Optional<Character> firstUnique = input.chars().mapToObj(ch -> (char) ch)
@@ -10051,7 +11867,7 @@ List<Order> paid = orders.stream()
 // "aabb" -> Optional.empty`
                 },
                 {
-                    interview: `<b>Q24. Group product names by starting letter</b><br>A directory groups product names alphabetically for navigation.`,
+                    interview: `<b>Q24. Group product names by starting letter</b>A directory groups product names alphabetically for navigation.`,
                     definition: `<b>Task:</b> Group each non-empty name under its first uppercase character.`,
                     text1: `<b>Approach:</b> Use groupingBy with a classifier derived from the first character. Validate or filter empty names before calling charAt(0).`,
                     code1: `Map<Character, List<String>> byInitial = names.stream()
@@ -10065,7 +11881,7 @@ List<Order> paid = orders.stream()
 // [] -> {}`
                 },
                 {
-                    interview: `<b>Q25. Join product names for a receipt</b><br>A receipt should display names with a delimiter, prefix, and suffix.`,
+                    interview: `<b>Q25. Join product names for a receipt</b>A receipt should display names with a delimiter, prefix, and suffix.`,
                     definition: `<b>Task:</b> Join product names as one formatted string.`,
                     text1: `<b>Approach:</b> Use Collectors.joining with delimiter, prefix, and suffix. Use a proper serializer instead of joining when producing structured JSON.`,
                     code1: `String receipt = products.stream().map(Product::getName)
@@ -10078,7 +11894,7 @@ List<Order> paid = orders.stream()
 // [] -> "Items: ."`
                 },
                 {
-                    interview: `<b>Q26. Check whether any order is overdue</b><br>A dispatch service should quickly determine whether at least one order missed its due date.`,
+                    interview: `<b>Q26. Check whether any order is overdue</b>A dispatch service should quickly determine whether at least one order missed its due date.`,
                     definition: `<b>Task:</b> Return true when any order has a due date before the current time.`,
                     text1: `<b>Approach:</b> Use anyMatch, a short-circuiting terminal operation. It may stop after the first overdue order.`,
                     code1: `boolean hasOverdue = orders.stream()
@@ -10091,7 +11907,7 @@ List<Order> paid = orders.stream()
 // no orders -> false`
                 },
                 {
-                    interview: `<b>Q27. Validate every payment record</b><br>A payment batch can be posted only if every record has a positive amount and an account ID.`,
+                    interview: `<b>Q27. Validate every payment record</b>A payment batch can be posted only if every record has a positive amount and an account ID.`,
                     definition: `<b>Task:</b> Return true only if all payment records satisfy both validations.`,
                     text1: `<b>Approach:</b> Combine the checks in allMatch. Remember allMatch returns true for an empty stream, so enforce non-empty input separately if required.`,
                     code1: `boolean allValid = payments.stream()
@@ -10104,7 +11920,7 @@ List<Order> paid = orders.stream()
 // [] -> true (empty-stream semantics)`
                 },
                 {
-                    interview: `<b>Q28. Confirm that no transaction is rejected</b><br>A reconciliation job should pass only when it finds no rejected transaction.`,
+                    interview: `<b>Q28. Confirm that no transaction is rejected</b>A reconciliation job should pass only when it finds no rejected transaction.`,
                     definition: `<b>Task:</b> Return true when none of the records has REJECTED status.`,
                     text1: `<b>Approach:</b> Use noneMatch for a negative predicate. It short-circuits as soon as a rejected record is found.`,
                     code1: `boolean noRejected = transactions.stream()
@@ -10117,7 +11933,7 @@ List<Order> paid = orders.stream()
 // [PAID, REJECTED] -> false`
                 },
                 {
-                    interview: `<b>Q29. Find the first eligible delivery slot</b><br>A booking page must select the earliest available slot in the provided encounter order.`,
+                    interview: `<b>Q29. Find the first eligible delivery slot</b>A booking page must select the earliest available slot in the provided encounter order.`,
                     definition: `<b>Task:</b> Return the first slot whose available capacity is greater than zero.`,
                     text1: `<b>Approach:</b> Filter and call findFirst. The result is Optional because there may be no eligible slot.`,
                     code1: `Optional<Slot> firstAvailable = slots.stream()
@@ -10131,7 +11947,7 @@ List<Order> paid = orders.stream()
 // [full] -> Optional.empty`
                 },
                 {
-                    interview: `<b>Q30. Find any eligible record in parallel</b><br>A large unordered dataset is searched in parallel and any eligible record is acceptable.`,
+                    interview: `<b>Q30. Find any eligible record in parallel</b>A large unordered dataset is searched in parallel and any eligible record is acceptable.`,
                     definition: `<b>Task:</b> Return an Optional containing any record matching a predicate.`,
                     text1: `<b>Approach:</b> Use findAny on a parallel stream only when encounter order is irrelevant. The chosen value can vary between runs.`,
                     code1: `Optional<Record> match = records.parallelStream()
@@ -10145,7 +11961,7 @@ List<Order> paid = orders.stream()
 // no eligible records -> Optional.empty`
                 },
                 {
-                    interview: `<b>Q31. Provide a fallback for an optional result</b><br>A profile lookup may not find a nickname, so the UI needs a default label.`,
+                    interview: `<b>Q31. Provide a fallback for an optional result</b>A profile lookup may not find a nickname, so the UI needs a default label.`,
                     definition: `<b>Task:</b> Map an optional nickname to uppercase and return "GUEST" when absent.`,
                     text1: `<b>Approach:</b> Transform the Optional with map and use orElse for the fallback. Prefer orElseGet when fallback creation is expensive.`,
                     code1: `String label = nickname
@@ -10159,7 +11975,7 @@ List<Order> paid = orders.stream()
 // Optional.empty -> "GUEST"`
                 },
                 {
-                    interview: `<b>Q32. Flatten optional lookup results</b><br>A collection of IDs is resolved to optional customers. Remove missing customers and return the found values.`,
+                    interview: `<b>Q32. Flatten optional lookup results</b>A collection of IDs is resolved to optional customers. Remove missing customers and return the found values.`,
                     definition: `<b>Task:</b> Flatten Stream&lt;Optional&lt;Customer&gt;&gt; into a stream of present Customer values.`,
                     text1: `<b>Approach:</b> With Java 8, use flatMap and Optional.map(Stream::of).orElseGet(Stream::empty). Optional.stream() is available from Java 9.`,
                     code1: `List<Customer> found = ids.stream()
@@ -10174,7 +11990,7 @@ List<Order> paid = orders.stream()
 // [] -> []`
                 },
                 {
-                    interview: `<b>Q33. Flatten nested tags and remove blanks</b><br>Each product has a list of tags. Create one normalized list of non-blank tags.`,
+                    interview: `<b>Q33. Flatten nested tags and remove blanks</b>Each product has a list of tags. Create one normalized list of non-blank tags.`,
                     definition: `<b>Task:</b> Flatten all tag lists, trim values, discard blanks, and return the remaining tags.`,
                     text1: `<b>Approach:</b> Use flatMap to flatten, map to normalize, and filter to remove empty values. Keep each transformation free of side effects.`,
                     code1: `List<String> tags = products.stream()
@@ -10190,7 +12006,7 @@ List<Order> paid = orders.stream()
 // [[], ["popular"]] -> [popular]`
                 },
                 {
-                    interview: `<b>Q34. Handle nullable nested lists safely</b><br>Legacy API data may contain null lists of tags. Collect all available tags without a NullPointerException.`,
+                    interview: `<b>Q34. Handle nullable nested lists safely</b>Legacy API data may contain null lists of tags. Collect all available tags without a NullPointerException.`,
                     definition: `<b>Task:</b> Flatten tag lists while treating a null list as empty.`,
                     text1: `<b>Approach:</b> Convert each nullable list to Optional, then stream its contents or an empty stream. Define how null elements inside the list should be handled separately.`,
                     code1: `List<String> tags = products.stream()
@@ -10205,7 +12021,7 @@ List<Order> paid = orders.stream()
 // [] -> []`
                 },
                 {
-                    interview: `<b>Q35. Keep one product per product ID</b><br>A feed contains duplicate product snapshots. Keep the first snapshot for each ID.`,
+                    interview: `<b>Q35. Keep one product per product ID</b>A feed contains duplicate product snapshots. Keep the first snapshot for each ID.`,
                     definition: `<b>Task:</b> Return a list containing one product per ID, preserving first occurrence order.`,
                     text1: `<b>Approach:</b> Use a LinkedHashMap keyed by ID and a merge function that keeps the existing value. This makes the deduplication rule explicit.`,
                     code1: `List<Product> uniqueProducts = new ArrayList<>(
@@ -10219,7 +12035,7 @@ List<Order> paid = orders.stream()
 // [] -> []`
                 },
                 {
-                    interview: `<b>Q36. Sort orders by date and amount</b><br>An operations page sorts orders by creation time, then by amount for equal timestamps.`,
+                    interview: `<b>Q36. Sort orders by date and amount</b>An operations page sorts orders by creation time, then by amount for equal timestamps.`,
                     definition: `<b>Task:</b> Return orders in ascending creation time and descending amount within the same time.`,
                     text1: `<b>Approach:</b> Chain comparators with thenComparing and reverse only the secondary comparator. Be explicit about null timestamps if they are allowed.`,
                     code1: `List<Order> sorted = orders.stream()
@@ -10234,7 +12050,7 @@ List<Order> paid = orders.stream()
 // earlier timestamp always comes first`
                 },
                 {
-                    interview: `<b>Q37. Implement pagination with a stream</b><br>A repository has already loaded a bounded list and needs to return one page of records.`,
+                    interview: `<b>Q37. Implement pagination with a stream</b>A repository has already loaded a bounded list and needs to return one page of records.`,
                     definition: `<b>Task:</b> Given zero-based page and positive page size, return only that page.`,
                     text1: `<b>Approach:</b> Use skip(page * size) and limit(size). Validate page and size and beware integer overflow in the offset calculation.`,
                     code1: `List<Order> page = orders.stream()
@@ -10249,7 +12065,7 @@ List<Order> paid = orders.stream()
 // page beyond end -> []`
                 },
                 {
-                    interview: `<b>Q38. Find the three most expensive products</b><br>A catalog endpoint needs the top three products by price and name as a stable tie-breaker.`,
+                    interview: `<b>Q38. Find the three most expensive products</b>A catalog endpoint needs the top three products by price and name as a stable tie-breaker.`,
                     definition: `<b>Task:</b> Return at most three products ordered by descending price, then ascending name.`,
                     text1: `<b>Approach:</b> Sort with a composed comparator and limit to three. For large inputs, compare a bounded heap to full sorting.`,
                     code1: `List<Product> topProducts = products.stream()
@@ -10265,7 +12081,7 @@ List<Order> paid = orders.stream()
 // [] -> []`
                 },
                 {
-                    interview: `<b>Q39. Get min, max, and average price</b><br>A product analytics response needs minimum, maximum, average, and count without traversing the source repeatedly.`,
+                    interview: `<b>Q39. Get min, max, and average price</b>A product analytics response needs minimum, maximum, average, and count without traversing the source repeatedly.`,
                     definition: `<b>Task:</b> Compute summary statistics for product prices in one pass.`,
                     text1: `<b>Approach:</b> Use mapToDouble and summaryStatistics. The statistics object reports count zero when the input is empty.`,
                     code1: `DoubleSummaryStatistics stats = products.stream()
@@ -10279,7 +12095,7 @@ List<Order> paid = orders.stream()
 // [] -> count=0`
                 },
                 {
-                    interview: `<b>Q40. Sort a map of status counts</b><br>A report displays statuses by descending count and status name alphabetically for ties.`,
+                    interview: `<b>Q40. Sort a map of status counts</b>A report displays statuses by descending count and status name alphabetically for ties.`,
                     definition: `<b>Task:</b> Return a LinkedHashMap ordered by count descending and key ascending.`,
                     text1: `<b>Approach:</b> Stream entrySet, apply a deterministic comparator, then collect with a LinkedHashMap supplier to retain the sorted order.`,
                     code1: `Map<String, Long> sorted = counts.entrySet().stream()
@@ -10295,7 +12111,7 @@ List<Order> paid = orders.stream()
 // one entry -> same entry`
                 },
                 {
-                    interview: `<b>Q41. Group employees by department and active status</b><br>HR needs a nested summary for active and inactive employees within each department.`,
+                    interview: `<b>Q41. Group employees by department and active status</b>HR needs a nested summary for active and inactive employees within each department.`,
                     definition: `<b>Task:</b> Create Map&lt;Department, Map&lt;Boolean, List&lt;Employee&gt;&gt;&gt;.`,
                     text1: `<b>Approach:</b> Use nested groupingBy collectors: the outer classifier selects department and the downstream grouping selects active status.`,
                     code1: `Map<String, Map<Boolean, List<Employee>>> grouped = employees.stream()
@@ -10309,7 +12125,7 @@ List<Order> paid = orders.stream()
 // [] -> {}`
                 },
                 {
-                    interview: `<b>Q42. Group transactions by month</b><br>A finance report needs monthly transaction totals based on each transaction's date.`,
+                    interview: `<b>Q42. Group transactions by month</b>A finance report needs monthly transaction totals based on each transaction's date.`,
                     definition: `<b>Task:</b> Return YearMonth-to-total mappings.`,
                     text1: `<b>Approach:</b> Derive YearMonth from LocalDate and use groupingBy with summingLong. Use the business time zone when converting timestamps to dates.`,
                     code1: `Map<YearMonth, Long> monthlyTotals = transactions.stream()
@@ -10324,7 +12140,7 @@ List<Order> paid = orders.stream()
 // [] -> {}`
                 },
                 {
-                    interview: `<b>Q43. Sum revenue by category with a downstream mapping</b><br>Each product has a category and a list of sales. Return total revenue by category.`,
+                    interview: `<b>Q43. Sum revenue by category with a downstream mapping</b>Each product has a category and a list of sales. Return total revenue by category.`,
                     definition: `<b>Task:</b> Group products by category and sum each product's revenue.`,
                     text1: `<b>Approach:</b> Use groupingBy with summingLong or summingDouble downstream. Choose integer minor units for monetary values when possible.`,
                     code1: `Map<String, Long> totals = products.stream()
@@ -10338,7 +12154,7 @@ List<Order> paid = orders.stream()
 // [] -> {}`
                 },
                 {
-                    interview: `<b>Q44. Group search terms by length</b><br>A search service groups normalized terms by their character count.`,
+                    interview: `<b>Q44. Group search terms by length</b>A search service groups normalized terms by their character count.`,
                     definition: `<b>Task:</b> Return a map from term length to terms, preserving encounter order within each group.`,
                     text1: `<b>Approach:</b> Use groupingBy with String::length. If key iteration order matters, supply LinkedHashMap::new.`,
                     code1: `Map<Integer, List<String>> byLength = terms.stream()
@@ -10352,7 +12168,7 @@ List<Order> paid = orders.stream()
 // [] -> {}`
                 },
                 {
-                    interview: `<b>Q45. Preserve group encounter order</b><br>A report should list status groups in the order each status first appears in the source.`,
+                    interview: `<b>Q45. Preserve group encounter order</b>A report should list status groups in the order each status first appears in the source.`,
                     definition: `<b>Task:</b> Group the records by status using insertion order for map keys.`,
                     text1: `<b>Approach:</b> Use the groupingBy overload that accepts a map supplier and provide LinkedHashMap::new. Do not assume HashMap iteration order.`,
                     code1: `Map<Status, List<Order>> byStatus = orders.stream()
@@ -10366,7 +12182,7 @@ List<Order> paid = orders.stream()
 // [] -> {}`
                 },
                 {
-                    interview: `<b>Q46. Count orders in both partition groups</b><br>A fraud report needs the number of flagged and unflagged orders but not the order objects.`,
+                    interview: `<b>Q46. Count orders in both partition groups</b>A fraud report needs the number of flagged and unflagged orders but not the order objects.`,
                     definition: `<b>Task:</b> Partition by the flag and collect counts for both outcomes.`,
                     text1: `<b>Approach:</b> Use partitioningBy with counting. This avoids collecting each partition into a list and always yields both Boolean keys.`,
                     code1: `Map<Boolean, Long> counts = orders.stream()
@@ -10379,7 +12195,7 @@ List<Order> paid = orders.stream()
 // [] -> {false=0, true=0}`
                 },
                 {
-                    interview: `<b>Q47. Combine two event feeds and sort</b><br>Two services return event lists that must be combined and ordered by timestamp.`,
+                    interview: `<b>Q47. Combine two event feeds and sort</b>Two services return event lists that must be combined and ordered by timestamp.`,
                     definition: `<b>Task:</b> Produce one list of events sorted by ascending timestamp.`,
                     text1: `<b>Approach:</b> Use Stream.concat and sort once. If both input streams are already sorted and very large, a two-way merge may be more efficient.`,
                     code1: `List<Event> merged = Stream.concat(feedA.stream(), feedB.stream())
@@ -10393,7 +12209,7 @@ List<Order> paid = orders.stream()
 // one empty feed -> sorted contents of the other`
                 },
                 {
-                    interview: `<b>Q48. Parse valid CSV-like rows with a stream</b><br>A batch contains rows with an ID and amount. Ignore blank or malformed rows and convert valid rows.`,
+                    interview: `<b>Q48. Parse valid CSV-like rows with a stream</b>A batch contains rows with an ID and amount. Ignore blank or malformed rows and convert valid rows.`,
                     definition: `<b>Task:</b> Return parsed records from rows with exactly two comma-separated fields and a numeric amount.`,
                     text1: `<b>Approach:</b> Filter structural errors before parsing. In production, capture parse failures as validation results rather than silently discarding them.`,
                     code1: `List<Payment> parsed = rows.stream()
@@ -10410,7 +12226,7 @@ List<Order> paid = orders.stream()
 // [] -> []`
                 },
                 {
-                    interview: `<b>Q49. Parse numeric strings safely</b><br>A configuration import contains valid and invalid integer strings. Keep valid values and calculate their sum.`,
+                    interview: `<b>Q49. Parse numeric strings safely</b>A configuration import contains valid and invalid integer strings. Keep valid values and calculate their sum.`,
                     definition: `<b>Task:</b> Convert valid integer strings to an IntStream and sum them without throwing on malformed input.`,
                     text1: `<b>Approach:</b> Use a parsing helper that returns OptionalInt, then flatMapToInt. Avoid broad exception catches; catch only NumberFormatException at the parsing boundary.`,
                     code1: `static OptionalInt parseInteger(String value) {
@@ -10429,7 +12245,7 @@ int total = values.stream().map(MyClass::parseInteger)
 // ["x"] -> 0`
                 },
                 {
-                    interview: `<b>Q50. Flatten and count product tags</b><br>A merchandising report needs a frequency map for tags across all products.`,
+                    interview: `<b>Q50. Flatten and count product tags</b>A merchandising report needs a frequency map for tags across all products.`,
                     definition: `<b>Task:</b> Flatten product tag lists and count each normalized tag.`,
                     text1: `<b>Approach:</b> Use flatMap, normalize consistently, then group by identity and count. Decide whether matching is case-sensitive.`,
                     code1: `Map<String, Long> tagCounts = products.stream()
@@ -10444,7 +12260,7 @@ int total = values.stream().map(MyClass::parseInteger)
 // no tags -> {}`
                 },
                 {
-                    interview: `<b>Q51. Find the most frequent product ID</b><br>An analytics endpoint needs the most frequently ordered product ID and should define a deterministic tie-breaker.`,
+                    interview: `<b>Q51. Find the most frequent product ID</b>An analytics endpoint needs the most frequently ordered product ID and should define a deterministic tie-breaker.`,
                     definition: `<b>Task:</b> Return the most frequent ID; for equal counts choose the lexicographically smallest ID.`,
                     text1: `<b>Approach:</b> Count with groupingBy and counting, then select the maximum with a comparator that reverses the key tie-breaker appropriately.`,
                     code1: `Optional<String> mostFrequent = ids.stream()
@@ -10461,7 +12277,7 @@ int total = values.stream().map(MyClass::parseInteger)
 // [] -> Optional.empty`
                 },
                 {
-                    interview: `<b>Q52. Count distinct customers per department</b><br>A staffing dashboard needs the number of distinct customers handled by each department.`,
+                    interview: `<b>Q52. Count distinct customers per department</b>A staffing dashboard needs the number of distinct customers handled by each department.`,
                     definition: `<b>Task:</b> Return a department-to-distinct-customer-count map.`,
                     text1: `<b>Approach:</b> Group by department and collect customer IDs into a Set, then map each set to its size. This makes the distinct rule explicit.`,
                     code1: `Map<String, Long> customerCounts = tickets.stream()
@@ -10477,7 +12293,7 @@ int total = values.stream().map(MyClass::parseInteger)
 // no tickets -> {}`
                 },
                 {
-                    interview: `<b>Q53. Keep the latest event per customer</b><br>A customer event stream may contain retries and old updates. Retain the newest event for each customer.`,
+                    interview: `<b>Q53. Keep the latest event per customer</b>A customer event stream may contain retries and old updates. Retain the newest event for each customer.`,
                     definition: `<b>Task:</b> Return a map of customer ID to event with the latest timestamp.`,
                     text1: `<b>Approach:</b> Use toMap with a merge function that selects the event with the greater timestamp. The merge rule makes duplicate-key behavior explicit.`,
                     code1: `Map<String, Event> latest = events.stream()
@@ -10491,7 +12307,7 @@ int total = values.stream().map(MyClass::parseInteger)
 // one event per customer -> retain all events`
                 },
                 {
-                    interview: `<b>Q54. Calculate earliest and latest order dates by customer</b><br>A customer history summary needs the time range of orders for every customer.`,
+                    interview: `<b>Q54. Calculate earliest and latest order dates by customer</b>A customer history summary needs the time range of orders for every customer.`,
                     definition: `<b>Task:</b> Return each customer mapped to its earliest and latest order date.`,
                     text1: `<b>Approach:</b> Group orders by customer, then compute minimum and maximum dates. A dedicated range type makes the result clearer than an unlabelled pair.`,
                     code1: `Map<String, List<Order>> grouped = orders.stream()
@@ -10508,7 +12324,7 @@ Map<String, DateRange> ranges = grouped.entrySet().stream()
 // [] -> {}`
                 },
                 {
-                    interview: `<b>Q55. Build a set of sorted unique IDs</b><br>A synchronization job needs sorted, unique IDs from multiple source lists.`,
+                    interview: `<b>Q55. Build a set of sorted unique IDs</b>A synchronization job needs sorted, unique IDs from multiple source lists.`,
                     definition: `<b>Task:</b> Combine IDs, remove duplicates, and return them in natural order.`,
                     text1: `<b>Approach:</b> Stream.concat combines both sources and TreeSet collection provides uniqueness and sorted order.`,
                     code1: `Set<String> ids = Stream.concat(primaryIds.stream(), backupIds.stream())
@@ -10521,7 +12337,7 @@ Map<String, DateRange> ranges = grouped.entrySet().stream()
 // [] + [] -> []`
                 },
                 {
-                    interview: `<b>Q56. Sum values with a parallel stream safely</b><br>A CPU-bound calculation processes many independent numeric records. Show a safe parallel reduction.`,
+                    interview: `<b>Q56. Sum values with a parallel stream safely</b>A CPU-bound calculation processes many independent numeric records. Show a safe parallel reduction.`,
                     definition: `<b>Task:</b> Calculate the total from an immutable list without shared mutable accumulator state.`,
                     text1: `<b>Approach:</b> Use a primitive stream sum or reduction. Do not update an external ArrayList or counter from parallel forEach; first verify parallelism helps this workload.`,
                     code1: `long total = amounts.parallelStream()
@@ -10535,7 +12351,7 @@ Map<String, DateRange> ranges = grouped.entrySet().stream()
 // [] -> 0`
                 },
                 {
-                    interview: `<b>Q57. Collect sorted unique values</b><br>A report needs unique case-insensitive identifiers in alphabetical order.`,
+                    interview: `<b>Q57. Collect sorted unique values</b>A report needs unique case-insensitive identifiers in alphabetical order.`,
                     definition: `<b>Task:</b> Normalize identifiers, remove duplicates, and return them sorted.`,
                     text1: `<b>Approach:</b> Normalize before collecting into a TreeSet. Use a case-insensitive comparator if case-insensitive ordering and equality are both required.`,
                     code1: `Set<String> uniqueSorted = ids.stream()
@@ -10549,7 +12365,7 @@ Map<String, DateRange> ranges = grouped.entrySet().stream()
 // [] -> []`
                 },
                 {
-                    interview: `<b>Q58. Return an immutable result list</b><br>A service must expose a filtered result without allowing callers to modify the collected list.`,
+                    interview: `<b>Q58. Return an immutable result list</b>A service must expose a filtered result without allowing callers to modify the collected list.`,
                     definition: `<b>Task:</b> Filter and map records, then return an unmodifiable list.`,
                     text1: `<b>Approach:</b> Collect to a list and wrap it with collectingAndThen. This is an unmodifiable view of the newly collected list, not a deep immutable copy of its elements.`,
                     code1: `List<String> names = users.stream()
@@ -10565,7 +12381,7 @@ Map<String, DateRange> ranges = grouped.entrySet().stream()
 // [] -> immutable empty list`
                 },
                 {
-                    interview: `<b>Q59. Group employees and collect only their names</b><br>A directory response needs department keys and employee-name lists, not full employee objects.`,
+                    interview: `<b>Q59. Group employees and collect only their names</b>A directory response needs department keys and employee-name lists, not full employee objects.`,
                     definition: `<b>Task:</b> Return Map&lt;String, List&lt;String&gt;&gt; grouped by department.`,
                     text1: `<b>Approach:</b> Use groupingBy with mapping as a downstream collector to avoid creating intermediate employee lists.`,
                     code1: `Map<String, List<String>> namesByDepartment = employees.stream()
@@ -10579,7 +12395,7 @@ Map<String, DateRange> ranges = grouped.entrySet().stream()
 // [] -> {}`
                 },
                 {
-                    interview: `<b>Q60. Create an immutable map of employee IDs to names</b><br>A configuration response should contain a read-only ID-to-name lookup.`,
+                    interview: `<b>Q60. Create an immutable map of employee IDs to names</b>A configuration response should contain a read-only ID-to-name lookup.`,
                     definition: `<b>Task:</b> Collect employee IDs and names to a map and prevent callers from modifying it.`,
                     text1: `<b>Approach:</b> Collect toMap, define duplicate-key behavior, then wrap the result as unmodifiable. Validate uniqueness if duplicates indicate bad source data.`,
                     code1: `Map<Long, String> names = employees.stream()
@@ -10594,7 +12410,7 @@ Map<String, DateRange> ranges = grouped.entrySet().stream()
 // [] -> immutable empty map`
                 },
                 {
-                    interview: `<b>Q61. Generate filtered sequence values with IntStream</b><br>A scheduler needs all multiples of three in a bounded integer range.`,
+                    interview: `<b>Q61. Generate filtered sequence values with IntStream</b>A scheduler needs all multiples of three in a bounded integer range.`,
                     definition: `<b>Task:</b> Return multiples of three between start and end, inclusive.`,
                     text1: `<b>Approach:</b> Use IntStream.rangeClosed, filter, and box only when a List&lt;Integer&gt; is required.`,
                     code1: `List<Integer> multiples = IntStream.rangeClosed(start, end)
@@ -10609,7 +12425,7 @@ Map<String, DateRange> ranges = grouped.entrySet().stream()
 // start=4, end=5 -> []`
                 },
                 {
-                    interview: `<b>Q62. Sum squared line-item quantities</b><br>A capacity estimate uses the sum of squared quantities and must avoid boxed intermediate results.`,
+                    interview: `<b>Q62. Sum squared line-item quantities</b>A capacity estimate uses the sum of squared quantities and must avoid boxed intermediate results.`,
                     definition: `<b>Task:</b> Return the sum of squares as a long.`,
                     text1: `<b>Approach:</b> Convert to LongStream and use map followed by sum. Promote before multiplication to avoid int overflow.`,
                     code1: `long sumSquares = quantities.stream()
@@ -10624,7 +12440,7 @@ Map<String, DateRange> ranges = grouped.entrySet().stream()
 // [] -> 0`
                 },
                 {
-                    interview: `<b>Q63. Choose joining instead of reduce for strings</b><br>A team review asks you to combine many labels with a delimiter efficiently and explain the collector choice.`,
+                    interview: `<b>Q63. Choose joining instead of reduce for strings</b>A team review asks you to combine many labels with a delimiter efficiently and explain the collector choice.`,
                     definition: `<b>Task:</b> Join labels using a comma and space without repeated immutable string concatenation.`,
                     text1: `<b>Approach:</b> Use Collectors.joining, which is designed for CharSequence aggregation. Avoid reduce with string concatenation because it may repeatedly allocate intermediate strings.`,
                     code1: `String labels = values.stream()
@@ -10637,7 +12453,7 @@ Map<String, DateRange> ranges = grouped.entrySet().stream()
 // [] -> ""`
                 },
                 {
-                    interview: `<b>Q64. Split a list into fixed-size batches</b><br>A downstream API accepts at most batchSize records per request. Create ordered chunks from an in-memory list.`,
+                    interview: `<b>Q64. Split a list into fixed-size batches</b>A downstream API accepts at most batchSize records per request. Create ordered chunks from an in-memory list.`,
                     definition: `<b>Task:</b> Return consecutive sublists of size batchSize, with a possibly smaller final batch.`,
                     text1: `<b>Approach:</b> Streams have no built-in chunking collector in Java 8. Use IntStream indexes and a TreeMap grouping, or a clear loop; validate batchSize is positive.`,
                     code1: `static <T> List<List<T>> chunks(List<T> values, int batchSize) {
@@ -10655,7 +12471,7 @@ Map<String, DateRange> ranges = grouped.entrySet().stream()
 // [], size=2 -> []`
                 },
                 {
-                    interview: `<b>Q65. Calculate the median with a stream and discuss trade-offs</b><br>A report needs the median response time. Explain why this requires more work than a simple average.`,
+                    interview: `<b>Q65. Calculate the median with a stream and discuss trade-offs</b>A report needs the median response time. Explain why this requires more work than a simple average.`,
                     definition: `<b>Task:</b> Return the median of a non-empty list of integer values as a double.`,
                     text1: `<b>Approach:</b> Sort the primitive values and select the middle value(s). This costs O(n log n); for large datasets, use a selection algorithm or an external statistics system.`,
                     code1: `static double median(List<Integer> values) {
@@ -10861,35 +12677,6 @@ Use for diagnostics and logs, not for parsing or business decisions.`
         return "Product{id='" + id + "', name='" + name + "'}";
     }
 }`
-                }
-            ]
-        },
-        {
-            id: 1,
-            title: "Comparable and Comparator",
-            note: [
-                {
-                    definition: `<b>Comparable</b> defines a class's natural ordering. <b>Comparator</b> defines external or alternative ordering rules.`,
-                    text1: `Implement Comparable when one obvious natural order exists. Implement Comparator for sorting by a field, multiple fields, locale, or descending order. Do not implement a comparator by subtracting integers or decimals because overflow and precision can create incorrect ordering.
-
-Use method references and reversed() or nullsFirst()/nullsLast() for readable composed comparisons.`,
-                    code1: `record Employee(String id, String name, double salary)
-        implements Comparable<Employee> {
-
-    @Override
-    public int compareTo(Employee other) {
-        return id.compareTo(other.id);
-    }
-}
-
-Comparator<Employee> bySalaryThenName =
-        Comparator.comparingDouble(Employee::salary)
-                  .reversed()
-                  .thenComparing(Employee::name);
-
-List<Employee> employees = new ArrayList<>();
-employees.sort(bySalaryThenName);
-Collections.sort(employees); // natural id order`
                 }
             ]
         },
@@ -11409,13 +13196,13 @@ Common collectors include G1, ZGC, Shenandoah, and generational throughput colle
 Class loading commonly involves bootstrap, platform, and application class loaders. A memory leak is often live-but-unneeded object retention, not simply allocation. Use heap dumps and flight recordings for investigation.
 
 Key JVM areas:
-<br>- heap and garbage collection
-<br>- stack and native frames
-<br>- metaspace
-<br>- JIT and tiered compilation
-<br>- class loading
-<br>- bytecode verification
-<br>- thread and OS resource limits`,
+- heap and garbage collection
+- stack and native frames
+- metaspace
+- JIT and tiered compilation
+- class loading
+- bytecode verification
+- thread and OS resource limits`,
                     code1: `// Launch examples (adjust values for the application):
 // java -Xms512m -Xmx2g -Xlog:gc*:file=gc.log MyApplication
 
@@ -11554,10 +13341,10 @@ Both tools should pin dependency versions, avoid snapshot dependencies in produc
                 {
                     definition: `<b>SOLID</b> is a set of object-oriented design principles that help systems remain understandable, extensible, and testable.`,
                     text1: `Single Responsibility: one reason to change.
-<br>Open/Closed: extend behavior without modifying stable code.
-<br>Liskov Substitution: subtypes must honor their base contracts.
-<br>Interface Segregation: avoid forcing implementations to depend on unnecessary methods.
-<br>Dependency Inversion: depend on abstractions rather than concrete infrastructure.
+Open/Closed: extend behavior without modifying stable code.
+Liskov Substitution: subtypes must honor their base contracts.
+Interface Segregation: avoid forcing implementations to depend on unnecessary methods.
+Dependency Inversion: depend on abstractions rather than concrete infrastructure.
 
 Keep classes and methods small, use names that describe intent, avoid boolean parameter ambiguity, remove dead code, and make invalid states difficult to construct.`,
                     code1: `interface TaxCalculator {
@@ -11591,8 +13378,8 @@ class InvoiceService {
                 {
                     definition: `<b>Design patterns</b> are reusable solutions for recurring software design problems. Patterns are not mandatory templates and should be used only when the problem warrants them.`,
                     text1: `Creational patterns create objects: Singleton, Factory Method, Abstract Factory, Builder, and Prototype.
-<br>Structural patterns compose objects: Adapter, Facade, Decorator, Composite, Proxy, and Bridge.
-<br>Behavioral patterns coordinate behavior: Strategy, Observer, Template Method, Command, Chain of Responsibility, State, and Iterator.
+Structural patterns compose objects: Adapter, Facade, Decorator, Composite, Proxy, and Bridge.
+Behavioral patterns coordinate behavior: Strategy, Observer, Template Method, Command, Chain of Responsibility, State, and Iterator.
 
 Prefer composition and dependency injection over Singleton and inheritance-heavy designs. A pattern that reduces no complexity or coupling is unnecessary.`,
                     code1: `interface PaymentStrategy {
@@ -11634,16 +13421,16 @@ new Checkout(new UpiPayment()).complete(500);`
                 {
                     definition: `Java interview data structures include arrays, linked structures, stacks, queues, maps, sets, heaps, trees, graphs, and tries.`,
                     text1: `Choose based on required operations:
-<br>- ArrayList: index access and iteration
-<br>- LinkedList or ArrayDeque: queue and stack operations
-<br>- HashMap: average O(1) key lookup
-<br>- TreeMap: sorted keys
-<br>- PriorityQueue: minimum or maximum priority
-<br>- HashSet: membership with unique values
-<br>- Array/Matrix: contiguous indexed data
-<br>- Graph: relationships or reachable nodes
-<br>- Trie: prefix operations
-<br>- Heap: top-k and scheduling
+- ArrayList: index access and iteration
+- LinkedList or ArrayDeque: queue and stack operations
+- HashMap: average O(1) key lookup
+- TreeMap: sorted keys
+- PriorityQueue: minimum or maximum priority
+- HashSet: membership with unique values
+- Array/Matrix: contiguous indexed data
+- Graph: relationships or reachable nodes
+- Trie: prefix operations
+- Heap: top-k and scheduling
 
 For each problem, identify the data structure, operation complexity, mutation behavior, edge cases, and memory requirement.`,
                     code1: `// Top K largest values
@@ -11868,24 +13655,24 @@ System.out.println(
                 {
                     definition: `Interview patterns describe reusable approaches for solving algorithm problems efficiently and explaining trade-offs clearly.`,
                     text1: `Main patterns:
-<br>- Two pointers
-<br>- Sliding window
-<br>- Fast and slow pointers
-<br>- Prefix sums
-<br>- Binary search
-<br>- Backtracking
-<br>- Divide and conquer
-<br>- Greedy
-<br>- Dynamic programming
-<br>- Hashing
-<br>- Stack and monotonic stack
-<br>- Queue and BFS
-<br>- DFS
-<br>- Heaps
-<br>- Union-find
-<br>- Trie
-<br>- Topological sort
-<br>- Interval merging
+- Two pointers
+- Sliding window
+- Fast and slow pointers
+- Prefix sums
+- Binary search
+- Backtracking
+- Divide and conquer
+- Greedy
+- Dynamic programming
+- Hashing
+- Stack and monotonic stack
+- Queue and BFS
+- DFS
+- Heaps
+- Union-find
+- Trie
+- Topological sort
+- Interval merging
 
 Before coding, state assumptions, edge cases, expected complexity, and whether the input may contain duplicates or be empty.`,
                     code1: `// Sliding-window maximum sum
@@ -11971,13 +13758,13 @@ Common problems include permutations, combinations, subsets, N-Queens, sudoku, a
                 {
                     definition: `Complexity analysis estimates how resource use grows as input size grows. Big-O notation describes an upper-growth trend, while Ω and Θ provide lower and tight bounds.`,
                     text1: `Common complexities:
-<br>- O(1): constant
-<br>- O(log n): logarithmic
-<br>- O(n): linear
-<br>- O(n log n): sorting and efficient divide-and-conquer
-<br>- O(n^2): nested scans
-<br>- O(2^n): subset or exhaustive recursive choices
-<br>- O(n!): permutations
+- O(1): constant
+- O(log n): logarithmic
+- O(n): linear
+- O(n log n): sorting and efficient divide-and-conquer
+- O(n^2): nested scans
+- O(2^n): subset or exhaustive recursive choices
+- O(n!): permutations
 
 State whether the complexity is average or worst case. Count extra storage separately from input storage. Stream laziness, boxing, sorting, copying, recursive call stacks, and hash collision costs can affect practical performance.`,
                     code1: `// O(n) time, O(1) extra space
