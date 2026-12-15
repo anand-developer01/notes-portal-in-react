@@ -712,6 +712,657 @@ def ask(question: Question):
         },
       ],
     },
+
+
+
+
+
+
+
+
+
+
+            {
+            id: 1,
+            section:`other LangChain notes`,
+            title: "LangChain Fundamentals",
+            note: [
+                {
+                    text1: `<b>LangChain Fundamentals</b>
+
+                Since you're learning LLM fundamentals + prompting first, LangChain is the next layer that helps you build real LLM applications.
+                Think of it like this:
+                LLM → LangChain → AI Application
+
+                For example:
+                User
+                ↓
+                Prompt
+                ↓
+                LangChain
+                ↓
+                LLM (OpenAI / Llama / Gemini / Claude)
+                ↓
+                Response`,
+                    code1: ``
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "What is LangChain?",
+            note: [
+                {
+                    text1: `LangChain is a Python framework for building applications powered by LLMs.                
+                <b>An LLM by itself can answer questions</b>:
+                response = llm.invoke("What is Python?")
+
+                <b>But real applications usually need more</b>:
+                Prompt templates
+                Conversation memory
+                Calling APIs
+                Reading documents
+                Searching databases
+                Using tools
+                RAG
+                Structured outputs
+                Agents
+                Multiple LLM calls
+
+                LangChain provides components to connect these things together.
+                
+                2. Core LangChain concepts
+
+I recommend learning these in this order:
+
+Level 1 — Foundation
+Models
+Prompts
+Messages
+Output Parsers / Structured Output
+LCEL — LangChain Expression Language
+
+Example:
+
+Prompt → LLM → Output
+<b>Level 2 — Building applications</b>
+Chains
+Runnable
+RunnableSequence
+RunnableParallel
+Conversation / Message History
+
+Example:
+
+User Question
+      ↓
+Prompt Template
+      ↓
+LLM
+      ↓
+Parser
+      ↓
+Final Answer
+Level 3 — Data + RAG
+Document Loaders
+Document
+Text Splitters
+Embeddings
+Vector Stores
+Retrievers
+RAG
+
+This is extremely important for AI developer jobs.
+
+Example:
+
+PDF
+ ↓
+Document Loader
+ ↓
+Text Splitter
+ ↓
+Embeddings
+ ↓
+Vector Database
+ ↓
+Retriever
+ ↓
+LLM
+ ↓
+Answer
+Level 4 — Tools and Agents
+Tools
+Tool Calling
+Agents
+Agentic workflows
+
+Example:
+
+User
+ ↓
+Agent
+ ├── Calculator
+ ├── Web Search
+ ├── Database
+ └── API
+       ↓
+      LLM
+       ↓
+    Response
+<b>3. The most important LangChain concepts</b>
+
+If you're preparing for an AI/LLM developer role, concentrate especially on:
+
+Topic	Importance
+LLM / Chat Models	⭐⭐⭐⭐⭐
+Prompt Templates	⭐⭐⭐⭐⭐
+Messages	⭐⭐⭐⭐
+Structured Output	⭐⭐⭐⭐⭐
+Runnables / LCEL	⭐⭐⭐⭐⭐
+Chains	⭐⭐⭐⭐⭐
+Document Loaders	⭐⭐⭐⭐
+Text Splitters	⭐⭐⭐⭐
+Embeddings	⭐⭐⭐⭐⭐
+Vector Stores	⭐⭐⭐⭐⭐
+Retrievers	⭐⭐⭐⭐⭐
+RAG	⭐⭐⭐⭐⭐
+Tools	⭐⭐⭐⭐⭐
+Agents	⭐⭐⭐⭐⭐
+Memory / Message History	⭐⭐⭐⭐
+
+
+`,
+                    code1: ``
+                }
+            ]
+        },
+        {
+            id: 1,
+            section: "LangChain",
+            title: "LangChain",
+            note: [
+                {
+                    text1: `LangChain is a popular open-source framework designed to simplify the creation of applications using large language models (LLMs). It provides a standard interface for connecting LLMs to external data sources, APIs, memory systems, and computational tools.`,
+                    code1: ``
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "LangChain Messages",
+            note: [
+                {
+                    text1: `A message tells the LLM who is speaking and what they are saying.
+                    <b>Instead of simply sending</b>:
+                    In LangChain, Messages are the standardized data structures used to represent inputs and outputs in chat-based language models. Instead of passing plain strings back and forth, LangChain uses message objects to encapsulate the role of the speaker and the content of the message, mirroring how chat APIs (like OpenAI or Anthropic) structure conversations.
+
+                    Messages are structured inputs and outputs used to communicate with chat models. They represent different roles such as system, human, AI, and tool. <b>SystemMessage</b> provides instructions, <b>HumanMessage</b> represents user input, <b>AIMessage</b> represents the model response, and <b>ToolMessage</b> represents tool execution results.
+
+"Explain Python"
+<b>LangChain can send structured messages</b>:
+System → You are a Python teacher.
+Human  → Explain Python.
+AI     → Python is a programming language...
+
+<b>SystemMessage</b>	Sets the behavior, persona, or instructions for the AI.	
+<b>HumanMessage</b>	Represents input or a question coming from the user.
+<b>AIMessage</b>	Represents the response generated by the AI model.
+<b>ToolMessage</b>	Contains the result or output of a tool/function executed by an agent.	
+<b>ChatMessage</b>	A flexible message type where the role can be specified manually.`,
+                    code1: `// --------You can instantiate these message classes directly and pass them into a chat model using the .invoke() method. 
+                    from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
+from langchain_openai import ChatOpenAI
+
+// # Initialize the chat model
+model = ChatOpenAI(model="gpt-4o-mini")
+
+// # Construct a list of messages representing a conversation history
+messages = [
+    SystemMessage(
+        content="You are a sarcastic IT support technician."
+    ),
+    HumanMessage(content="My computer won't turn on."),
+    AIMessage(
+        content="Have you tried plugging it into an electrical outlet? Just a wild guess."
+    ),
+    HumanMessage(content="Haha, very funny. Now seriously, the light is completely dead."),
+]
+
+# Send the message history to the model
+response = model.invoke(messages)
+
+print(type(response))  # Output: <class 'langchain_core.messages.ai.AIMessage'>
+print(response.content)
+
+// ----------- 2. SystemMessage
+// A SystemMessage tells the model how it should behave.
+// Example:
+
+from langchain_core.messages import SystemMessage
+message = SystemMessage(
+    content="You are an expert Python teacher."
+)
+
+// Think of it as:
+
+// System:
+// You are an expert Python teacher.
+// Then the model should respond as a Python teacher.
+// Another example
+SystemMessage(
+    content="Answer every question in simple English."
+)
+
+// This is similar to the system instructions concept you learned in LLM fundamentals.
+
+// -----------  3. HumanMessage
+// This represents the user's question or request.
+from langchain_core.messages import HumanMessage
+
+message = HumanMessage(
+    content="What is list comprehension?"
+)
+
+Conceptually:
+Human:
+What is list comprehension?
+
+// -----------  4. AIMessage
+// This represents the response generated by the model.
+// You normally don't manually create this when calling the model.
+// For example:
+response = model.invoke(messages)
+// The response might be:
+AIMessage(
+    content="List comprehension is a concise way..."
+)
+
+// You can access the actual text with:
+print(response.content)
+
+// -----------  5. Putting them together -------------
+// This is where messages become useful.
+from langchain_core.messages import (
+    SystemMessage,
+    HumanMessage
+)
+
+messages = [
+    SystemMessage(
+        content="You are an expert Python teacher."
+    ),
+    HumanMessage(
+        content="Explain list comprehension."
+    )
+]
+
+response = model.invoke(messages)
+print(response.content)
+
+// The flow is:
+SystemMessage
+      ↓
+"You are an expert Python teacher"
+      ↓
+HumanMessage
+      ↓
+"Explain list comprehension"
+      ↓
+     Model
+      ↓
+  AIMessage
+      ↓
+response.content
+
+
+// -----------  6. Why not just use strings? ---------
+// You might wonder:
+model.invoke("Explain Python")
+
+// Why do we need messages?
+// Because real applications need different roles.
+// For example:
+
+// System:
+// You are a Java expert.
+
+Human:
+What is a Spring Boot Bean?
+
+AI:
+A Bean is an object managed by Spring...
+
+Human:
+Give me an example.
+
+AI:
+Here is an example...
+
+// The model can distinguish:---------
+// instructions
+// user questions
+// previous AI responses
+// This is essential for chat applications.
+
+// -----------  7. Conversation example
+// Imagine a chatbot.
+// First request:
+
+messages = [
+    SystemMessage(
+        content="You are a Python teacher."
+    ),
+    HumanMessage(
+        content="What is Python?"
+    )
+]
+
+response = model.invoke(messages)
+
+// Suppose the AI responds:--
+// Python is a high-level programming language...
+// Now the user asks:--
+// What are its advantages?
+// We can maintain the conversation:
+
+messages = [
+    SystemMessage(
+        content="You are a Python teacher."
+    ),
+
+    HumanMessage(
+        content="What is Python?"
+    ),
+
+    AIMessage(
+        content="Python is a high-level programming language..."
+    ),
+
+    HumanMessage(
+        content="What are its advantages?"
+    )
+]
+
+// Then:
+response = model.invoke(messages)
+// The model has the conversation context.
+`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "LangChain Prompt Templates",
+            note: [
+                {
+                    text1: `Prompt Templates in LangChain are standardized, reusable blueprints for creating prompts. Instead of hardcoding static strings into your LLM calls, templates allow you to use placeholders ({variable}) that are dynamically populated with runtime data. This ensures formatting consistency, cleaner code, and modular application design.  
+                    
+                    <b>1. Main Types of Prompt Templates</b>
+LangChain provides different classes depending on the architecture of the model you are targeting:
+<b>PromptTemplate</b>: Used for basic text completion/string-based models. It takes a single text block with variables.
+<b>ChatPromptTemplate</b>: Used for modern chat-based models (like GPT-4o, Claude, or Gemini). It structures prompts as a sequence of role-tagged messages (system, human, ai).  
+<b>MessagesPlaceholder</b>: Used within chat templates to dynamically inject a whole list of chat history or external messages.  `,
+                    code1: ``
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "Output Parsers",
+            note: [
+                {
+                    text1: `In LangChain, an <b>Output Parser</b> is a specialized helper class designed to take the raw text string returned by a Large Language Model (LLM) and transform it into a structured, type-safe data format (such as JSON, Pydantic objects, or lists) that your application code can actually use.
+                    
+                    Because LLMs fundamentally only know how to generate strings of text, output parsers bridge the gap between unstructured AI responses and rigid backend logic (like APIs, databases, or UI components).
+                    <b> How LangChain Output Parsers Work </b>
+                    
+                    A typical output parser in LangChain performs two main jobs:
+    <b>Instructions (get_format_instructions())</b>: The parser provides prompt instructions that tell the LLM how it needs to format its output (e.g., "Return a JSON object with keys 'name' and 'age'"). LangChain automatically injects these into your prompt template.
+
+    <b>Parsing (parse())</b>: Once the LLM responds, the parser takes that raw string, strips out any unwanted markdown (like json), validates the structure, and converts it into a Python/JS object.
+    
+    <b>Common LangChain Output Parsers</b>
+    <b>StrOutputParser</b>: The simplest parser. It strips away LangChain's wrapper message objects (AIMessage) and just returns the raw string content.
+    <b>JsonOutputParser / JsonOutputKeyToolsParser</b>: Parses the LLM's response into a Python dictionary or JSON object.
+    <b>CommaSeparatedListOutputParser</b>: Takes a comma-separated string from an LLM and converts it directly into a list/array.
+    <b>PydanticOutputParser</b>: Highly popular for backend development. You define a data schema using a Pydantic model, and the parser ensures the LLM's output strictly matches that schema (including data types like integers, strings, or booleans). If the LLM fails, it throws a validation error.
+    <b>OutputFixingParser</b>: A clever wrapper that catches parsing errors and makes a second LLM call to automatically fix the malformed JSON or schema mistake.
+    
+    <b>Why Use LangChain Output Parsers?</b>
+    <b>Reliability</b>: They reduce the likelihood of downstream application crashes caused by unexpected text formatting from the AI.
+    <b>Developer Ergonomics</b>: Instead of writing complex Regular Expressions (regex) or manual JSON.parse blocks with try-catch handlers, LangChain standardizes error-handling and formatting instructions.
+    
+    The flow is:
+<span style="color:#ac4561"> User Input
+    ↓
+Prompt Template
+    ↓
+LLM
+    ↓
+Output Parser
+    ↓
+Structured Output
+</span>
+<b>Why do we need an Output Parser?</b>
+An LLM normally returns text.
+For example:
+LLM Response:
+The user's name is Anand and his age is 36.
+
+But your application may need structured data:
+{
+  "name": "Anand",
+  "age": 36
+}
+
+An <b>Output Parser</b> helps convert the model's response into a format your application can work with.
+In <b>LangChain</b>
+There are different approaches, including:
+-> <b>StrOutputParser</b> → returns plain text
+-> Structured output → returns data matching a defined schema
+-> JSON-oriented parsing → useful when you need JSON data
+
+For example:
+
+<span style="color:#ac4561"> Prompt
+   ↓
+LLM
+   ↓
+StrOutputParser
+   ↓
+"Hello Anand!"
+</span>
+Or:
+<span style="color:#ac4561"> Prompt
+   ↓
+LLM
+   ↓
+Structured Output
+   ↓
+{
+   name: "Anand",
+   age: 36
+}</span>
+`,
+                    code1: `// --------------- Ex : 1  Prompt → LLM → Output Parser -----------
+                    from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.output_parsers import StrOutputParser
+from langchain_ollama import ChatOllama
+
+# 1. Create the LLM
+llm = ChatOllama(
+    model="llama3.2",
+    temperature=0
+)
+
+# 2. Create prompt template
+prompt = ChatPromptTemplate.from_template(
+    "Explain {topic} in one simple sentence."
+)
+
+# 3. Create output parser
+parser = StrOutputParser()
+
+# 4. Create the chain
+chain = prompt | llm | parser
+
+# 5. Invoke the chain
+result = chain.invoke({
+    "topic": "RAG"
+})
+
+print(result)
+
+`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "Runnables & LCEL",
+            note: [
+                {
+                    text1: `<b>LCEL (LangChain Expression Language)</b> is a declarative way to build complex, production-grade LLM applications by "piping" smaller components together.  
+                    <b>1. What is a Runnable?</b>
+A Runnable is a standardized interface implemented by almost every component in LangChain (prompts, LLMs, output parsers, retrievers, and custom functions).
+
+<b>Takes an input → does some processing → produces an output</b>
+
+Because they all share the exact same protocol, they can seamlessly talk to one another. Every Runnable exposes a standard set of execution methods:  
+<b>.invoke(input)</b>: Processes a single input and returns a single output.  
+<b>.stream(input)</b>: Streams output back chunk-by-chunk (great for responsive UI UX).
+<b>.batch(inputs)</b>: Processes a list of inputs concurrently to optimize performance.
+Async equivalents (ainvoke, astream, abatch) for high-concurrency backend environments.
+
+<b>The | Pipe Operator</b>
+LangChain lets us connect Runnables using:
+|
+For example:
+chain = prompt | model | parser
+Think of it as:
+<span style="color:#ac4561"> prompt
+   ↓
+model
+   ↓
+parser
+</span>
+The output of one component automatically becomes the input of the next.`,
+                    code1: ``
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "LangChain Agents",
+            note: [
+                {
+                    text1: `<b>LangChain Agents</b> are AI systems powered by Large Language Models (LLMs) that use the model as a reasoning engine to determine an application's control flow. Instead of following a rigid, hardcoded sequence of steps, an agent dynamically plans, reasons, and loops through actions (such as calling external tools or APIs) until a user's goal is met.
+                    
+                    <b>Core Concepts</b>
+                    <b>The LLM as the Brain</b>: The model processes the user input, evaluates the current state, and decides what action to take next.  
+                    <b>Tools</b>: Functions, APIs, or computational modules (e.g., a calculator, a SQL database query tool, a web search API, or a file system utility) that extend the LLM's capabilities beyond its training data.  
+                    <b>The Agent Loop</b>: The core mechanism where the agent executes a continuous cycle: <b>Reason -> Act -> Observe -> Repeat</b> until the task is complete.  
+
+                    <b>Modern Architecture (langchain & langgraph)</b>
+                    In the modern LangChain ecosystem, agents are built on top of robust execution runtimes (frequently leveraging <b>LangGraph</b>) to handle state persistence, multi-step planning, and complex control flows seamlessly:  
+
+                    1) <b>Pre-built Patterns (create_agent)</b>: LangChain provides streamlined interfaces like create_agent to spin up standard ReAct (Reason + Act) agents with minimal boilerplate code.
+
+                    2) <b>Middleware & Customization</b>: You can easily inject middleware or hooks to alter agent behavior—such as adding human-in-the-loop approval steps, managing conversation memory, or filtering sensitive data.
+
+                    3) <b>Ecosystem Integration</b>: LangChain offers over 1,000 modular integrations for chat models, vector stores, and custom tools, ensuring you aren't locked into a single model provider.
+
+                    <b>Chain = follows a fixed sequence</b>
+                    to
+                    <b>Agent = decides what action/tool to use</b>
+
+                    <b>What is an AI Agent?</b>
+An AI Agent is an LLM that can decide what action to take to accomplish a goal.
+A normal LLM does:<span style="color:#ac4561">User → LLM → Answer</span>
+An Agent does:<span style="color:#ac4561">User
+  ↓
+LLM (Reason/Decide)
+  ↓
+Choose a Tool
+  ↓
+Execute Tool
+  ↓
+Observe Result
+  ↓
+LLM
+  ↓
+Final Answer</span>
+
+<b>Simple example</b>
+You ask:
+"What is 25 × 40?"
+
+An agent might decide:
+<span style="color:#ac4561">User question
+     ↓
+Agent
+     ↓
+"I need a calculator"
+     ↓
+Calculator Tool
+     ↓
+1000
+     ↓
+Agent
+     ↓
+"25 × 40 = 1000"
+</span>
+The important part is that the agent decides which tool to use.
+                    `,
+                    code1: `//agent syntax is roughly:
+
+from langchain.agents import create_agent
+
+// Then:
+agent = create_agent(
+    model=model,
+    tools=tools,
+    system_prompt="You are a helpful assistant."
+)
+
+// And invoke it:
+response = agent.invoke({
+    "messages": [
+        {"role": "user", "content": "What is 25 * 40?"}
+    ]
+})
+    
+// ---------------
+// Complete basic structure
+from langchain.agents import create_agent
+from langchain_ollama import ChatOllama
+
+model = ChatOllama(
+    model="llama3.2"
+)
+
+def calculator(a: int, b: int) -> int:
+    return a * b
+
+tools = [calculator]
+
+agent = create_agent(
+    model=model,
+    tools=tools,
+    system_prompt="You are a helpful assistant."
+)
+
+response = agent.invoke({
+    "messages": [
+        {"role": "user", "content": "Calculate 25 * 40"}
+    ]
+})
+
+print(response["messages"][-1].content)`
+                }
+            ]
+        },
   ],
 };
 

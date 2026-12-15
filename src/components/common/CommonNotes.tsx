@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useLocation, useParams } from "react-router-dom";
 import hljs from "highlight.js";
 import "highlight.js/styles/github-dark.css";
+import "./CommonNotes.css";
 
 type NoteItem = {
   text1?: string;
@@ -200,31 +201,29 @@ const CommonNotes = ({ data }: { data: NoteTopic[] }) => {
           onClick={(event) => {
             if (event.target === event.currentTarget) setActiveDialog(null);
           }}
+          className="common-notes-dialog-backdrop"
           style={{
             position: "fixed",
             inset: 0,
             zIndex: 1000,
             display: "grid",
             placeItems: "center",
-            padding: 16,
             background: "rgba(15, 23, 42, 0.62)",
           }}
         >
           <section
+            className="common-notes-dialog"
             role="dialog"
             aria-modal="true"
             aria-labelledby="note-dialog-title"
             style={{
               width: "min(100%, 620px)",
-              maxHeight: "min(80vh, 680px)",
-              overflowY: "auto",
               borderRadius: 14,
-              padding: isMobile ? 18 : 20,
               background: "#ffffff",
               boxShadow: "0 24px 70px rgba(15, 23, 42, 0.3)",
             }}
           >
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16 }}>
+            <div className="common-notes-dialog-header" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16 }}>
               <h2 id="note-dialog-title" style={{ margin: 0, color: "#0f172a", fontSize: isMobile ? 16 : 18 }}>
                 {activeDialog.title}
               </h2>
@@ -247,7 +246,7 @@ const CommonNotes = ({ data }: { data: NoteTopic[] }) => {
               </button>
             </div>
             <div
-              className="notes-text"
+              className="notes-text common-notes-dialog-content"
               style={{ color: "#334155", lineHeight: 1.8, marginTop: 18, whiteSpace: "pre-line" }}
               dangerouslySetInnerHTML={{ __html: activeDialog.content }}
             />
