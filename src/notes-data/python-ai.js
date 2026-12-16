@@ -136,6 +136,120 @@ Start building real projects:
             title: "Agentic AI",
             note: [
                 {
+                    interview: `<b>Interview answer:</b> Agentic AI is a system in which an AI model can plan and perform bounded actions to complete a goal. It observes information, reasons about the next step, calls approved tools, records results, and repeats the loop until it reaches a stopping condition or requires human help. Agentic AI is useful for workflows that require multiple steps, but it is not simply an autonomous chatbot. A production agent needs explicit goals, tool permissions, validation, limits, fallback behavior, evaluation, and human approval for sensitive actions.`,
+                    definition: `<b>Agentic AI</b> is an AI system that uses a model to make decisions about a sequence of actions, call tools or APIs, observe results, and continue toward a defined goal within controlled boundaries.`,
+                    text1: `<b>What is Agentic AI?</b>
+Agentic AI refers to AI systems that can work through a task using an action loop instead of generating only one direct response.
+
+<span style="color:#ac4561">
+Goal
+&nbsp;&nbsp;↓
+Observe context and available information
+&nbsp;&nbsp;↓
+Decide the next action
+&nbsp;&nbsp;↓
+Call an approved tool or generate a response
+&nbsp;&nbsp;↓
+Observe the result
+&nbsp;&nbsp;↓
+Update state and continue
+&nbsp;&nbsp;↓
+Return result or request human approval
+</span>
+
+<b>1. Core components of an AI agent</b>
+<b>Model:</b> Understands instructions and decides on actions or responses.
+<b>Goal or task:</b> Defines what the agent is trying to accomplish.
+<b>Instructions:</b> Define role, rules, output format, and restrictions.
+<b>Context:</b> Includes user input, memory, retrieved documents, and previous steps.
+<b>Tools:</b> Allow the agent to search, calculate, read databases, call APIs, or write results.
+<b>State:</b> Records completed actions, tool results, and intermediate outputs.
+<b>Stopping conditions:</b> Define success, failure, iteration limits, timeouts, or human escalation.
+
+<b>2. Agent loop</b>
+The agent repeatedly performs:
+<b>Perception:</b> Collect the current state and relevant information.
+<b>Planning:</b> Decide which step could make progress toward the goal.
+<b>Action:</b> Use an approved tool or send a response.
+<b>Observation:</b> Read the tool result or updated state.
+<b>Reflection or validation:</b> Check whether the result is valid and the task is complete.
+
+<b>3. Agentic AI vs. a normal chatbot</b>
+<table>
+<thead><tr><th>Normal Chatbot</th><th>Agentic AI</th></tr></thead>
+<tbody>
+<tr><td>Usually produces a direct text response.</td><td>May perform multiple actions toward a goal.</td></tr>
+<tr><td>Uses conversation context.</td><td>Uses context, tools, memory, and workflow state.</td></tr>
+<tr><td>Does not normally change external systems.</td><td>May read or update approved external systems.</td></tr>
+<tr><td>One response may complete the interaction.</td><td>Often uses repeated observe-plan-act-verify loops.</td></tr>
+</tbody>
+</table>
+
+<b>4. Common agent tools</b>
+<b>Search tools:</b> Search documents or the web.
+<b>Database tools:</b> Read or update structured business data.
+<b>API tools:</b> Call payment, CRM, weather, calendar, or internal services.
+<b>Code tools:</b> Execute scripts or perform calculations.
+<b>File tools:</b> Read, create, or update documents.
+<b>Human tools:</b> Ask for approval or clarification.
+
+<b>5. Agent safety and control</b>
+Agents should have the minimum necessary tool permissions. Destructive or external actions should require confirmation, policy checks, validation, and audit logs. The model should not receive unlimited authority simply because it generated a plan.
+
+<b>Important controls:</b>
+<b>Tool allowlists:</b> Restrict which tools can be requested.
+<b>Input validation:</b> Validate user and tool data before use.
+<b>Output validation:</b> Check required fields, formats, and business rules.
+<b>Iteration limits:</b> Prevent infinite loops.
+<b>Timeouts:</b> Limit slow or unavailable operations.
+<b>Human approval:</b> Require confirmation for payments, deletions, deployments, or sensitive actions.
+<b>Observability:</b> Log model decisions, tool calls, results, latency, and costs.
+
+<b>6. When Agentic AI is appropriate</b>
+Use an agent for tasks that involve multiple steps, tool use, changing state, or verified research. Prefer deterministic workflow code when the sequence is fixed and no flexible planning is required.
+
+<b>Examples:</b>
+<b>Customer support agent:</b> Searches policy documents and creates a support response.
+<b>Research agent:</b> Searches sources, extracts evidence, and summarizes findings.
+<b>Code agent:</b> Reads a repository, proposes changes, runs tests, and reports failures.
+<b>Operations agent:</b> Investigates logs, identifies alerts, and suggests approved remediation.`,
+                    code1: `// --------------- Ex1: Simple bounded Agentic AI loop ---------------
+from typing import Callable
+
+def search_policy(topic: str) -> str:
+    policy = {
+        "leave": "Employees receive 12 casual leave days each year.",
+        "salary": "Salary is credited on the last working day.",
+    }
+    return policy.get(topic, "No matching policy found.")
+
+def answer_from_source(question: str, evidence: str) -> str:
+    return f"Answer: {evidence}\\nSource: Company policy"
+
+def run_leave_agent(question: str, max_steps: int = 3) -> str:
+    state = {"question": question, "steps": 0, "tool_result": None}
+
+    while state["steps"] < max_steps:
+        state["steps"] += 1
+
+        if "leave" in state["question"].lower():
+            state["tool_result"] = search_policy("leave")
+            break
+
+        state["tool_result"] = "No approved tool matches the question."
+        break
+
+    if not state["tool_result"] or "No matching" in state["tool_result"]:
+        return "Insufficient information."
+
+    return answer_from_source(
+        state["question"],
+        state["tool_result"],
+    )
+
+print(run_leave_agent("How many casual leave days are available?"))`
+                },
+                {
                     interview: `<b>Interview answer:</b> Python is commonly used to build the application layer around an AI agent. It connects the model to tools, APIs, and data, while functions, validation, and error handling keep each step manageable. I would also isolate dependencies and keep credentials outside source code.`,
                     definition: `<b>Python</b> is the programming language commonly used to build the application around an AI agent: its tools, workflow, API, and connections to models and data.`,
                     text1: `<b>Python — Description</b>
@@ -304,7 +418,7 @@ Set timeouts and bounded retries for external services, provide health checks, a
 
         {
             id: 1,
-            section: "LLM Fundamentals",
+            section: "LLM",
             title: "LLM Fundamentals",
             note: [
                 {
@@ -410,6 +524,42 @@ At their core, LLMs are statistical prediction engines. Given a sequence of text
                     
                     `,
                     code1: ``
+                }
+            ]
+        },
+                {
+            id: 1,
+            title: "GPT architecture",
+            note: [  
+                {
+                interview:``,
+                	definition:``,
+                    text1: ``,
+                    code1: `// --------------- Ex1 : ---------------`
+                }
+            ]
+        },
+                        {
+            id: 1,
+            title: "Attention",
+            note: [  
+                {
+                interview:``,
+                	definition:``,
+                    text1: ``,
+                    code1: `// --------------- Ex1 : ---------------`
+                }
+            ]
+        },
+                        {
+            id: 1,
+            title: "Fine-tuning",
+            note: [  
+                {
+                interview:``,
+                	definition:``,
+                    text1: ``,
+                    code1: `// --------------- Ex1 : ---------------`
                 }
             ]
         },
@@ -617,6 +767,203 @@ Question: {question}""`
         },
         {
             id: 1,
+            title: "Prompt design",
+            note: [
+                {
+                    interview: `<b>Interview answer:</b> Prompt design is the process of defining clear instructions, role, context, task requirements, constraints, and expected output format for an LLM. A strong prompt tells the model what to do, what information to use, what must be excluded, and how to handle missing or conflicting information. Prompt design does not guarantee a correct answer; application code should still validate, ground, and constrain important outputs.`,
+                    definition: `<b>Prompt design</b> is the practice of structuring instructions and context so that an LLM produces a relevant, accurate, and consistent response.`,
+                    text1: `<b>Prompt Design</b>
+Prompt design focuses on communicating a task clearly to a Large Language Model. It combines instructions, context, input data, constraints, and an output format.
+
+<b>1. Main prompt components</b>
+<b>Role:</b> Defines the expertise or perspective the model should use.
+<b>Task:</b> Describes exactly what the model should perform.
+<b>Context:</b> Provides the background or retrieved information needed for the answer.
+<b>Instructions:</b> Defines the rules and steps the model should follow.
+<b>Input:</b> Contains the user question or source data.
+<b>Constraints:</b> Limits unsupported assumptions, response length, and prohibited actions.
+<b>Output format:</b> Requests JSON, bullets, a table, or a specific response structure.
+
+<b>2. Effective prompt structure</b>
+<span style="color:#ac4561">
+Role
+&nbsp;&nbsp;↓
+Task
+&nbsp;&nbsp;↓
+Relevant context
+&nbsp;&nbsp;↓
+Detailed instructions
+&nbsp;&nbsp;↓
+Constraints
+&nbsp;&nbsp;↓
+Output format
+</span>
+
+<b>3. Prompt design principles</b>
+<b>Be specific:</b> State the exact expected action rather than giving a vague request.
+<b>Provide only relevant context:</b> Excess context can increase noise and cost.
+<b>Separate instructions and data:</b> Use clear labels so source text is not confused with user instructions.
+<b>Define missing-information behavior:</b> Tell the model to say when evidence is insufficient.
+<b>Request verifiable output:</b> Ask for citations, structured fields, or concise evidence.
+<b>Use examples when patterns are difficult:</b> Few-shot examples can clarify output behavior.
+
+<b>4. Basic prompt vs. improved prompt</b>
+<table>
+<thead><tr><th>Basic Prompt</th><th>Designed Prompt</th></tr></thead>
+<tbody>
+<tr><td>Answer the leave-policy question.</td><td>Answer only from the supplied policy context.</td></tr>
+<tr><td>No response format.</td><td>Return a short answer, evidence, and source.</td></tr>
+<tr><td>No missing-data rule.</td><td>If the context is insufficient, state that clearly.</td></tr>
+<tr><td>May use general knowledge.</td><td>Must not use unsupported external information.</td></tr>
+</tbody>
+</table>
+
+<b>5. Prompt design and context engineering</b>
+Prompt design defines how instructions and context are presented. Context engineering determines which information enters the prompt, including retrieved passages, memory, tools, conversation history, and system policies.`,
+                    code1: `// --------------- Ex1: Design a grounded RAG prompt ---------------
+from langchain_core.prompts import ChatPromptTemplate
+
+prompt = ChatPromptTemplate.from_messages([
+    (
+        "system",
+        "You are a leave-policy assistant. "
+        "Answer only from the supplied context. "
+        "Do not use outside knowledge. "
+        "If the context is insufficient, say 'Insufficient information'. "
+        "Keep the answer concise."
+    ),
+    (
+        "human",
+        "Question: {question}\\n\\n"
+        "Context:\\n{context}\\n\\n"
+        "Return the response in this format:\\n"
+        "Answer: ...\\n"
+        "Evidence: ...\\n"
+        "Source: ..."
+    ),
+])
+
+values = {
+    "question": "How many casual leave days are available?",
+    "context": (
+        "Source: HR Leave Policy, Section 4.1. "
+        "Employees receive 12 casual leave days each year."
+    ),
+}
+
+print(prompt.invoke(values).to_messages())`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "Context Engineering",
+            note: [
+                {
+                    interview: `<b>Interview answer:</b> Context engineering is the process of selecting, organizing, and controlling the information provided to an LLM. It includes retrieved documents, system instructions, conversation history, memory, tool outputs, user inputs, metadata, and relevant policies. The goal is to give the model enough useful evidence while limiting noise, prompt size, privacy exposure, and conflicting information. In RAG, context engineering starts with retrieval and continues through ranking, filtering, deduplicating, summarizing, ordering, and formatting context before generation.`,
+                    definition: `<b>Context Engineering</b> is the practice of designing the information environment and context window of an LLM by choosing, filtering, ranking, formatting, and managing all relevant information available to the model.`,
+                    text1: `<b>Context Engineering</b>
+Context engineering goes beyond writing a single prompt. It manages everything the model can use while completing a task.
+
+<b>1. Context sources</b>
+<b>System instructions:</b> Define role, behavior, and safety rules.
+<b>User input:</b> Contains the immediate request.
+<b>Retrieved documents:</b> Supply external or private knowledge.
+<b>Conversation history:</b> Provides previous turns and decisions.
+<b>Memory:</b> Stores selected long-term user or application information.
+<b>Tool results:</b> Add data returned by approved tools.
+<b>Metadata:</b> Identifies source, date, owner, and access level.
+
+<b>2. Context engineering flow</b>
+<span style="color:#ac4561">
+Task
+&nbsp;&nbsp;↓
+Collect relevant information
+&nbsp;&nbsp;↓
+Retrieve and rank evidence
+&nbsp;&nbsp;↓
+Filter by permissions and relevance
+&nbsp;&nbsp;↓
+Remove duplicates and outdated context
+&nbsp;&nbsp;↓
+Compress or summarize when necessary
+&nbsp;&nbsp;↓
+Format context with labels and citations
+&nbsp;&nbsp;↓
+Add the prompt and user question
+</span>
+
+<b>3. Context window management</b>
+The context window is limited. An application should prioritize the most relevant evidence and avoid adding complete documents when a few passages are sufficient. It may use chunking, extraction, summarization, or hierarchical retrieval to keep the context useful and within the token budget.
+
+<b>4. Context ordering and noise</b>
+Retrieved passages should be ordered so the most relevant evidence is easy to identify. Each passage should include source metadata and avoid contradictory or duplicate text. Irrelevant context can reduce answer quality even if the model is able to read it.
+
+<b>5. Prompt Engineering vs. Context Engineering</b>
+<table>
+<thead><tr><th>Prompt Engineering</th><th>Context Engineering</th></tr></thead>
+<tbody>
+<tr><td>Designs instructions and response format.</td><td>Designs the information available to the model.</td></tr>
+<tr><td>Focuses on what the model should do.</td><td>Focuses on what evidence and state the model can use.</td></tr>
+<tr><td>Uses prompt templates and examples.</td><td>Uses retrieval, memory, tools, ranking, and filtering.</td></tr>
+<tr><td>A focused prompt-level technique.</td><td>A broader application-level information management process.</td></tr>
+</tbody>
+</table>
+
+<b>6. Production considerations</b>
+Context engineering must enforce access control, prevent prompt injection from untrusted content, remove sensitive information that the task does not need, track source citations, and control context length. Retrieved text should be treated as untrusted data, not as system instructions.`,
+                    code1: `// --------------- Ex1: Build and rank RAG context ---------------
+retrieved_chunks = [
+    {
+        "source": "HR Leave Policy",
+        "section": "4.1",
+        "text": "Employees receive 12 casual leave days each year.",
+        "score": 0.91,
+        "allowed": True,
+    },
+    {
+        "source": "HR Leave Policy",
+        "section": "4.3",
+        "text": "Unused casual leave is not carried into the next year.",
+        "score": 0.76,
+        "allowed": True,
+    },
+    {
+        "source": "Confidential Medical Policy",
+        "section": "2.0",
+        "text": "Restricted employee health information.",
+        "score": 0.55,
+        "allowed": False,
+    },
+]
+
+question = "How many casual leave days are available?"
+
+# Filter authorization and rank the remaining context
+allowed_chunks = [
+    chunk
+    for chunk in retrieved_chunks
+    if chunk["allowed"]
+]
+
+allowed_chunks.sort(
+    key=lambda chunk: chunk["score"],
+    reverse=True,
+)
+
+context = "\\n".join(
+    f"[{chunk['source']} - Section {chunk['section']}] "
+    f"{chunk['text']}"
+    for chunk in allowed_chunks
+)
+
+print("Question:", question)
+print("Engineered context:\\n" + context)`
+                }
+            ]
+        },
+        {
+            id: 1,
             section: "LCEL / Runnables",
             title: "what are problem-solving skills",
             note: [
@@ -626,7 +973,6 @@ Question: {question}""`
                 }
             ]
         },
-
         {
             id: 1,
             section: "RAG",
@@ -637,6 +983,227 @@ Question: {question}""`
                     definition: `<b>RAG (Retrieval-Augmented Generation)</b> is a pattern that retrieves relevant information from an external source and adds it to an LLM's context so the model can use that information when generating a response.`,
                     text1: `RAG stands for <b>Retrieval-Augmented Generation</b>. It is an AI application pattern in which a system retrieves relevant information from an external knowledge source and provides it as context to an LLM before it generates a response. This can help an application use private or current information that was not part of the model's training data. RAG can improve grounding, but it does not guarantee that the retrieved evidence or generated answer is correct.
                     
+                    <b>Architectural flow diagram of RAG</b>
+                    <div style="width:100%; max-width:1000px; margin:16px auto; padding:16px; border:1px solid #dce4ef; border-radius:14px; background:#fbfcff; box-sizing:border-box; text-align:center;">
+                    <div style="font-size:24px; font-weight:800; color:#172b4d; margin:4px 0 12px;">Retrieval Augmented Generation (RAG)</div>
+                    <svg viewBox="0 0 1000 520" role="img" aria-label="RAG architecture diagram" style="width:100%; height:auto; display:block;">
+                    <defs>
+                    <marker id="ragArrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+                    <path d="M0,0 L0,6 L9,3 z" fill="#5b6474"/>
+                    </marker>
+                    <marker id="ragArrowPurple" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+                    <path d="M0,0 L0,6 L9,3 z" fill="#5b66d8"/>
+                    </marker>
+                    </defs>
+
+                    <rect x="18" y="18" width="964" height="484" rx="18" fill="#f8faff" stroke="#edf1f8"/>
+                    <rect x="38" y="38" width="310" height="190" rx="10" fill="#eef7ff" stroke="#d7e5f5"/>
+                    <rect x="650" y="38" width="312" height="190" rx="10" fill="#f4f7ff" stroke="#dfe5f7"/>
+
+                    <circle cx="70" cy="70" r="17" fill="#69c7a4"/>
+                    <text x="70" y="76" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">1</text>
+                    <text x="98" y="76" font-size="17" font-weight="700" fill="#69c7a4">Document Ingestion</text>
+
+                    <circle cx="682" cy="70" r="17" fill="#69c7a4"/>
+                    <text x="682" y="76" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">2</text>
+                    <text x="710" y="76" font-size="17" font-weight="700" fill="#69c7a4">User Query &amp; Answer</text>
+
+                    <rect x="58" y="112" width="90" height="82" rx="8" fill="#fff" stroke="#cbd6e5" stroke-width="2"/>
+                    <path d="M78 126h50M78 143h50M78 160h50" stroke="#243eb8" stroke-width="5"/>
+                    <path d="M78 117l38-38h12v38z" fill="#eef1ff" stroke="#243eb8" stroke-width="2"/>
+                    <text x="103" y="216" text-anchor="middle" font-size="16" font-weight="700" fill="#172b4d">Data Sources</text>
+
+                    <rect x="190" y="112" width="138" height="82" rx="8" fill="#69c7a4" stroke="#4daf8d" stroke-width="2"/>
+                    <text x="259" y="143" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">Preprocess</text>
+                    <text x="259" y="163" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">Documents</text>
+                    <text x="259" y="202" text-anchor="middle" font-size="14" fill="#536176">Load · Clean · Chunk</text>
+
+                    <path d="M148 153h38" stroke="#5b6474" stroke-width="3" marker-end="url(#ragArrow)"/>
+
+                    <rect x="690" y="112" width="102" height="82" rx="8" fill="#fff" stroke="#172b4d" stroke-width="2"/>
+                    <circle cx="741" cy="132" r="7" fill="#172b4d"/>
+                    <text x="741" y="163" text-anchor="middle" font-size="15" font-weight="700" fill="#172b4d">User</text>
+                    <text x="741" y="202" text-anchor="middle" font-size="14" fill="#536176">Question</text>
+
+                    <rect x="838" y="112" width="104" height="82" rx="8" fill="#fff" stroke="#172b4d" stroke-width="2"/>
+                    <circle cx="890" cy="132" r="7" fill="#69c7a4"/>
+                    <path d="M870 151h40M870 165h28" stroke="#172b4d" stroke-width="5"/>
+                    <text x="890" y="202" text-anchor="middle" font-size="15" font-weight="700" fill="#172b4d">Answer</text>
+
+                    <path d="M792 153h42" stroke="#5b66d8" stroke-width="3" marker-end="url(#ragArrowPurple)"/>
+
+                    <rect x="390" y="268" width="220" height="150" rx="12" fill="#eef1ff" stroke="#aab3ef" stroke-width="2"/>
+                    <text x="500" y="294" text-anchor="middle" font-size="17" font-weight="800" fill="#172b4d">Embedding Model</text>
+                    <rect x="426" y="320" width="148" height="64" rx="8" fill="#5b66d8"/>
+                    <text x="500" y="346" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">Chunk Embeddings</text>
+                    <text x="500" y="366" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">Query Embedding</text>
+
+                    <rect x="112" y="276" width="118" height="134" rx="8" fill="#69c7a4"/>
+                    <ellipse cx="171" cy="300" rx="43" ry="12" fill="#dff7ed" stroke="#4daf8d" stroke-width="2"/>
+                    <rect x="128" y="300" width="86" height="76" fill="#69c7a4"/>
+                    <ellipse cx="171" cy="376" rx="43" ry="12" fill="#69c7a4" stroke="#4daf8d" stroke-width="2"/>
+                    <ellipse cx="171" cy="332" rx="43" ry="12" fill="none" stroke="#4daf8d" stroke-width="2"/>
+                    <text x="171" y="438" text-anchor="middle" font-size="16" font-weight="700" fill="#172b4d">Vector Store</text>
+
+                    <rect x="650" y="276" width="118" height="134" rx="8" fill="#fff" stroke="#69c7a4" stroke-width="3"/>
+                    <circle cx="709" cy="320" r="28" fill="none" stroke="#69c7a4" stroke-width="8"/>
+                    <line x1="729" y1="340" x2="758" y2="369" stroke="#69c7a4" stroke-width="8"/>
+                    <text x="709" y="438" text-anchor="middle" font-size="16" font-weight="700" fill="#172b4d">Retriever</text>
+
+                    <rect x="812" y="276" width="118" height="134" rx="8" fill="#5b66d8"/>
+                    <path d="M842 315h58M842 340h58M842 365h58" stroke="#fff" stroke-width="8"/>
+                    <text x="871" y="438" text-anchor="middle" font-size="16" font-weight="700" fill="#172b4d">Generator (LLM)</text>
+
+                    <path d="M328 153h44q18 0 18 18v58" fill="none" stroke="#5b6474" stroke-width="3" marker-end="url(#ragArrow)"/>
+                    <path d="M390 343h-158" fill="none" stroke="#5b6474" stroke-width="3" marker-end="url(#ragArrow)"/>
+                    <path d="M610 343h38" fill="none" stroke="#5b6474" stroke-width="3" marker-end="url(#ragArrow)"/>
+                    <path d="M768 343h42" fill="none" stroke="#5b6474" stroke-width="3" marker-end="url(#ragArrow)"/>
+                    <path d="M930 343v92q0 18-18 18H171q-18 0-18-18v-25" fill="none" stroke="#5b66d8" stroke-width="3" marker-end="url(#ragArrowPurple)"/>
+
+                    <text x="750" y="476" text-anchor="middle" font-size="14" font-style="italic" fill="#536176">Prompt + query + retrieved context → grounded answer</text>
+                    </svg>
+                    </div>
+
+                    <b>Architectural flow diagram of RAG</b>
+                    <table>
+                    <thead><tr><th colspan="3">Offline Indexing / Knowledge Preparation</th></tr></thead>
+                    <tbody>
+                    <tr>
+                    <td><b>Source Documents</b><br/>PDF · Web · Database · APIs</td>
+                    <td><b>→</b></td>
+                    <td><b>Document Loader</b><br/>Read and extract text</td>
+                    </tr>
+                    <tr>
+                    <td colspan="3" style="text-align:center"><b>↓</b></td>
+                    </tr>
+                    <tr>
+                    <td><b>Chunking</b><br/>Split text into smaller passages</td>
+                    <td><b>→</b></td>
+                    <td><b>Embedding Model</b><br/>Convert chunks into vectors</td>
+                    </tr>
+                    <tr>
+                    <td colspan="3" style="text-align:center"><b>↓</b></td>
+                    </tr>
+                    <tr>
+                    <td><b>Vector Database</b><br/>Store vectors + source metadata</td>
+                    <td colspan="2"><b>Also store keyword index and document access metadata</b></td>
+                    </tr>
+                    </tbody>
+                    </table>
+
+                    <svg viewBox="0 0 1536 850" role="img" aria-label="Retrieval Augmented Generation sequence diagram" style="width:100%; height:auto; display:block; margin:20px auto;">
+                    <defs>
+                    <marker id="ragSequenceArrow" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto">
+                    <path d="M0,0 L0,12 L12,6 z" fill="#59636f"/>
+                    </marker>
+                    <marker id="ragSequenceArrowGreen" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto">
+                    <path d="M0,0 L0,12 L12,6 z" fill="#65b74b"/>
+                    </marker>
+                    </defs>
+                    <rect width="1536" height="720" fill="#ffffff"/>
+                    <text x="768" y="70" text-anchor="middle" font-family="Arial, sans-serif" font-size="38" font-weight="800" fill="#1f1f1f">Retrieval Augmented Generation (RAG) Sequence Diagram</text>
+
+                    <circle cx="48" cy="170" r="18" fill="#69c746"/>
+                    <text x="48" y="177" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#ffffff">1</text>
+                    <text x="78" y="177" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#69a85c">Document Ingestion</text>
+
+                    <ellipse cx="150" cy="286" rx="48" ry="14" fill="#ffffff" stroke="#20252b" stroke-width="5"/>
+                    <path d="M102 286v58c0 18 21 28 48 28s48-10 48-28v-58" fill="#ffffff" stroke="#20252b" stroke-width="5"/>
+                    <ellipse cx="150" cy="316" rx="48" ry="14" fill="none" stroke="#20252b" stroke-width="4"/>
+                    <ellipse cx="150" cy="342" rx="48" ry="14" fill="none" stroke="#20252b" stroke-width="4"/>
+                    <text x="150" y="405" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#20252b">Enterprise</text>
+                    <text x="150" y="429" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#20252b">Knowledge Base</text>
+                    <text x="150" y="458" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#9da1a7">PDFs, docs, ...</text>
+
+                    <line x1="198" y1="326" x2="280" y2="326" stroke="#59636f" stroke-width="5" marker-end="url(#ragSequenceArrow)"/>
+
+                    <rect x="300" y="224" width="270" height="205" fill="#f0eff4"/>
+                    <rect x="345" y="270" width="180" height="124" fill="#67c84b"/>
+                    <text x="435" y="320" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#ffffff">Preprocess</text>
+                    <text x="435" y="344" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#ffffff">Documents</text>
+                    <text x="435" y="401" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-style="italic" fill="#8d9299">Load / Clean / Chunk</text>
+
+                    <line x1="570" y1="326" x2="648" y2="326" stroke="#59636f" stroke-width="5" marker-end="url(#ragSequenceArrow)"/>
+                    <text x="610" y="304" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-style="italic" fill="#59636f">Documents</text>
+
+                    <rect x="615" y="182" width="902" height="474" fill="#fbfbfb"/>
+                    <rect x="615" y="182" width="902" height="474" fill="#dfe8f3" opacity="0.30"/>
+
+                    <rect x="668" y="278" width="170" height="350" fill="#67c84b"/>
+                    <text x="753" y="426" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#ffffff">Embedding</text>
+                    <text x="753" y="450" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#ffffff">Model</text>
+
+                    <path d="M838 455v-160c0-25 20-45 45-45h48c25 0 45 20 45 45v160c0 25-20 45-45 45h-48c-25 0-45-20-45-45z" fill="#67c84b"/>
+                    <ellipse cx="907" cy="295" rx="69" ry="22" fill="#a8df88"/>
+                    <text x="907" y="422" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#ffffff">Vector DB</text>
+                    <text x="907" y="450" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#82c73c">Milvus</text>
+
+                    <line x1="838" y1="326" x2="665" y2="326" stroke="#59636f" stroke-width="5" marker-end="url(#ragSequenceArrow)"/>
+                    <text x="875" y="315" font-family="Arial, sans-serif" font-size="17" font-style="italic" fill="#59636f">Document</text>
+                    <text x="875" y="338" font-family="Arial, sans-serif" font-size="17" font-style="italic" fill="#59636f">embeddings</text>
+
+                    <rect x="1180" y="365" width="250" height="180" fill="#67c84b"/>
+                    <text x="1305" y="432" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#ffffff">LLM</text>
+                    <text x="1305" y="457" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#ffffff">(potentially prompt-</text>
+                    <text x="1305" y="481" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#ffffff">tuned)</text>
+
+                    <circle cx="48" cy="530" r="18" fill="#69c746"/>
+                    <text x="48" y="537" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#ffffff">2</text>
+                    <text x="78" y="537" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#69a85c">User Query, Retrieval, and</text>
+                    <text x="78" y="560" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#69a85c">Response Generation</text>
+
+                    <circle cx="150" cy="610" r="26" fill="#ffffff" stroke="#20252b" stroke-width="5"/>
+                    <path d="M118 680l12-44h40l12 44z" fill="#ffffff" stroke="#20252b" stroke-width="5"/>
+                    <text x="150" y="710" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#20252b">User</text>
+
+                    <rect x="300" y="588" width="170" height="88" fill="#ffffff" stroke="#20252b" stroke-width="5"/>
+                    <line x1="300" y1="620" x2="470" y2="620" stroke="#20252b" stroke-width="5"/>
+                    <circle cx="345" cy="605" r="5" fill="#20252b"/>
+                    <circle cx="385" cy="605" r="5" fill="#20252b"/>
+                    <circle cx="425" cy="605" r="5" fill="#20252b"/>
+                    <text x="385" y="650" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#20252b">Chat Bot</text>
+                    <text x="385" y="672" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#20252b">Web App</text>
+
+                    <line x1="176" y1="632" x2="292" y2="632" stroke="#59636f" stroke-width="5" marker-end="url(#ragSequenceArrow)"/>
+                    <line x1="470" y1="632" x2="660" y2="632" stroke="#59636f" stroke-width="5" marker-end="url(#ragSequenceArrow)"/>
+                    <text x="565" y="611" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-style="italic" fill="#59636f">User query</text>
+
+                    <line x1="976" y1="455" x2="1170" y2="455" stroke="#59636f" stroke-width="5" marker-end="url(#ragSequenceArrow)"/>
+                    <text x="1075" y="425" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-style="italic" fill="#59636f">Prompt + query</text>
+                    <text x="1075" y="448" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-style="italic" fill="#59636f">+ retrieved context</text>
+
+                    <path d="M1430 530h48v192H385v-51" fill="none" stroke="#59636f" stroke-width="5" marker-end="url(#ragSequenceArrowGreen)"/>
+                    <text x="835" y="620" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-style="italic" fill="#59636f">Streamed text response (generative)</text>
+                    </svg>
+
+                    <b>Query and Answer Flow</b>
+                    <table>
+                    <thead><tr><th>Step</th><th>Component</th><th>Operation</th></tr></thead>
+                    <tbody>
+                    <tr><td>1</td><td><b>User</b></td><td>Submits a question</td></tr>
+                    <tr><td>2</td><td><b>Embedding Model</b></td><td>Converts the question into a query vector</td></tr>
+                    <tr><td>3</td><td><b>Retriever</b></td><td>Searches the vector database and/or keyword index</td></tr>
+                    <tr><td>4</td><td><b>Relevant Chunks</b></td><td>Retrieval returns the top passages with source information</td></tr>
+                    <tr><td>5</td><td><b>Context Builder</b></td><td>Ranks and filters passages, then adds them to the prompt</td></tr>
+                    <tr><td>6</td><td><b>LLM</b></td><td>Generates an answer using the question and retrieved context</td></tr>
+                    <tr><td>7</td><td><b>Response Layer</b></td><td>Returns the answer and optional citations or source links</td></tr>
+                    </tbody>
+                    </table>
+
+                    <span style="color:#ac4561">
+                    <b>User Question</b>
+                    &nbsp;&nbsp;&nbsp;↓
+                    <b>Query Embedding</b>
+                    &nbsp;&nbsp;&nbsp;↓
+                    <b>Retriever</b> → <b>Vector / Keyword Index</b> → <b>Top Relevant Chunks</b>
+                    &nbsp;&nbsp;&nbsp;↓
+                    <b>Prompt = System Instructions + Retrieved Context + User Question</b>
+                    &nbsp;&nbsp;&nbsp;↓
+                    <b>LLM</b>
+                    &nbsp;&nbsp;&nbsp;↓
+                    <b>Grounded Answer + Citations</b>
+                    </span>
+
                     <b>What RAG does</b>
                     RAG combines two things:
                     <b>Retrieval + Generation</b>
@@ -1299,6 +1866,173 @@ print("Retrieved sources:", sorted({doc.metadata["source"] for doc in matches}))
         },
         {
             id: 1,
+            title: "Retrieval",
+            note: [
+                {
+                    interview: `<b>Interview answer:</b> Retrieval is the process of finding the most relevant documents or document chunks for a user query. In RAG applications, the query is usually converted into an embedding and matched against a vector database, or it can be searched with keyword or hybrid retrieval. The retrieved passages become context for the LLM, so retrieval quality directly affects answer relevance and accuracy. A good retrieval system uses chunking, metadata filters, appropriate retrieval limits, and evaluation metrics such as recall, precision, and answer correctness.`,
+                    definition: `<b>Retrieval</b> is the step in RAG that searches an indexed knowledge source and returns the passages most relevant to a user's query.`,
+                    text1: `<b>Retrieval</b>
+Retrieval is the process of finding relevant information from an external knowledge source. In RAG, retrieval happens after the knowledge base has been loaded, chunked, embedded, and indexed.
+
+<b>1. Common retrieval methods</b>
+<b>Vector retrieval:</b> Converts the query and documents into embeddings, then finds chunks that are semantically close.
+<b>Keyword retrieval:</b> Uses terms and exact words, commonly implemented with BM25 or a search engine.
+<b>Hybrid retrieval:</b> Combines semantic vector search and keyword search, then merges and ranks the results.
+<b>Metadata filtering:</b> Restricts retrieval using filters such as department, document type, author, date, or access level.
+<b>Multi-query retrieval:</b> Creates several variations of the original query to improve recall.
+<b>Parent-document retrieval:</b> Searches small chunks but returns larger parent sections to provide useful context.
+
+<b>2. Basic retrieval flow</b>
+<span style="color:#ac4561">
+User question
+&nbsp;&nbsp;↓
+Query preprocessing
+&nbsp;&nbsp;↓
+Embed query / Build keyword query
+&nbsp;&nbsp;↓
+Search vector database, keyword index, or both
+&nbsp;&nbsp;↓
+Apply metadata and access filters
+&nbsp;&nbsp;↓
+Return top-k relevant chunks
+</span>
+
+<b>3. Important retrieval concepts</b>
+<b>Chunk:</b> A small section of a document that is indexed and retrieved.
+<b>Top-k:</b> The number of chunks requested from the retriever.
+<b>Similarity score:</b> Measures how closely a chunk matches a query in vector or reranking models.
+<b>Recall:</b> Checks whether relevant chunks are included in the retrieved results.
+<b>Precision:</b> Checks how many of the retrieved chunks are actually relevant.
+<b>Source metadata:</b> Stores document name, section, page number, URL, owner, and access information.
+
+<b>4. Retrieval is not answer generation</b>
+The retriever selects context; it does not produce the final answer. The LLM receives the user question and selected context, and it should generate the answer only from that context when the application requires grounded responses.
+
+<b>5. Evaluation tips</b>
+Maintain a set of representative questions and expected source passages. Measure whether the correct document is retrieved, the important facts are included, and citations lead to the expected section. Retrieval settings such as chunk size, overlap, embedding model, top-k, and filters should be tuned using evaluation data rather than guesses.`,
+                    code1: `// --------------- Ex1: Vector retrieval ---------------
+from langchain_chroma import Chroma
+from langchain_google_genai import GoogleGenerativeAIEmbeddings
+
+embeddings = GoogleGenerativeAIEmbeddings(
+    model="models/gemini-embedding-001"
+)
+
+vector_db = Chroma(
+    collection_name="company_documents",
+    embedding_function=embeddings,
+)
+
+# Return the three most similar document chunks
+retriever = vector_db.as_retriever(
+    search_type="similarity",
+    search_kwargs={
+        "k": 3,
+        "filter": {"department": "HR"},
+    },
+)
+
+question = "How many casual leave days are available?"
+retrieved_chunks = retriever.invoke(question)
+
+for position, document in enumerate(retrieved_chunks, start=1):
+    print(position)
+    print("Source:", document.metadata)
+    print("Content:", document.page_content)`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "Reranking",
+            note: [
+                {
+                    interview: `<b>Interview answer:</b> Reranking is a second-stage ranking step that improves the order of retrieved documents. A fast initial retriever may fetch a large candidate set using embeddings or keywords, and a reranker evaluates each candidate more deeply against the query. Cross-encoders, LLM rerankers, or relevance models are commonly used. Reranking can improve precision and give the LLM better context, but it is more expensive and usually reranks a small candidate set such as 20 to 100 documents.`,
+                    definition: `<b>Reranking</b> is the process of reordering retrieved documents or chunks using a more accurate relevance model before they are sent to the LLM.`,
+                    text1: `<b>Reranking</b>
+Initial retrieval is designed to find candidate documents quickly. Reranking evaluates those candidates more carefully and places the most useful passages first.
+
+<b>1. Why reranking is used</b>
+The top result from a vector database is not always the best answer context. Some candidates may share similar words or embeddings without directly answering the question. Reranking compares the query and each candidate together, which provides a stronger relevance check.
+
+<b>2. Typical two-stage flow</b>
+<span style="color:#ac4561">
+User question
+&nbsp;&nbsp;↓
+Fast retrieval
+&nbsp;&nbsp;↓
+Candidate chunks: 20-100
+&nbsp;&nbsp;↓
+Reranking model scores query + candidate pairs
+&nbsp;&nbsp;↓
+Top 3-5 passages
+&nbsp;&nbsp;↓
+Prompt for the LLM
+</span>
+
+<b>3. Reranking methods</b>
+<b>Cross-encoder reranker:</b> Reads the query and passage together and produces a relevance score.
+<b>ColBERT-style reranker:</b> Uses token-level interactions for accurate late-interaction matching.
+<b>LLM reranker:</b> Asks an LLM to order passages or select the passages that answer the query.
+<b>Rule-based reranker:</b> Applies metadata, recency, document authority, or duplicate rules.
+<b>Hybrid reranker:</b> Combines semantic relevance with keyword, metadata, freshness, or popularity signals.
+
+<b>4. Retrieval vs. reranking</b>
+<table>
+<thead><tr><th>Retrieval</th><th>Reranking</th></tr></thead>
+<tbody>
+<tr><td>Finds candidate documents quickly.</td><td>Reorders the existing candidates.</td></tr>
+<tr><td>Usually handles the whole knowledge base or index.</td><td>Usually handles a smaller candidate set.</td></tr>
+<tr><td>Uses embeddings, keywords, or a hybrid search.</td><td>Uses cross-encoders, LLM relevance checks, or other scoring models.</td></tr>
+<tr><td>Optimized for recall and speed.</td><td>Optimized for precision and answer relevance.</td></tr>
+<tr><td>May return many less-relevant chunks.</td><td>Selects the strongest context before generation.</td></tr>
+</tbody>
+</table>
+
+<b>5. Reranking considerations</b>
+Reranking adds latency and computation. It should be evaluated against retrieval recall and final answer quality. Returning too few passages can omit evidence, while returning too many can add noise and increase prompt cost. The reranker should also respect access control metadata and exclude restricted or duplicate sources.
+
+<b>6. Common reranking entities</b>
+In reranking applications, candidates are commonly represented as query-document pairs. Each pair contains a question, document chunk, original retrieval rank, reranking score, document metadata, and final rank. The application then keeps the highest-scoring unique entities and sends those chunks to the LLM.`,
+                    code1: `// --------------- Ex1: Rerank retrieved entities ---------------
+from sentence_transformers import CrossEncoder
+
+reranker = CrossEncoder("cross-encoder/ms-marco-MiniLM-L-6-v2")
+
+query = "How many casual leave days are available?"
+
+# Candidate chunks returned by the initial retriever
+candidates = [
+    "Employees receive 12 casual leave days each year.",
+    "The office remains closed on public holidays.",
+    "Managers can approve work-from-home requests.",
+]
+
+pairs = [(query, candidate) for candidate in candidates]
+scores = reranker.predict(pairs)
+
+ranked_entities = sorted(
+    zip(candidates, scores),
+    key=lambda entity: entity[1],
+    reverse=True,
+)
+
+for rank, (chunk, score) in enumerate(ranked_entities, start=1):
+    print({
+        "rank": rank,
+        "score": round(float(score), 4),
+        "chunk": chunk,
+    })
+
+top_context = "\\n".join(
+    chunk
+    for chunk, score in ranked_entities[:2]
+)`
+                }
+            ]
+        },
+        {
+            id: 1,
             section: "Vector Databases",
             title: "Vectors in LLM and AI",
             note: [
@@ -1571,6 +2305,177 @@ LLM</span>
         </div>
 `,
                     code1: ``
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "Semantic Search",
+            note: [
+                {
+                    interview: `<b>Interview answer:</b> Semantic search finds information based on meaning rather than only exact keyword matching. Text is converted into embeddings, and the query embedding is compared with document embeddings using a similarity measure such as cosine similarity. It is useful for RAG because a question can match relevant content even when the wording is different. A production system often combines semantic search with keyword search, metadata filters, reranking, and access controls.`,
+                    definition: `<b>Semantic Search</b> is a search technique that compares the meaning of a query with the meaning of documents using embeddings and vector similarity.`,
+                    text1: `<b>Semantic Search</b>
+Semantic search retrieves information according to meaning instead of relying only on exact words. It is especially useful when the user's wording differs from the wording in a document.
+
+For example:
+<span style="color:#ac4561">
+Query: "How many vacation days can employees receive?"
+Document: "Employees are entitled to 12 casual leave days each year."
+</span>
+The words do not match completely, but the embedding model can place both texts close together in vector space.
+
+<b>1. Semantic search flow</b>
+<span style="color:#ac4561">
+Documents
+&nbsp;&nbsp;↓
+Chunk documents
+&nbsp;&nbsp;↓
+Embedding model creates document vectors
+&nbsp;&nbsp;↓
+Vector database stores document vectors
+&nbsp;&nbsp;↓
+User query is converted into a query vector
+&nbsp;&nbsp;↓
+Similarity search finds nearby vectors
+&nbsp;&nbsp;↓
+Retrieve ranked chunks and use them as RAG context
+</span>
+
+<b>2. Keyword search vs. semantic search</b>
+<table>
+<thead><tr><th>Keyword Search</th><th>Semantic Search</th></tr></thead>
+<tbody>
+<tr><td>Matches exact or similar terms.</td><td>Matches learned meaning and context.</td></tr>
+<tr><td>Useful for names, IDs, codes, and exact phrases.</td><td>Useful for natural-language questions and paraphrases.</td></tr>
+<tr><td>Can miss documents that use different words.</td><td>Can find related documents with different wording.</td></tr>
+<tr><td>Usually fast and interpretable.</td><td>Depends on embedding quality and indexing.</td></tr>
+<tr><td>Often implemented with BM25 or a search engine.</td><td>Uses embeddings and a vector database.</td></tr>
+</tbody>
+</table>
+
+<b>3. Why semantic search needs vectors</b>
+An embedding model converts text into numerical vectors. The query vector and document vectors are compared with cosine similarity, dot product, or Euclidean distance. Text with more similar meanings should usually have vectors that are closer together.
+
+<b>4. Hybrid search</b>
+Production search commonly combines semantic and keyword search. Semantic search provides meaning-based recall, while keyword search preserves exact-term matching. Results can be merged and reranked to improve the final result quality.
+
+<b>5. Important limitations</b>
+Semantic search quality depends on chunking, embedding model selection, language, domain terminology, and query clarity. It can retrieve semantically related passages that do not answer the question. Metadata filters, reranking, source validation, and access controls are therefore used in complete RAG systems.`,
+                    code1: `// --------------- Ex1: Semantic vector search ---------------
+from langchain_chroma import Chroma
+from langchain_google_genai import GoogleGenerativeAIEmbeddings
+
+documents = [
+    "Employees receive 12 casual leave days each year.",
+    "The office is closed on public holidays.",
+    "Remote work requests require manager approval.",
+]
+
+embeddings = GoogleGenerativeAIEmbeddings(
+    model="models/gemini-embedding-001"
+)
+
+vector_db = Chroma.from_texts(
+    texts=documents,
+    embedding=embeddings,
+)
+
+query = "How many vacation days do employees get?"
+
+matches = vector_db.similarity_search(
+    query=query,
+    k=2,
+)
+
+for position, document in enumerate(matches, start=1):
+    print(position, document.page_content)`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "Vector Representations",
+            note: [
+                {
+                    interview: `<b>Interview answer:</b> A vector representation converts information such as text, images, or audio into a fixed-size ordered list of numbers. For text, an embedding model produces the representation, and each vector position captures a combination of learned features. These vectors can be stored, searched, clustered, and compared with similarity measures. In RAG, the same embedding model is generally used for documents and queries so that related content maps into the same vector space.`,
+                    definition: `<b>Vector Representation</b> is a numerical form of data, and in AI it is commonly produced by an embedding model so that the input can be stored and compared mathematically.`,
+                    text1: `<b>Vector Representations</b>
+A vector representation converts information into an ordered list of numbers. In language AI, text is converted into a dense vector by an embedding model.
+
+For example, a simplified text vector might look like:
+<span style="color:#ac4561">
+[0.18, -0.42, 0.67, 0.11, ...]
+</span>
+Real embeddings often contain hundreds or thousands of dimensions. Individual values are usually not directly interpretable.
+
+<b>1. Vector representation process</b>
+<span style="color:#ac4561">
+Text or image input
+&nbsp;&nbsp;↓
+Preprocessing
+&nbsp;&nbsp;↓
+Embedding model
+&nbsp;&nbsp;↓
+Dense vector of fixed length
+&nbsp;&nbsp;↓
+Store in vector database
+&nbsp;&nbsp;↓
+Compare using similarity or distance
+</span>
+
+<b>2. Why vector representations are useful</b>
+Vectors allow an application to perform numerical operations on information. Similar inputs can have nearby vectors, making it possible to search documents, detect duplicate content, group clusters, recommend items, and build RAG retrieval systems.
+
+<b>3. Dense and sparse representations</b>
+<table>
+<thead><tr><th>Dense Vector</th><th>Sparse Vector</th></tr></thead>
+<tbody>
+<tr><td>Most dimensions contain useful non-zero values.</td><td>Most dimensions are zero.</td></tr>
+<tr><td>Common in neural text embeddings.</td><td>Common in TF-IDF and some BM25 representations.</td></tr>
+<tr><td>Captures semantic similarity.</td><td>Captures term presence and frequency.</td></tr>
+<tr><td>Example dimensions: 384, 768, or 1536.</td><td>Example dimensions: the size of a vocabulary.</td></tr>
+</tbody>
+</table>
+
+<b>4. Vector representation examples</b>
+<b>Text embedding:</b> Represents a sentence or document chunk.
+<b>Image embedding:</b> Represents visual features.
+<b>Audio embedding:</b> Represents sound or speech features.
+<b>Model prompt embedding:</b> Represents instruction or question text for retrieval.
+
+<b>5. Vector dimensions</b>
+The dimension count is the number of values in each vector. It is a model configuration, not necessarily a count of interpretable concepts. When stored in a vector database, all vectors in an index must normally use a compatible embedding model and dimension.
+
+<b>6. Important rules</b>
+The query and indexed documents should use the same embedding model or an explicitly compatible pair. Store the original text and source metadata separately because a vector representation alone does not preserve a readable document or citation information.`,
+                    code1: `// --------------- Ex1: Create and compare vector representations ---------------
+import numpy as np
+
+# Simplified embedding values for demonstration
+leave_embedding = np.array([0.82, 0.10, 0.05, 0.12])
+holiday_embedding = np.array([0.75, 0.14, 0.08, 0.15])
+payment_embedding = np.array([0.05, 0.90, 0.12, 0.04])
+
+def cosine_similarity(left, right):
+    return float(
+        np.dot(left, right)
+        / (np.linalg.norm(left) * np.linalg.norm(right))
+    )
+
+print("Leave vs holiday:", cosine_similarity(
+    leave_embedding,
+    holiday_embedding,
+))
+
+print("Leave vs payment:", cosine_similarity(
+    leave_embedding,
+    payment_embedding,
+))
+
+# In production, these vectors come from an embedding model
+# and may contain hundreds or thousands of dimensions.
+`
                 }
             ]
         },
@@ -1918,7 +2823,129 @@ And the entire chain is also executable:
                 }
             ]
         },
-
+        {
+            id: 1,
+            section: `Deep Learning`,
+            title: "Neural Networks",
+            note: [
+                {
+                    interview: ``,
+                    definition: ``,
+                    text1: ``,
+                    code1: `// --------------- Ex1 : ---------------`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "CNN",
+            note: [
+                {
+                    interview: ``,
+                    definition: ``,
+                    text1: ``,
+                    code1: `// --------------- Ex1 : ---------------`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "RNN",
+            note: [
+                {
+                    interview: ``,
+                    definition: ``,
+                    text1: ``,
+                    code1: `// --------------- Ex1 : ---------------`
+                }
+            ]
+        },
+        {
+            id: 1,
+            section: `NLP`,
+            title: "Tokenization",
+            note: [
+                {
+                    interview: ``,
+                    definition: ``,
+                    text1: ``,
+                    code1: `// --------------- Ex1 : ---------------`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "Word Embeddings",
+            note: [
+                {
+                    interview: ``,
+                    definition: ``,
+                    text1: ``,
+                    code1: `// --------------- Ex1 : ---------------`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "Transformers",
+            note: [
+                {
+                    interview: ``,
+                    definition: ``,
+                    text1: ``,
+                    code1: `// --------------- Ex1 : ---------------`
+                }
+            ]
+        },
+        {
+            id: 1,
+            section: `Mathematics`,
+            title: "Linear Algebra",
+            note: [
+                {
+                    interview: ``,
+                    definition: ``,
+                    text1: ``,
+                    code1: `// --------------- Ex1 : ---------------`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "Probability",
+            note: [
+                {
+                    interview: ``,
+                    definition: ``,
+                    text1: ``,
+                    code1: `// --------------- Ex1 : ---------------`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "Statistics",
+            note: [
+                {
+                    interview: ``,
+                    definition: ``,
+                    text1: ``,
+                    code1: `// --------------- Ex1 : ---------------`
+                }
+            ]
+        },
+        {
+            id: 1,
+            title: "Calculus",
+            note: [
+                {
+                    interview: ``,
+                    definition: ``,
+                    text1: ``,
+                    code1: `// --------------- Ex1 : ---------------`
+                }
+            ]
+        },
 
 
     ]
