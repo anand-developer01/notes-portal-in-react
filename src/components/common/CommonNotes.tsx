@@ -19,6 +19,13 @@ type NoteTopic = {
   note?: NoteItem[];
 };
 
+const resolveImageSrc = (imagePath: string) => {
+  if (/^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(imagePath)) return imagePath;
+
+  const publicPath = imagePath.replace(/^(?:\.\.\/)+/, "").replace(/^\/+/, "");
+  return `${import.meta.env.BASE_URL}${publicPath}`;
+};
+
 const CommonNotes = ({ data }: { data: NoteTopic[] }) => {
   const { course } = useParams();
   const location = useLocation();
@@ -105,9 +112,9 @@ const CommonNotes = ({ data }: { data: NoteTopic[] }) => {
             const interview = item.interview;
             const isImgExist = item.img ? (
               <img
-                src={item.img}
+                src={resolveImageSrc(item.img)}
                 alt=""
-                style={{ width: "100%", marginTop: 12, borderRadius: 10, border: "1px solid #e5e7eb" }}
+                className="common-notes-image"
               />
             ) : null;
 

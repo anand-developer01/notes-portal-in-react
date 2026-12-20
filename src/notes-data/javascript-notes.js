@@ -38,13 +38,13 @@ Project Estimations
         },
       ]
     },
-	{
+    {
       id: 1,
       section: `General`,
       title: "Primitive and Non-Primitive",
       note: [
-		        {
-		          text1: `<b>1. Primitive Types</b>
+        {
+          text1: `<b>1. Primitive Types</b>
 There are 7 primitive types in JavaScript. They are <b>immutable</b>, meaning the value itself cannot be changed (though the variable assigned to it can be reassigned).
 
 <b>Number </b>:	Integers and floating-point numbers. -	let age = 25;
@@ -96,54 +96,391 @@ Address #001 === Address #002 is false.
 You might expect <b>==</b> to be "smarter" and look inside the object, but in JavaScript, <b>==</b> follows the same logic as <b>===</b> when comparing two objects. It does not perform "structural equality" (checking the keys and values). It still only checks if the references are the same.
 Address #001 == Address #002 is false.
 `,
-					code1: `// --------- primitive -----------
-					When you copy a primitive, you copy the value.
-					let a = 10;
-let b = a; // b gets a brand new copy of 10
-b = 20;    // Changing b does NOT change a
+          code1: `
+  // --------- primitive -----------
+  When you copy a primitive, you copy the value.
+  let a = 10;
+  let b = a; // b gets a brand new copy of 10
+  b = 20;    // Changing b does NOT change a
 
-// ---------------  Non-Primitive (Objects)  -----------------
-let obj1 = { score: 10 };
-let obj2 = obj1; // obj2 now points to the SAME memory address as obj1
-obj2.score = 99; 
-console.log(obj1.score); // 99 (It changed for both!)
+  // ---------------  Non-Primitive (Objects)  -----------------
+  let obj1 = { score: 10 };
+  let obj2 = obj1; // obj2 now points to the SAME memory address as obj1
+  obj2.score = 99; 
+  console.log(obj1.score); // 99 (It changed for both!)
 
-// ----------- Ex : 3 --------------
-const obj1 = { name: "John", age: 30 };
-const obj2 = { name: "John", age: 30 };
-console.log(obj1 === obj2); // false
-console.log(obj1 == obj2); // false
+  // ----------- Ex : 3 --------------
+  const obj1 = { name: "John", age: 30 };
+  const obj2 = { name: "John", age: 30 };
+  console.log(obj1 === obj2); // false
+  console.log(obj1 == obj2); // false
 					`,
-				}
-			]
-	},
-	  	{
+        }
+      ]
+    },
+
+    {
       id: 1,
-      section: `Design Patterns`,
-      title: "JavaScript Event Loop",
+      title: "JavaScript Design Patterns",
       note: [
-		        {
-		          text1: ``,
-					code1: ``,
-				}
-			]
-	},
-	  	  	{
-      id: 1,
-      title: "like Singleton",
-      note: [
-		        {
-		          text1: ``,
-					code1: ``,
-				}
-			]
-	},
+        {
+          interview: `<b>Interview: How do you use design patterns in JavaScript without overengineering?</b>
+A design pattern is a named, reusable approach to a recurring design problem. It is not a requirement, framework, or copy-and-paste implementation. I first identify what is changing, who owns object creation and lifecycle, and where the current design creates coupling or duplication. I then choose the simplest approach that makes that variation explicit and testable.
+
+The GoF patterns are grouped into creational, structural, and behavioral patterns. In JavaScript, the same intent can often be expressed with functions, closures, modules, objects, or composition rather than class hierarchies. For example, a function can be a Strategy, a factory function can encapsulate construction, and an ES module can provide module-scoped shared state. I distinguish these from similarly named language features: JavaScript's prototype chain is not automatically the GoF Prototype pattern, and the built-in <code>Proxy</code> API is a metaprogramming mechanism that can implement (but is not itself synonymous with) the Proxy design pattern.
+
+I consider operational concerns as part of the design: define ownership and cleanup for subscriptions, make unsupported factory inputs fail clearly, keep shared services free of request-specific mutable state, and test observable behavior and failure paths. A pattern is justified when it reduces real change risk or complexity. If it adds indirection without a concrete benefit, a direct implementation is better.`,
+          definition: `<b>JavaScript design patterns</b> are reusable, language-independent approaches to recurring software design problems, implemented with JavaScript's functions, objects, modules, classes, and composition. They help manage object creation, collaboration, and change; they are tools to apply when they improve clarity, testability, or flexibility—not templates to impose on every feature.`,
+          text1: `<b>Purpose and design mindset</b>
+Patterns capture design experience in a shared vocabulary. They help teams discuss where an object comes from, how behavior varies, how components collaborate, and where integration boundaries belong. A pattern does not replace requirements, domain modeling, error handling, security, or testing.
+
+Before introducing one, answer:
+1. What concrete change or complexity is this design addressing?
+2. Which behavior, dependency, or construction decision is expected to vary?
+3. Who owns the object's lifetime, state, and cleanup?
+4. Can a simpler function, object, module, or dependency injection solve it?
+5. What new indirection, state, or failure modes will this pattern introduce?
+
+<b>Three GoF families</b>
+<b>Creational:</b> control or simplify object construction. Examples: Factory Method, Builder, and Prototype.
+<b>Structural:</b> compose objects and adapt boundaries. Examples: Adapter, Decorator, and Facade.
+<b>Behavioral:</b> organize algorithms, state changes, and communication. Examples: Strategy, Observer, and Command.
+
+<b>Useful design principles</b>
+Encapsulate what varies. Prefer composition when behavior needs to be combined at runtime. Depend on small contracts rather than concrete implementations. Keep each component cohesive, make dependencies visible, and keep side effects at clear boundaries. Avoid global mutable state and hidden lifecycle rules.
+
+<b>JavaScript implementation choices</b>
+Use functions as first-class strategies and callbacks; closures for private state; factory functions when construction is conditional; ES modules for explicit module boundaries; and classes only when identity, lifecycle, or shared instance behavior benefits from them. Prefer dependency injection through function parameters or constructors over reaching into global services. For asynchronous APIs, define cancellation, timeout, retry, and error semantics explicitly.`,
+          code1: ``,
+        },
+        {
+          text1: `<b>GoF pattern catalog</b>
+The original Gang of Four catalog contains 23 patterns. The short descriptions below explain intent; they are not prescriptions to use every pattern.
+
+<b>Creational patterns — object construction</b>
+<b>Abstract Factory:</b> creates a compatible family of related products without exposing their concrete classes. Use it when the whole product family must vary together.
+<b>Builder:</b> assembles an object step by step, often with validation and many optional settings. Useful for complex configuration; unnecessary for a small object with a few obvious fields.
+<b>Factory Method:</b> delegates creation of a product to a method or implementation selected by the application. Useful when the caller should not know concrete constructors.
+<b>Prototype:</b> creates a new object by copying a configured prototype. Define shallow versus deep-copy behavior explicitly when nested state is mutable.
+<b>Singleton:</b> restricts creation to one instance within a defined scope. In applications, dependency-injection containers or module scope are usually safer than a hand-built global singleton.
+
+<b>Structural patterns — object composition</b>
+<b>Adapter:</b> translates an existing interface or data shape into the contract the application expects.
+<b>Bridge:</b> separates an abstraction from its implementation so both can vary independently.
+<b>Composite:</b> represents part-whole trees and lets clients treat a leaf and a group uniformly.
+<b>Decorator:</b> wraps an object with the same contract to add composable behavior.
+<b>Facade:</b> offers a simpler, task-level interface over a complex subsystem.
+<b>Flyweight:</b> shares repeated, usually immutable intrinsic state while keeping context-specific state external.
+<b>Proxy:</b> controls access to or lifecycle of a target, for example through lazy loading, authorization, caching, or remote access.
+
+<b>Behavioral patterns — collaboration and control flow</b>
+<b>Chain of Responsibility:</b> passes a request through ordered handlers that can process it or pass it on.
+<b>Command:</b> represents an operation and its data as an object, enabling queuing, logging, retries, or undo where designed.
+<b>Interpreter:</b> models a small grammar and evaluates its expressions; useful for focused domain-specific languages, not a general replacement for a parser.
+<b>Iterator:</b> traverses a collection without exposing its internal representation. JavaScript's iterator and iterable protocols support this directly.
+<b>Mediator:</b> centralizes interactions between collaborating components to avoid a dense web of direct dependencies.
+<b>Memento:</b> captures and restores state without exposing the object's internal representation; useful for undo or snapshots.
+<b>Observer:</b> lets subscribers react to events or state changes published by a subject.
+<b>State:</b> moves state-specific behavior into explicit states and transitions rather than growing conditional logic.
+<b>Strategy:</b> makes interchangeable algorithms or policies explicit and selectable.
+<b>Template Method:</b> fixes an algorithm's overall steps while allowing selected steps to vary; in JavaScript, composition may be more flexible than inheritance.
+<b>Visitor:</b> adds operations over a stable set of element types without changing those elements; it becomes costly when the element structure changes frequently.`,
+          code1: ``,
+        },
+        {
+          text1: `<b>Common JavaScript patterns: creational</b>
+<b>Factory:</b> centralize selection and construction when a caller should request a capability rather than know a concrete implementation. Validate configuration and report unsupported values explicitly.
+<b>Builder:</b> improve readability for complex construction, and validate the final object before exposing it.
+<b>Module:</b> use ES module scope to expose a deliberate public API and keep implementation details private. Module caching is scoped to the module loader/runtime; it is not a universal singleton across browser tabs, workers, server processes, or duplicated module URLs.
+<b>Prototype:</b> JavaScript's prototype chain is a language-level delegation mechanism. The GoF Prototype pattern specifically means creating a new configured object by copying a prototype. Do not treat the two concepts as interchangeable.
+
+<b>Factory and Strategy example</b>
+The factory selects a payment implementation; the strategy performs the selected algorithm. Keeping those roles separate makes each one independently testable.`,
+          code1: `const paymentMethods = new Map([
+  ['card', {
+    charge: amount => ({ status: 'approved', amount, method: 'card' })
+  }],
+  ['wallet', {
+    charge: amount => ({ status: 'approved', amount, method: 'wallet' })
+  }]
+]);
+
+function createPaymentMethod(name) {
+  const method = paymentMethods.get(name);
+  if (!method) {
+    throw new Error('Unsupported payment method: ' + name);
+  }
+  return method;
+}
+
+const shippingStrategies = new Map([
+  ['standard', order => order.weight * 2],
+  ['express', order => order.weight * 5 + 10]
+]);
+
+function quoteShipping(order, strategyName) {
+  const strategy = shippingStrategies.get(strategyName);
+  if (!strategy) {
+    throw new Error('Unsupported shipping strategy: ' + strategyName);
+  }
+  return strategy(order);
+}
+
+const gateway = createPaymentMethod('card');
+const payment = gateway.charge(49.99);
+const shippingCost = quoteShipping({ weight: 3 }, 'express');`,
+        },
+        {
+          text1: `<b>Common JavaScript patterns: structural</b>
+<b>Adapter:</b> isolate a third-party SDK or legacy API behind an application-owned contract. Normalize data and errors at this boundary; do not leak provider-specific types through the domain.
+<b>Decorator:</b> wrap a component with the same contract to add timing, metrics, caching, or authorization. Define how errors and ordering behave.
+<b>Facade:</b> expose a small operation that coordinates a subsystem while keeping business rules in the services that own them.
+<b>Proxy:</b> control access or delegate work. The native <code>Proxy</code> object intercepts language operations such as property reads; it is a tool for implementing metaprogramming behavior, not a complete access-control or security boundary by itself.
+<b>Composite:</b> nested UI component trees and file trees are familiar examples of part-whole structures. Ensure operations that apply to a group and a leaf have clear semantics.`,
+          code1: `function createLegacyPaymentAdapter(legacyClient) {
+  return {
+    async charge({ amount, currency }) {
+      const result = await legacyClient.makePayment({
+        valueInCents: Math.round(amount * 100),
+        currencyCode: currency
+      });
+
+      return {
+        id: result.transactionRef,
+        status: result.state === 'OK' ? 'approved' : 'declined'
+      };
+    }
+  };
+}
+
+function withTiming(service, metrics) {
+  return {
+    async execute(input) {
+      const startedAt = performance.now();
+      try {
+        return await service.execute(input);
+      } finally {
+        metrics.observe('service.duration', performance.now() - startedAt);
+      }
+    }
+  };
+}
+
+function createCheckoutFacade({ cart, inventory, payments, orders }) {
+  return {
+    async checkout(customerId) {
+      const items = await cart.getItems(customerId);
+      await inventory.reserve(items);
+      const payment = await payments.charge(customerId, items);
+      return orders.create(customerId, items, payment);
+    }
+  };
+}`,
+        },
+        {
+          text1: `<b>Common JavaScript patterns: behavioral</b>
+<b>Observer and Publish–Subscribe:</b> Observer commonly models direct subscriptions from a subject to listeners. Publish–Subscribe commonly adds a broker or event channel between publishers and subscribers. Both need an explicit subscription lifetime and event contract. Unsubscribe listeners when their owner is disposed to prevent leaks and stale callbacks.
+<b>Command:</b> represent an action and its parameters so it can be queued, logged, retried, or undone. Durable commands should store stable identifiers and serializable data, not live service instances. Retried commands should be idempotent where possible.
+<b>Chain of Responsibility:</b> pass a request through ordered handlers, such as middleware. Specify ordering, short-circuit behavior, and error handling.
+<b>State:</b> represent valid states and transitions explicitly when behavior depends on lifecycle. This can prevent invalid combinations of boolean flags.
+<b>Iterator:</b> JavaScript's <code>for...of</code> consumes objects implementing the iterable protocol; custom iterators can provide lazy traversal without exposing collection internals.`,
+          code1: `function createEventBus() {
+  const listeners = new Map();
+
+  return {
+    on(eventName, listener) {
+      if (!listeners.has(eventName)) {
+        listeners.set(eventName, new Set());
+      }
+      const subscribers = listeners.get(eventName);
+      subscribers.add(listener);
+
+      return () => subscribers.delete(listener);
+    },
+
+    emit(eventName, event) {
+      const subscribers = listeners.get(eventName);
+      if (!subscribers) return;
+
+      for (const listener of [...subscribers]) {
+        listener(event);
+      }
+    }
+  };
+}
+
+const events = createEventBus();
+const unsubscribe = events.on('order.created', event => {
+  console.log('Order created:', event.orderId);
+});
+
+events.emit('order.created', { orderId: 'order-42' });
+unsubscribe();`,
+        },
+        {
+          interview: `<b>How do you decide whether a design pattern is appropriate?</b>
+Start with the change pressure: if an algorithm varies, Strategy may help; if provider construction varies, a Factory may isolate it; if an external contract differs, use an Adapter; if many listeners react to an event, use Observer or a broker-based publish/subscribe design. Then compare the pattern with a direct function or module and account for lifecycle, error handling, and testing. Prefer the least complex design that keeps the expected change local.
+
+<b>Factory vs Strategy:</b> a Factory creates or selects an implementation; a Strategy is the interchangeable behavior being selected. They can be used together, but solve different responsibilities.
+<b>Adapter vs Facade:</b> an Adapter translates an incompatible interface; a Facade simplifies access to a subsystem.
+<b>Decorator vs Proxy:</b> both wrap an object, but a Decorator adds composable behavior while a Proxy controls access, lifecycle, or delegation.
+<b>Observer vs Chain of Responsibility:</b> Observer broadcasts an event to subscribers; a Chain passes one request through ordered handlers and may stop when handled.
+<b>Singleton caution:</b> shared mutable state creates hidden coupling. Prefer dependency injection and scoped ownership; if a singleton is necessary, document its scope and ensure its state is safe for concurrent or reentrant use.`,
+          definition: ``,
+          text1: `<b>Production checklist</b>
+<b>Lifecycle:</b> document who creates, owns, disposes, and reuses an instance. Return unsubscribe functions for event listeners and remove timers or resources when their owner is disposed.
+<b>Errors:</b> fail explicitly for unsupported factories, malformed inputs, and failed integrations. Do not silently substitute a different strategy or provider.
+<b>State:</b> keep shared services stateless where possible. Avoid putting per-request or per-user data in module globals or singleton fields, especially in server-side rendering and long-lived Node.js processes.
+<b>Contracts:</b> test adapters against the external contract; test every strategy and invalid selection; test observer ordering and unsubscription; test decorators for error and return-value preservation.
+<b>Resilience:</b> define timeouts, retries, cancellation, idempotency, and duplicate-event behavior at the appropriate boundary. A design pattern alone does not provide these guarantees.
+<b>Security:</b> a client-side Proxy, Facade, or hidden module value is not an authorization boundary. Enforce access control and validation at the trusted server boundary.
+
+<b>Practical selection guide</b>
+One conditional construction decision → Factory.
+Several compatible products that vary as a family → Abstract Factory.
+Many optional construction settings with validation → Builder.
+An algorithm or policy must be swappable → Strategy.
+An external API differs from the internal contract → Adapter.
+Additional behavior should be layered without changing the wrapped contract → Decorator.
+Complex workflow needs a simple entry point → Facade.
+Many interested consumers react to a change → Observer or Publish–Subscribe.
+An action must be queued, audited, retried, or undone → Command.
+Ordered request processing → Chain of Responsibility.
+Behavior changes across a defined lifecycle → State.
+
+Choose patterns based on the problem, not familiarity or interview popularity. Measure whether the resulting boundaries make changes safer and tests clearer; remove abstractions that do not pay for their complexity.`,
+          code1: ``,
+        },
+        {
+          text1: `<b>3. Real-World JavaScript Examples</b>
+These examples show how common patterns can appear in application code. In production, define lifecycle, validation, error handling, and testing around the pattern rather than treating the snippet as a complete infrastructure implementation.
+
+<b>1. Singleton Pattern</b>
+Use case: a shared database connection manager within one application runtime. In real services, prefer a lifecycle-managed connection pool injected into consumers; a hand-written singleton can hide dependencies and complicate tests. This class illustrates the construction pattern, but does not manage connection shutdown or failures.
+
+<b>2. Factory Pattern</b>
+Use case: create a notification service based on validated configuration. Unsupported types should fail explicitly rather than return <code>undefined</code>.
+
+<b>3. Observer Pattern</b>
+Use case: notify multiple subscribers when an event occurs, such as a user logging in. The subscription returns an unsubscribe function so listeners can be cleaned up when their owner is disposed.
+
+<b>4. Strategy Pattern</b>
+Use case: choose among interchangeable payment algorithms. Validate the selected strategy and keep payment-specific behavior out of the caller.
+
+<b>5. Adapter Pattern</b>
+Use case: translate a third-party API's field names and response shape into the application's own user contract.`,
+          code1: `// 1. Singleton: one instance within this JavaScript runtime.
+class Database {
+  constructor() {
+    if (Database.instance) {
+      return Database.instance;
+    }
+
+    this.connection = 'Connected';
+    Database.instance = this;
+  }
+}
+
+const db1 = new Database();
+const db2 = new Database();
+console.log(db1 === db2); // true
+
+// 2. Factory: create the requested notification implementation.
+function notificationFactory(type) {
+  if (type === 'email') {
+    return { send: () => console.log('Sending Email') };
+  }
+
+  if (type === 'sms') {
+    return { send: () => console.log('Sending SMS') };
+  }
+
+  throw new Error('Unsupported notification type: ' + type);
+}
+
+const notification = notificationFactory('email');
+notification.send();
+
+// 3. Observer: publish an event and allow subscribers to unsubscribe.
+class EventManager {
+  constructor() {
+    this.listeners = new Set();
+  }
+
+  subscribe(callback) {
+    this.listeners.add(callback);
+    return () => this.listeners.delete(callback);
+  }
+
+  notify(data) {
+    for (const callback of [...this.listeners]) {
+      callback(data);
+    }
+  }
+}
+
+const event = new EventManager();
+const unsubscribeUser1 = event.subscribe(data => console.log('User 1:', data));
+event.subscribe(data => console.log('User 2:', data));
+event.notify('User Logged In');
+unsubscribeUser1();
+
+// 4. Strategy: select an interchangeable payment algorithm.
+const paymentMethods = new Map([
+  ['creditCard', amount => console.log('Paid ' + amount + ' using Card')],
+  ['upi', amount => console.log('Paid ' + amount + ' using UPI')],
+  ['paypal', amount => console.log('Paid ' + amount + ' using PayPal')]
+]);
+
+function makePayment(method, amount) {
+  const payment = paymentMethods.get(method);
+  if (!payment) {
+    throw new Error('Unsupported payment method: ' + method);
+  }
+  payment(amount);
+}
+
+makePayment('upi', 1000);
+
+// 5. Adapter: translate a third-party response to the application contract.
+const thirdPartyAPI = {
+  getUserData() {
+    return {
+      first_name: 'Anand',
+      last_name: 'Kumar'
+    };
+  }
+};
+
+const userAdapter = {
+  getUser() {
+    const user = thirdPartyAPI.getUserData();
+    return {
+      firstName: user.first_name,
+      lastName: user.last_name
+    };
+  }
+};
+
+console.log(userAdapter.getUser());`,
+        }
+      ]
+    },
     {
       id: 1,
       section: `JAVASCRIPT RUNTIME`,
       title: "JavaScript Event Loop",
       note: [
         {
+          interview: `<b>What is the JavaScript event loop, and how does it coordinate asynchronous work?</b>
+The event loop is the host runtime's scheduling mechanism for executing JavaScript and coordinating work completed by the environment. In a given JavaScript agent, synchronous code runs on its execution thread and call stack; browser APIs or Node.js facilities can perform or wait for operations outside that stack and schedule their continuations when ready.
+
+When the current JavaScript job finishes and the stack is clear, the runtime processes queued work according to its event-loop rules. Promise reactions and <code>queueMicrotask</code> callbacks run as microtasks at a microtask checkpoint; the queue is drained before the runtime proceeds to another task. Tasks commonly come from timers, user input, and I/O. In browsers, the runtime may render between tasks, so a long task or an endless chain of microtasks can delay both interaction and painting.
+
+For example, synchronous statements run first, then a resolved promise's handler runs at the microtask checkpoint, and a zero-delay timer runs in a later task. A timer delay is a minimum scheduling threshold, not a guarantee of an exact execution time. Likewise, <code>async</code>/<code>await</code> makes continuation handling asynchronous, but does not move CPU-intensive JavaScript off the main thread.
+
+In practice, understanding these boundaries helps diagnose UI jank, ordering bugs, and delayed callbacks. Keep main-thread work bounded, yield between chunks when appropriate, and use Web Workers for CPU-heavy work that should not block the UI. Node.js has a host-specific event loop with its own phases, so details such as timer and I/O ordering should be evaluated in the relevant runtime.`,
+          definition: `The JavaScript event loop is the runtime's scheduling mechanism that executes queued JavaScript work when the current call stack is clear, processes microtasks at defined checkpoints, and coordinates with host operations and (in browsers) rendering so asynchronous callbacks can run without blocking the current synchronous job.`,
           text1: `JavaScript is a single-threaded programming language. This means that JavaScript can do only one thing at a single point in time.
           The JavaScript engine executes a script from the top of the file and works its way down. It creates the execution contexts, and pushes, and pops functions onto and off the call stack in the execution phase.
           If a function takes a long time to execute, you cannot interact with the web browser during the function's execution because the page hangs.
@@ -209,11 +546,7 @@ Tasks in JavaScript are divided into two categories: macrotasks and microtasks.
 
 `,
           code1: ``,
-          img: `../assets/images/javascript/EventLoop.gif`
-        },
-        {
-          text1: ``,
-          code1: ``
+          img: `/assets/images/javascript/EventLoop.gif`
         },
         {
           text1: `In this example, we have a big while loop inside the task() function that emulates a time-consuming task. The task() function is a blocking function.
@@ -1825,20 +2158,21 @@ Before ES modules were standardized, Node.js used the CommonJS require syntax to
 
           The following defines the <b>add()</b> function and assigns the function name to the variable <b>sum</b>:
           `,
-          code1: `function add(a, b) {
-                    return a + b;
-                }
-        
-        let sum = add;
-        
-        // In the assignment statement, we don't include the opening and closing parentheses at the end of the 'add' identifier. We also don't execute the function but reference the function.
+          code1: `
+  function add(a, b) {
+      return a + b;
+  }
 
-        // By doing this, we can have two ways to execute the same function. For example, we can call it normally as follows:
+    let sum = add;
+    
+    // In the assignment statement, we don't include the opening and closing parentheses at the end of the 'add' identifier. We also don't execute the function but reference the function.
 
-        let result = add(10, 20);
-        // Alternatively, we can all the 'add()' function via the 'sum' variable like this:
+    // By doing this, we can have two ways to execute the same function. For example, we can call it normally as follows:
 
-        let result = sum(10,20);
+    let result = add(10, 20);
+    // Alternatively, we can all the 'add()' function via the 'sum' variable like this:
+
+    let result = sum(10,20);
         `
         },
         {
@@ -10510,6 +10844,15 @@ let z = n.filter(v => v < 50)
       title: "proxy object",
       note: [
         {
+          interview: `<b>Interview: What is a JavaScript Proxy, and what should you consider when using one?</b>
+A Proxy is an ECMAScript object that wraps a target object or function and a handler. The handler can define traps for operations such as property reads and writes, membership checks, key enumeration, property definition, function calls, and construction. If a trap is omitted, the operation normally forwards to the target. <code>Reflect</code> provides corresponding operations and is commonly used inside traps to preserve the language's default behavior.
+
+For example, a <code>get</code> trap should generally delegate with <code>Reflect.get(target, property, receiver)</code>. Passing the original receiver matters for accessors and inherited properties; directly reading <code>target[property]</code> can subtly change semantics. A <code>set</code> trap can validate or observe a write, then delegate with <code>Reflect.set</code>. Traps should return values consistent with the operation they intercept.
+
+Proxy behavior is constrained by ECMAScript invariants. A trap cannot report results that contradict important target facts, such as hiding a non-configurable own property or claiming a non-writable, non-configurable property has a different value. Violations throw a <code>TypeError</code>. Proxying also is not fully transparent: private class fields perform brand checks against the actual receiver, and built-ins such as <code>Map</code> or <code>Date</code> rely on internal slots that a Proxy does not automatically possess. Methods that depend on those internals may fail when invoked with the Proxy as <code>this</code>.
+
+Common uses include reactive state tracking, validation at an object boundary, logging, virtualized or lazy properties, and compatibility layers. Use a Proxy when intercepting object operations is the requirement; prefer explicit methods or ordinary accessors when they make the contract easier to understand. Proxies add indirection and can affect performance, debugging, identity checks, and library interoperability. They are not a security boundary: code that holds the original target can bypass the Proxy, and client-side checks cannot replace server-side authorization. Use <code>Proxy.revocable</code> when the wrapper must be invalidated after a defined lifetime.`,
+          definition: `<b>JavaScript Proxy:</b> an object created with <code>new Proxy(target, handler)</code> that intercepts selected operations on a target through handler traps. Traps can customize or delegate those operations, typically using <code>Reflect</code>; their results must respect ECMAScript invariants. Proxies are useful for cross-cutting behavior such as observation, validation, and virtualization, but are not fully transparent wrappers or security boundaries.`,
           text1: `A proxy may refer to a person who is authorized to act for another or it may designate the function or authority of serving in another's stead.
 
 So a proxy is nothing but a mediator that speaks or operates on behalf of the given party.
@@ -10522,7 +10865,51 @@ The Proxy takes two parameters:
 <object>: The object that needs to be proxied.
 <handler>: An object that defines the list of methods that can be intercepted. These are also called traps.
 `,
-          code1: ``
+          code1: `// A form view model that validates and reports changes immediately.
+const formState = new Proxy(
+  {
+    name: '',
+    email: '',
+    age: 0
+  },
+  {
+    set(target, property, value, receiver) {
+      if (!Object.hasOwn(target, property)) {
+        throw new TypeError('Unknown form field: ' + String(property));
+      }
+
+      if (property === 'name' && (typeof value !== 'string' || value.trim() === '')) {
+        throw new TypeError('Name must be a non-empty string');
+      }
+
+      if (property === 'email' && typeof value !== 'string') {
+        throw new TypeError('Email must be a string');
+      }
+
+      if (property === 'age' && (!Number.isInteger(value) || value &lt; 0)) {
+        throw new RangeError('Age must be a non-negative integer');
+      }
+
+      const previousValue = Reflect.get(target, property, receiver);
+      const updated = Reflect.set(target, property, value, receiver);
+
+      if (updated && previousValue !== value) {
+        console.info(String(property) + ' changed:', previousValue, '->', value);
+      }
+
+      return updated;
+    }
+  }
+);
+
+// Each valid assignment is validated and logged at the point it occurs.
+formState.name = 'Ada Lovelace';
+formState.email = 'ada@example.com';
+formState.age = 36;
+
+// These assignments throw instead of storing invalid data:
+// formState.age = -1;
+// formState.unknown = 'value';`
         }
       ]
     },
@@ -10531,8 +10918,93 @@ The Proxy takes two parameters:
       title: "new FormData",
       note: [
         {
-          text1: ``,
-          code1: ``
+          interview: `<b>Interview: How does FormData work, and what should you know before using it for an upload?</b>
+<code>FormData</code> represents an ordered set of form field name/value pairs for submitting data as <code>multipart/form-data</code>. Construct it empty and populate it with <code>append</code>/<code>set</code>, or construct it from an HTML form to collect its successful controls. Values are strings or <code>Blob</code>/<code>File</code> objects; other values passed to <code>append</code> or <code>set</code> are converted to strings. Repeated names are valid: <code>append</code> adds another value, while <code>set</code> replaces existing values for that name. Use <code>getAll</code> when a field can occur multiple times.
+
+The constructor accepts an optional form and, where supported, an optional submitter button. Form-derived data includes only successful controls: they need a name, disabled controls and unchecked checkboxes/radio buttons are excluded, and the submitter's value is included only when that submitter is passed. For files, the form input must have a name and selected files become file values.
+
+When sending a FormData body with <code>fetch</code>, do not manually set the <code>Content-Type</code> header. The browser must add the multipart boundary that separates each part. Treat the server response explicitly, and validate field values, authorization, file size, and file content on the server; client-side checks are only for user experience. Use JSON for ordinary structured data without files when multipart encoding is not needed.`,
+          definition: `<b>FormData</b> is a browser API for building and reading a set of named form values, including strings and files, that can be submitted as a <code>multipart/form-data</code> request body. It can be populated manually or initialized from an HTML form.`,
+          text1: `<b>Constructor and payload model</b>
+<code>new FormData()</code> creates an empty payload.
+<code>new FormData(form)</code> creates a payload from the form's successful controls.
+<code>new FormData(form, submitter)</code> also includes the supplied submit button's name/value, when supported.
+
+FormData has no predefined application fields: the request's payload is the name/value pairs you add or collect from the form. Field names are strings. Values are strings or <code>Blob</code>/<code>File</code> objects; numbers, booleans, and other non-file values are converted to strings. Repeated names are supported, for example multiple <code>tags</code> or <code>attachments</code>.
+
+<b>Core methods and parameters</b>
+<code>append(name, value, filename?)</code> adds a value without removing existing values with that name. The optional filename applies when value is a Blob or File.
+<code>set(name, value, filename?)</code> adds or replaces all existing values for that name.
+<code>get(name)</code> returns the first value, or <code>null</code> when absent.
+<code>getAll(name)</code> returns every value for that name as an array.
+<code>has(name)</code> checks whether a name exists.
+<code>delete(name)</code> removes all values for that name.
+<code>entries()</code>, <code>keys()</code>, and <code>values()</code> provide iterators; FormData is also iterable as name/value entries.
+<code>forEach(callback, thisArg?)</code> calls the callback with <code>value, key, formData</code>.
+
+<b>Successful controls when initialized from a form</b>
+Controls need a <code>name</code> to be submitted. Disabled controls, unchecked checkboxes and radio buttons, and buttons that were not the submitter are generally omitted. Selected options and repeated controls contribute values under their names. File inputs contribute selected files. Add <code>multiple</code> to a file input to allow more than one file.
+
+<b>Sending and operational considerations</b>
+Pass the FormData object as <code>fetch</code>'s <code>body</code> or send it with <code>XMLHttpRequest</code>. Do not set <code>Content-Type: multipart/form-data</code> yourself: the browser must generate the boundary parameter. A field containing JSON is still a string part unless you explicitly append a Blob. Validate authorization, file size, file type/content, and business rules on the server; never trust a client-provided filename or MIME type.`,
+          code1: `async function uploadDocument({ customerId, tags, file, csrfToken }) {
+  if (typeof customerId !== 'string' || customerId.trim() === '') {
+    throw new TypeError('A customerId is required');
+  }
+  if (!Array.isArray(tags) || !tags.every(tag => typeof tag === 'string')) {
+    throw new TypeError('tags must be an array of strings');
+  }
+  if (!(file instanceof File)) {
+    throw new TypeError('A file is required');
+  }
+
+  const payload = new FormData();
+  payload.set('customerId', customerId);
+  payload.set('metadata', JSON.stringify({ source: 'admin-portal' }));
+  for (const tag of tags) {
+    payload.append('tags', tag);
+  }
+  payload.append('document', file, file.name);
+
+  const headers = {};
+  if (csrfToken) {
+    headers['X-CSRF-Token'] = csrfToken;
+  }
+
+  const response = await fetch('/api/documents', {
+    method: 'POST',
+    headers,
+    body: payload
+  });
+
+  if (!response.ok) {
+    throw new Error('Document upload failed with status ' + response.status);
+  }
+
+  return response.status === 204 ? null : response.json();
+}
+
+// Example call from a form submit handler:
+const form = document.querySelector('#document-form');
+if (!(form instanceof HTMLFormElement)) {
+  throw new TypeError('Document form was not found');
+}
+
+const fileInput = form.elements.namedItem('document');
+if (!(fileInput instanceof HTMLInputElement) || !fileInput.files?.[0]) {
+  throw new TypeError('Select a document to upload');
+}
+
+const formPayload = new FormData(form);
+// Inspect repeated values without flattening them:
+const selectedTags = formPayload.getAll('tags').map(String);
+
+await uploadDocument({
+  customerId: String(formPayload.get('customerId') ?? ''),
+  tags: selectedTags,
+  file: fileInput.files[0],
+  csrfToken: document.querySelector('meta[name="csrf-token"]')?.content
+});`
         }
       ]
     },

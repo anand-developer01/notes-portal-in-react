@@ -220,8 +220,349 @@ class HelloController {
       title: "Pagination",
       note: [
         {
-          text1: ``,
-          code1: ``
+          interview: `<b>Interview: How do you implement pagination for a Spring Data JPA REST endpoint?</b>
+Accept a <code>Pageable</code> at the controller boundary and pass it to the repository. <code>PageRequest</code> is zero-based: page 0 is the first page. Return a <code>Page</code> when clients need total elements/pages; this may require an additional count query. Use <code>Slice</code> when the client only needs to know whether another page exists. Enforce a maximum page size and a deterministic sort with a unique tie-breaker.
+
+For large tables, offset pagination becomes expensive because the database must skip many rows, and concurrent inserts can shift later pages. Consider keyset/seek pagination using an indexed, stable cursor for deep traversal. Never allow arbitrary client sort fields or unbounded page sizes without validation.`,
+          definition: `<b>Pagination</b> divides a large result set into bounded pages. Spring Data represents page requests with <code>Pageable</code> and results with <code>Page</code> or <code>Slice</code>, allowing APIs to limit database and response work.`,
+          text1: `<b>Request parameters</b>
+Spring MVC can bind query parameters such as <code>?page=0&amp;size=20&amp;sort=name,asc</code> to <code>Pageable</code>. Page indexes are zero-based. A default page size and sort can be declared with <code>@PageableDefault</code>; enforce an upper bound because clients should not request arbitrarily large pages.
+
+<b>Page vs Slice</b>
+<code>Page&lt;T&gt;</code> includes content and total-count metadata such as total elements and total pages; obtaining the total may require an extra count query. <code>Slice&lt;T&gt;</code> reports whether more data exists without requiring the full total. A custom response DTO can keep the API response shape stable instead of exposing framework-specific serialization.
+
+<b>Sorting and database behavior</b>
+Always use a stable, deterministic ordering, ideally with a unique key as a final sort field. Whitelist sortable fields rather than trusting arbitrary client input. Offset pagination works well for ordinary pages but can become expensive at large offsets and can shift under concurrent writes. For deep scans or high-write datasets, use keyset pagination with a cursor and an appropriate index.
+
+Keep count queries and fetch plans efficient. Avoid paginating a collection fetch join that causes the ORM to load an unbounded result and paginate in memory; use DTO projections, entity graphs for suitable to-one relationships, or a two-step query strategy.`,
+          code1: `// Imports and DTO/service types are omitted.
+@RestController
+@RequestMapping("/api/products")
+class ProductController {
+    private final ProductService service;
+
+    ProductController(ProductService service) {
+        this.service = service;
+    }
+
+    @GetMapping
+    Page&lt;ProductDto&gt; list(
+            @PageableDefault(size = 20, sort = "id",
+                    direction = Sort.Direction.ASC) Pageable pageable) {
+        int boundedSize = Math.min(pageable.getPageSize(), 100);
+        Pageable bounded = PageRequest.of(
+                pageable.getPageNumber(), boundedSize, pageable.getSort());
+        return service.findAll(bounded);
+    }
+}
+
+// Example request:
+// GET /api/products?page=0&amp;size=20&amp;sort=name,asc`
+        }
+      ]
+    },
+    {
+      id: 1,
+      title: "Bean",
+      note: [
+        {
+          interview: `<b>Interview: What is a Spring bean, and how should its lifecycle and dependencies be managed?</b>
+A Spring bean is an object created, configured, and managed by an IoC container such as the ApplicationContext. The container resolves dependencies and applies configured lifecycle behavior and framework features. A class can be discovered through component scanning with stereotypes such as <code>@Component</code>, <code>@Service</code>, <code>@Repository</code>, or <code>@Controller</code>; an <code>@Bean</code> method in a configuration class is useful for constructing third-party or explicitly configured objects.
+
+Constructor injection makes required dependencies explicit, supports immutability, and makes unit tests straightforward. Singleton is the default scope, but it means one instance per container, not a JVM-wide singleton. Therefore, singleton beans should generally be stateless or thread-safe. Prototype and web scopes have different lifecycle behavior; Spring does not automatically manage the complete destruction lifecycle of every prototype instance.
+
+I keep bean creation at clear configuration boundaries, use <code>@Qualifier</code> or <code>@Primary</code> when multiple beans implement the same contract, and avoid field injection and circular dependencies. Initialization and cleanup should use lifecycle callbacks only when necessary; external resources should have explicit ownership and shutdown behavior.`,
+          definition: `<b>Spring bean:</b> an object whose creation, dependency wiring, configuration, and lifecycle are managed by Spring's IoC container. Beans are registered through component scanning or configuration methods such as <code>@Bean</code>, then injected where needed.`,
+          text1: `<b>Bean registration</b>
+<code>@Component</code> marks a class for component scanning. Specialized stereotypes include <code>@Service</code> for application services, <code>@Repository</code> for persistence components, and <code>@Controller</code>/<code>@RestController</code> for web components. These annotations communicate role and may enable additional framework behavior.
+
+<code>@Configuration</code> classes declare beans with <code>@Bean</code> methods. This is the preferred approach for third-party classes, library clients, and explicit infrastructure configuration. The bean name defaults to the method name; Spring can inject by type, and <code>@Qualifier</code> can disambiguate multiple candidates.
+
+<b>Dependency injection and scope</b>
+Prefer constructor injection for required dependencies. It exposes the class's dependencies, permits final fields, and makes unit tests independent of the container. Use setter injection only when a dependency is genuinely optional or must be changed after construction. Avoid field injection because it hides dependencies and complicates isolated tests.
+
+Singleton is the default bean scope: one instance per Spring container. It is not a process-wide or cluster-wide singleton. Keep singleton beans stateless or make shared mutable state thread-safe. Prototype creates a new instance when requested; web applications can also use request, session, and application scopes. A prototype's destruction callbacks are not automatically managed in the same way as singleton beans.
+
+<b>Lifecycle and proxies</b>
+Spring constructs the bean, injects dependencies, runs initialization callbacks such as <code>@PostConstruct</code>, and later invokes applicable destruction callbacks such as <code>@PreDestroy</code> for managed singleton beans. Use lifecycle callbacks sparingly and close resources deterministically. Features such as transactions, caching, and method security may use proxies; self-invocation within the same object can bypass proxy advice.
+
+<b>Design guidance</b>
+Keep bean responsibilities cohesive and dependencies explicit. Use <code>@Primary</code> for a deliberate default and <code>@Qualifier</code> when a consumer requires a specific implementation. Avoid circular dependencies: they often indicate responsibilities that should be separated. Use profiles or conditional configuration for environment- or classpath-specific beans, not to hide essential runtime choices.`,
+          code1: `// Imports are omitted.
+@Configuration(proxyBeanMethods = false)
+class TimeConfiguration {
+    @Bean
+    Clock applicationClock() {
+        return Clock.systemUTC();
+    }
+}
+
+@Service
+class ReportService {
+    private final Clock clock;
+
+    // Constructor injection makes the dependency explicit and testable.
+    ReportService(Clock clock) {
+        this.clock = clock;
+    }
+
+    Instant generatedAt() {
+        return clock.instant();
+    }
+}`
+        }
+      ]
+    },
+    {
+      id: 1,
+      title: "Spring Security",
+      note: [
+        {
+          interview: `<b>Interview: How does Spring Security secure a Spring Boot application?</b>
+Spring Security processes requests through an ordered filter chain before they reach Spring MVC. Authentication establishes the caller's identity; authorization decides what that authenticated principal may access. A <code>SecurityFilterChain</code> bean defines the application's request rules and authentication mechanisms. Method security can enforce authorization close to service operations, while URL rules provide a broad request boundary.
+
+Use least privilege, encode passwords with a suitable adaptive <code>PasswordEncoder</code>, and choose session-based or token-based authentication based on the client and threat model. Browser sessions normally require CSRF protection. A stateless API authenticated exclusively by bearer tokens can use a different CSRF configuration, but disabling CSRF is not a generic REST fix, especially if cookies authenticate requests. CORS controls which browser origins may call an API; it is not authentication or authorization.
+
+For OAuth 2.0/JWT APIs, prefer Spring Security's OAuth2 Resource Server support to validate issuer, signature, audience, and token claims rather than writing a custom JWT filter. Keep secrets outside source control, return safe error responses, and test both allowed and denied access. Security configuration is not complete until authorization rules and CSRF/CORS behavior are verified for the actual authentication mechanism.`,
+          definition: `<b>Spring Security</b> is the Spring framework for authentication, authorization, and protection against common web threats. In Spring Boot, a <code>SecurityFilterChain</code> configures request security, while authentication providers and method security implement identity and access rules.`,
+          text1: `<b>Core responsibilities</b>
+<b>Authentication:</b> verify an identity, for example through a server-managed session, HTTP Basic for constrained internal uses, or an OAuth 2.0/OIDC token.
+<b>Authorization:</b> apply least-privilege rules to requests and methods, using authorities, roles, and domain-level checks as appropriate.
+<b>Request protection:</b> protect browser sessions against CSRF, configure CORS narrowly, handle security headers, and rate-limit sensitive operations at an appropriate layer.
+
+<b>Modern configuration</b>
+Define a <code>SecurityFilterChain</code> bean rather than extending the removed <code>WebSecurityConfigurerAdapter</code> pattern. Passwords must be stored as adaptive hashes, never reversible encryption or plaintext. <code>@EnableMethodSecurity</code> enables method-level checks such as <code>@PreAuthorize</code>; do not rely only on hiding UI controls.
+
+For a browser application using sessions, retain CSRF protection for state-changing requests. For an API using bearer tokens in the Authorization header and no ambient cookie credentials, configure stateless resource-server authentication and make a deliberate CSRF decision. Do not treat CORS, JWT decoding alone, or client-side checks as access control. Validate token issuer, signature, audience, expiry, and required claims.
+
+<b>Operational checklist</b>
+Define public routes explicitly and require authentication by default. Keep authorization checks close to sensitive operations. Do not log passwords, tokens, or session identifiers. Externalize signing keys and client secrets. Test anonymous access, authenticated access, forbidden roles, invalid/expired tokens, CSRF behavior, and CORS preflight behavior. Review defaults when a custom filter chain is introduced because it replaces Boot's default web security configuration.`,
+          code1: `// Imports are omitted. This example uses browser form login and keeps CSRF enabled.
+@Configuration
+@EnableMethodSecurity
+class SecurityConfiguration {
+    @Bean
+    SecurityFilterChain applicationSecurity(HttpSecurity http)
+            throws Exception {
+        return http
+                .authorizeHttpRequests(authorize -> authorize
+                        .requestMatchers("/public/**").permitAll()
+                        .requestMatchers("/admin/**").hasRole("ADMIN")
+                        .anyRequest().authenticated())
+                .formLogin(Customizer.withDefaults())
+                .build();
+    }
+
+    @Bean
+    PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
+}
+
+// For a bearer-token API, configure oauth2ResourceServer(jwt -> ...)
+// and validate issuer/audience using trusted configuration.
+// Make CSRF configuration match the actual authentication mechanism.`
+        }
+      ]
+    },
+    {
+      id: 1,
+      title: "Testing in Spring Boot",
+      note: [
+        {
+          interview: `<b>Interview: How do you choose the right Spring Boot test?</b>
+Use a plain unit test for business logic and mock only true external collaborators. Use a test slice such as <code>@WebMvcTest</code> to verify MVC routing, serialization, validation, and security with a focused application context; use <code>@DataJpaTest</code> for repository mappings and queries. Use <code>@SpringBootTest</code> when the integration between the full application context and its infrastructure is part of the behavior being tested.
+
+A passing context-load test is useful but does not prove that the API contract, SQL behavior, or security rules are correct. Prefer realistic database integration tests with Testcontainers when production database semantics matter. Keep tests deterministic, isolate external systems, assert observable outcomes, and avoid mocking every layer of an integration test. Test important failure cases as well as success paths.`,
+          definition: `<b>Spring Boot testing</b> combines JUnit and test support with focused test slices and full application integration tests, allowing each test to load only the framework components needed to verify a behavior.`,
+          text1: `<b>Test levels</b>
+<b>Unit tests:</b> test a service or domain object without starting Spring. Use JUnit and Mockito for external dependencies; keep core business rules testable as ordinary Java.
+<b>Web slice:</b> <code>@WebMvcTest</code> loads MVC components for controller behavior, request validation, serialization, and security integration. Mock the controller's service boundary, not the web framework itself.
+<b>Persistence slice:</b> <code>@DataJpaTest</code> focuses on repositories and entity mappings. An embedded database can differ from production SQL behavior; use Testcontainers with the production database engine for query, migration, and constraint confidence.
+<b>Integration test:</b> <code>@SpringBootTest</code> loads the application context. Choose a mock web environment for service wiring or a random port for HTTP-level tests.
+
+<b>Good test practices</b>
+Name tests by behavior, arrange only necessary state, and assert outcomes rather than private implementation details. Test invalid input, authorization failures, transaction boundaries, and external-service errors. Use deterministic clocks and data; clean up shared state. Keep test profiles and test credentials separate from production configuration. Avoid brittle tests that depend on ordering or live external services.
+
+In Spring Framework 6.2+/Spring Boot 3.4+, <code>@MockitoBean</code> is the modern bean-override annotation; older versions commonly use <code>@MockBean</code>. Match test APIs to the project's managed dependency versions.`,
+          code1: `// Imports and ProductController/ProductService types are omitted.
+@WebMvcTest(ProductController.class)
+class ProductControllerTest {
+    @Autowired
+    MockMvc mockMvc;
+
+    @MockitoBean
+    ProductService productService;
+
+    @Test
+    void getProductReturnsTheResponseDto() throws Exception {
+        given(productService.findById(42L))
+                .willReturn(new ProductDto(42L, "Keyboard"));
+
+        mockMvc.perform(get("/api/products/42"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Keyboard"));
+    }
+}
+
+// Use @DataJpaTest for repository-focused tests and
+// @SpringBootTest for full-context or end-to-end integration tests.`
+        }
+      ]
+    },
+    {
+      id: 1,
+      title: "Actuator and Monitoring",
+      note: [
+        {
+          interview: `<b>Interview: What does Spring Boot Actuator provide, and how do you expose it safely?</b>
+Actuator provides operational endpoints and integrations for inspecting application health, configuration, metrics, and other runtime information. It is not a complete monitoring system by itself: Micrometer instruments application and JVM metrics, and a metrics backend such as Prometheus stores and queries them. Tracing and structured logs provide complementary diagnostic context.
+
+Expose only the endpoints required by an operations plan, protect sensitive endpoints with authentication and network policy, and avoid publishing environment, configuration, heap, or shutdown information to the public internet. Health, liveness, and readiness have different meanings. Liveness should indicate whether the process can continue; readiness indicates whether it should receive traffic. Avoid making a temporary downstream outage fail liveness and trigger restart loops.
+
+Monitor latency, request rate, error rate, saturation, JVM health, and key business signals. Use bounded metric tags: user IDs, request IDs, and arbitrary URLs create high cardinality and can overwhelm the metrics system. Verify that probes and metrics behave correctly in the actual deployment environment.`,
+          definition: `<b>Spring Boot Actuator</b> adds production-oriented management endpoints and Micrometer integrations for application health and observability. It exposes operational data that can feed monitoring systems, but endpoints must be deliberately enabled, secured, and configured.`,
+          text1: `<b>Actuator endpoints</b>
+Add the Actuator starter to expose management capabilities such as <code>/actuator/health</code>, <code>/actuator/info</code>, and metrics endpoints. Endpoints are not all exposed over HTTP by default. Configure a minimal allowlist, apply authentication/network restrictions, and avoid exposing sensitive environment, configuration, heap, or shutdown endpoints publicly.
+
+<b>Health probes</b>
+Readiness answers whether an instance should receive traffic. Liveness answers whether the process should be restarted. Keep liveness checks independent of transient external services where possible; otherwise a downstream outage can cause every instance to restart. Configure health groups and deployment probes intentionally.
+
+<b>Observability layers</b>
+<b>Metrics:</b> Micrometer instruments application, JVM, and custom measurements; a registry exports them to systems such as Prometheus.
+<b>Logs:</b> use structured, correlated logs and redact credentials and personal data.
+<b>Tracing:</b> propagate trace context across service boundaries to diagnose latency and failures in distributed requests.
+
+Measure request rate, error rate, latency percentiles, saturation, cache/database behavior, and business-specific outcomes. Use bounded tag values; never use user IDs, request IDs, or arbitrary query strings as metric labels. Configure management ports, access rules, retention, alert thresholds, and dashboards as part of deployment rather than relying on default exposure.`,
+          code1: `# Add the Actuator and Prometheus registry dependencies.
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: when-authorized
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    name: orders-service
+    version: 1.0.0
+
+# Protect management endpoints with Spring Security and/or
+# network policy. Do not expose sensitive endpoints publicly.`
+        }
+      ]
+    },
+    {
+      id: 1,
+      title: "Spring Boot Deployment",
+      note: [
+        {
+          interview: `<b>Interview: What should be considered when deploying a Spring Boot service?</b>
+Build a versioned, reproducible artifact in CI, run unit and integration tests, and deploy the same artifact through environments. Externalize environment-specific configuration and inject secrets through a secret manager or platform mechanism rather than packaging them in the JAR or image. Use a non-root container user, a supported JRE, resource limits, and controlled startup/shutdown behavior.
+
+A production deployment also needs health/readiness probes, logs and metrics, database migration planning, rollback strategy, and compatibility between application and schema versions. Prefer backward-compatible, expand-and-contract migrations for rolling deployments. Validate the final image and configuration in a staging environment; a successful local startup does not prove that production networking, secrets, permissions, or resource limits are correct.`,
+          definition: `<b>Spring Boot deployment</b> packages and runs a Spring application as a reproducible artifact—commonly an executable JAR or container image—using external configuration, managed secrets, health checks, resource limits, and an operational rollout/rollback strategy.`,
+          text1: `<b>Build and release</b>
+Use the Maven or Gradle wrapper to build a versioned executable JAR. Run tests and security/dependency checks in CI. Promote the same artifact through environments rather than rebuilding with different source; supply environment-specific settings externally.
+
+<b>Configuration and operations</b>
+Inject configuration through environment variables, mounted configuration, or a managed configuration/secret service. Do not commit credentials. Set JVM/container memory with awareness of the container limit, configure graceful shutdown, and expose readiness/liveness checks for the orchestrator. Define database migration ordering and rollback/forward-fix procedures.
+
+<b>Container guidance</b>
+Use a maintained minimal JRE image, run as a non-root user, copy only the built artifact, and pin or regularly update base images. Add CPU/memory limits, network policy, image scanning, and a deployment health check in the platform configuration. Keep secrets out of Docker build arguments and image layers.
+
+<b>Deployment strategies</b>
+Rolling deployments require old and new application versions to tolerate the database schema during rollout. Blue/green and canary releases reduce exposure but still need health gates and rollback. Ensure logs, metrics, traces, and alerts are available before routing production traffic.`,
+          code1: `# Dockerfile for an executable Spring Boot JAR.
+FROM eclipse-temurin:17-jre-jammy
+WORKDIR /app
+
+RUN groupadd --system app && useradd --system --gid app app
+COPY --chown=app:app target/*.jar /app/app.jar
+
+USER app
+EXPOSE 8080
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75.0", "-jar", "/app/app.jar"]
+
+# Build and run:
+# ./mvnw clean verify
+# docker build -t orders-service:1.0.0 .
+# docker run --rm -p 8080:8080 --env-file runtime.env orders-service:1.0.0
+#
+# Keep runtime.env out of source control; use a secret manager in production.`
+        }
+      ]
+    },
+    {
+      id: 1,
+      title: "Microservices with Spring Boot",
+      note: [
+        {
+          interview: `<b>Interview: When should a team use microservices, and what changes when it does?</b>
+Microservices are independently deployable services organized around business capabilities and explicit contracts. They can support independent scaling and team ownership, but add network failure, data consistency, deployment, security, and observability complexity. Splitting a monolith without clear boundaries often creates a distributed monolith with the same coupling plus network latency.
+
+Each service should own its data and expose behavior through a versioned API or asynchronous events. Calls across the network need timeouts, bounded retries with backoff, idempotency for retried operations, and suitable resilience controls such as circuit breakers and bulkheads. Avoid distributed database transactions; use explicit workflows such as sagas and transactional outbox patterns when a business operation spans services.
+
+Spring Boot supplies application building blocks; capabilities such as service discovery, gateways, and centralized configuration are generally provided by Spring Cloud or the deployment platform and must use a release train compatible with the Spring Boot version. Start with a modular monolith unless independent deployment, scaling, or ownership justifies the operational cost.`,
+          definition: `<b>Microservices architecture</b> structures a system as independently deployable services aligned to business capabilities, communicating through explicit network or messaging contracts and owning their data. Spring Boot helps build each service; it does not by itself provide service discovery, distributed transactions, or resilience.`,
+          text1: `<b>Design boundaries first</b>
+Split by cohesive business capability and data ownership, not by technical layer. A service should own its persistence model and expose contracts rather than allow other services to read its tables directly. Keep APIs versioned and backward-compatible during rolling deployments.
+
+<b>Communication</b>
+Use synchronous HTTP when an immediate response is required and asynchronous messaging when temporal decoupling, buffering, or event-driven workflows are valuable. Treat every network call as fallible: set connection and response timeouts, limit concurrency, and use bounded retries with exponential backoff and jitter only for retry-safe operations. Use idempotency keys for commands that may be repeated.
+
+<b>Data consistency</b>
+Each service owns its database or schema boundary. Cross-service workflows are generally eventually consistent; use a saga/process manager for coordination and the transactional outbox pattern to reliably publish events after local database commits. Design compensating actions and duplicate-message handling. Avoid distributed ACID transactions across services.
+
+<b>Spring ecosystem</b>
+Spring Boot builds the service applications. Spring Cloud can provide compatible integrations for discovery, gateway routing, and centralized configuration; use a Spring Cloud release train compatible with the selected Boot version. A platform such as Kubernetes may instead provide discovery and configuration primitives. A gateway handles edge routing and cross-cutting policies, not all domain logic.
+
+<b>Production requirements</b>
+Apply authentication and authorization between services, manage credentials/identity securely, and propagate trace context. Instrument service-level latency, errors, saturation, and business outcomes. Establish contract and integration tests, rollout compatibility, independent deployment pipelines, and operational ownership. Prefer a modular monolith when the team or domain does not yet need independent service deployment.`,
+          code1: `// Spring Boot 3.2+ example using RestClient.
+// The base URL is externalized; service discovery can supply its value.
+@Configuration
+class InventoryClientConfiguration {
+    @Bean
+    RestClient inventoryClient(
+            RestClient.Builder builder,
+            @Value("\${clients.inventory.base-url}") String baseUrl) {
+        return builder
+                .baseUrl(baseUrl)
+                .build();
+    }
+}
+
+@Service
+class InventoryGateway {
+    private final RestClient inventoryClient;
+
+    InventoryGateway(RestClient inventoryClient) {
+        this.inventoryClient = inventoryClient;
+    }
+
+    InventoryResponse findBySku(String sku) {
+        return inventoryClient.get()
+                .uri("/api/inventory/{sku}", sku)
+                .retrieve()
+                .body(InventoryResponse.class);
+    }
+}
+
+# application.yml (externalize this per environment):
+clients:
+  inventory:
+    base-url: http://inventory-service
+
+# Configure client timeouts, error mapping, and resilience separately.
+# Do not retry non-idempotent operations without an idempotency design.`
         }
       ]
     },
@@ -335,7 +676,7 @@ public class UserDAO {
         }
       ]
     },
-      {
+    {
       id: 1,
       title: "Lombok",
       note: [
@@ -531,7 +872,7 @@ Deleting a customer may delete all orders → not always desired.
         }
       ]
     },
-        {
+    {
       id: 1,
       title: "MapStruct",
       note: [
@@ -778,7 +1119,7 @@ public interface CarRepository extends JpaRepository<Car, Long> {
         }
       ]
     },
-        {
+    {
       id: 1,
       title: "getters & setters",
       note: [
@@ -788,7 +1129,7 @@ public interface CarRepository extends JpaRepository<Car, Long> {
         }
       ]
     },
-        {
+    {
       id: 1,
       title: "@ keywords (annotations) in Spring Boot",
       note: [
@@ -1067,6 +1408,226 @@ public class Profile {
         }
       ]
     },
+
+    {
+      id: 1,
+      title: "Spring Boot Caching",
+      note: [
+        {
+          interview: `<b>Interview: How do you add application caching to a Spring Boot service?</b>
+Spring's cache abstraction separates cache policy from the provider. With <code>@EnableCaching</code>, <code>@Cacheable</code> checks a named cache before running a method: a hit returns the cached value; a miss runs the method and stores its result. <code>@CachePut</code> always runs the method and then updates the cache, while <code>@CacheEvict</code> removes stale entries. A provider such as Caffeine offers an in-process cache; Redis can share entries across application instances.
+
+The hard parts are key design and invalidation. Keys must include every input that changes the result, including tenant or authorization scope where applicable. Update or evict after a successful database write, coordinate with transaction commit when consistency requires it, and cover every write path. Bound cache size and lifetime, measure hit/miss rates, and plan for cache outages and stampedes. Cache-aside improves repeated reads; it does not make the cache the source of truth.`,
+          definition: `<b>Spring Boot caching</b> uses Spring's cache abstraction and a cache provider to store method results under keys, allowing repeated calls to avoid recomputing or re-reading unchanged data until it is updated, evicted, or expires.`,
+          text1: `<b>Cache annotations</b>
+<code>@Cacheable</code> checks the cache before invoking a method; on a miss, the result is stored.
+<code>@CachePut</code> always invokes the method and stores its returned value.
+<code>@CacheEvict</code> removes one entry or, with <code>allEntries = true</code>, clears a cache.
+<code>@Caching</code> groups multiple cache operations on a method.
+
+<b>Provider and policy</b>
+Add Spring's cache starter and one provider. Caffeine is a fast local cache, but each application instance has independent entries. Redis is shared across instances but adds network, serialization, availability, and operational concerns. Configure explicit cache names, maximum size, and expiration. TTL limits stale-entry age but does not replace correct invalidation.
+
+<b>Production correctness</b>
+Use stable keys containing every result-affecting input; prevent data from crossing tenant or user boundaries. Invalidate or update entries after successful writes and account for all paths that can modify the underlying data. For strict consistency, coordinate cache changes with transaction commit. Beware Spring proxy behavior: self-invocation within the same bean may bypass cache advice. Monitor hits, misses, evictions, latency, errors, and memory, and handle cache outages deliberately.`,
+          code1: `// Imports and Product/Repository types are omitted.
+@Configuration
+@EnableCaching
+class CacheConfiguration {
+    @Bean
+    CacheManager cacheManager() {
+        CaffeineCacheManager manager =
+                new CaffeineCacheManager("products");
+        manager.setCaffeine(Caffeine.newBuilder()
+                .maximumSize(10_000)
+                .expireAfterWrite(Duration.ofMinutes(5)));
+        return manager;
+    }
+}
+
+@Service
+class ProductService {
+    private final ProductRepository repository;
+
+    ProductService(ProductRepository repository) {
+        this.repository = repository;
+    }
+
+    @Cacheable(cacheNames = "products", key = "#p0")
+    public Product findById(Long id) {
+        return repository.findById(id)
+                .orElseThrow(() ->
+                        new NoSuchElementException("Product not found: " + id));
+    }
+
+    @CachePut(cacheNames = "products", key = "#p0")
+    public Product update(Long id, UpdateProduct request) {
+        Product product = repository.findById(id)
+                .orElseThrow(() ->
+                        new NoSuchElementException("Product not found: " + id));
+        product.update(request);
+        return repository.save(product);
+    }
+
+    @CacheEvict(cacheNames = "products", key = "#p0")
+    public void deleteById(Long id) {
+        repository.deleteById(id);
+    }
+}`
+        }
+      ]
+    },
+    {
+      id: 1,
+      title: "Asynchronous Processing with @Async",
+      note: [
+        {
+          interview: `<b>Interview: What does <code>@Async</code> do, and how do you use it safely?</b>
+<code>@Async</code> asks Spring to invoke a method through an asynchronous interceptor and a configured task executor. The caller does not wait for the method's work to finish when the method is invoked through the Spring proxy. Return <code>CompletableFuture</code> when the caller needs completion or failure, or use <code>void</code> only when the outcome is handled through a configured uncaught-exception handler or another reliable mechanism.
+
+Use a bounded executor with an intentional thread count, queue capacity, thread naming, and rejection policy. Unbounded queues or uncontrolled thread creation can turn overload into memory exhaustion. Do not assume request transactions, security context, MDC, or ThreadLocal state automatically propagates to a worker thread. Self-invocation and non-proxied calls do not trigger <code>@Async</code>; long-running or durable work may be better placed on a message queue.`,
+          definition: `<b>Spring asynchronous processing</b> runs eligible method calls on a configured task executor rather than on the caller's thread. In Spring Boot, <code>@EnableAsync</code> enables this behavior and <code>@Async</code> marks methods to dispatch asynchronously through Spring's proxy mechanism.`,
+          text1: `<b>When to use it</b>
+Use asynchronous execution for independent, non-blocking work that should not hold the request thread, such as sending a notification after a response or coordinating independent operations. It does not make CPU-bound work faster by itself. For durable jobs, retry guarantees, or work that must survive process restarts, use a message broker or job system rather than an in-memory executor.
+
+<b>Executor configuration</b>
+Configure a named <code>ThreadPoolTaskExecutor</code> with bounded core/max threads and queue capacity. Choose a rejection policy and shutdown behavior intentionally. Monitor active threads, queue depth, task duration, failures, and rejected submissions. Avoid blocking waits on work submitted to the same saturated executor.
+
+<b>Return values and context</b>
+Use <code>CompletableFuture&lt;T&gt;</code> to compose results and propagate exceptions to callers. Exceptions from <code>void</code> async methods need an <code>AsyncUncaughtExceptionHandler</code>. Transactions are thread-bound and do not automatically move to the worker thread; start a transaction within the asynchronous method if needed. Explicitly propagate trace/security context only with appropriate, supported mechanisms.
+
+<code>@Async</code> is proxy-based: the call must enter through a Spring-managed bean proxy. A method calling another <code>@Async</code> method on <code>this</code> normally executes synchronously.`,
+          code1: `// Imports are omitted. Use a bounded executor for back-pressure.
+@Configuration
+@EnableAsync
+class AsyncConfiguration {
+    @Bean("notificationExecutor")
+    Executor notificationExecutor() {
+        ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
+        executor.setCorePoolSize(4);
+        executor.setMaxPoolSize(8);
+        executor.setQueueCapacity(200);
+        executor.setThreadNamePrefix("notification-");
+        executor.initialize();
+        return executor;
+    }
+}
+
+@Service
+class NotificationService {
+    @Async("notificationExecutor")
+    public CompletableFuture&lt;SendResult&gt; sendAsync(Notification notification) {
+        SendResult result = sendToProvider(notification);
+        return CompletableFuture.completedFuture(result);
+    }
+
+    private SendResult sendToProvider(Notification notification) {
+        // Call the provider and map its response here.
+        return SendResult.accepted();
+    }
+}`
+        }
+      ]
+    },
+    {
+      id: 1,
+      title: "Scheduling Tasks with @Scheduled",
+      note: [
+        {
+          interview: `<b>Interview: How does Spring scheduling work in a multi-instance deployment?</b>
+<code>@EnableScheduling</code> enables discovery of <code>@Scheduled</code> methods in Spring-managed beans. A fixed delay is measured from the completion of one invocation to the next start; a fixed rate is measured between scheduled start times; cron expresses calendar-based schedules and should specify a time zone when business time matters.
+
+The scheduler is local to each application process. If three replicas run the same scheduled bean, each replica normally runs the job. For a job that must run once across a cluster, use a distributed lock, a dedicated scheduler, or a job platform such as Quartz with a shared store. Make jobs idempotent, handle failures, and monitor missed or overlong executions. Do not put long blocking work on a small scheduler thread pool.`,
+          definition: `<b>Spring task scheduling</b> runs methods on a configured scheduler according to fixed-delay, fixed-rate, or cron rules. It is process-local by default; cluster-wide single execution requires coordination beyond <code>@Scheduled</code>.`,
+          text1: `<b>Enable and configure scheduling</b>
+Use <code>@EnableScheduling</code> on a configuration class and place <code>@Scheduled</code> on a method of a Spring-managed bean. Scheduling parameters can be externalized in application configuration. Specify a zone for cron schedules when the business calendar is not UTC. Use a dedicated scheduler pool when jobs can block or run concurrently.
+
+<b>Timing semantics</b>
+<code>fixedDelay</code> waits the configured interval after an invocation finishes. <code>fixedRate</code> targets a cadence between start times; if work runs longer than the interval, actual execution depends on the scheduler pool and configuration. <code>cron</code> runs according to a calendar expression and zone.
+
+<b>Reliability and scaling</b>
+Scheduled tasks run independently in each application instance. Use a distributed lock or centralized job scheduler when only one cluster instance should execute a task. Make jobs idempotent, persist progress for long-running work, define retry and failure reporting, and guard against overlapping executions where appropriate. Ensure shutdown and deployment behavior does not silently lose important work.`,
+          code1: `// Imports are omitted.
+@Configuration
+@EnableScheduling
+class SchedulingConfiguration {
+}
+
+@Component
+class ExpiredSessionCleanup {
+    @Scheduled(
+        cron = "\${jobs.session-cleanup.cron:0 0 * * * *}",
+        zone = "UTC"
+    )
+    public void removeExpiredSessions() {
+        // Delete expired sessions in bounded batches.
+        // This method runs on every application replica unless coordinated.
+    }
+}
+
+// application.yml
+jobs:
+  session-cleanup:
+    cron: "0 0 * * * *"`
+        }
+      ]
+    },
+    {
+      id: 1,
+      title: "WebSockets with Spring Boot",
+      note: [
+        {
+          interview: `<b>Interview: When would you use WebSockets, and what is required for production?</b>
+WebSockets establish a long-lived, bidirectional connection after an HTTP handshake. They suit interactive features such as collaborative updates, live dashboards, or chat where both client and server need to exchange messages. For one-way server-to-client updates, Server-Sent Events may be simpler; ordinary request/response workflows should generally remain REST.
+
+Spring supports raw WebSocket handlers and STOMP messaging. STOMP adds destinations, subscriptions, and message routing; Spring's simple broker is suitable for development or a single-instance deployment, while multi-instance production often needs a broker relay or another shared pub/sub design. Secure the handshake, validate origin policy, authenticate connections, authorize destinations and messages, and limit message size and connection counts. Plan heartbeats, reconnect behavior, delivery semantics, backpressure, and observability. A WebSocket connection is not automatically authorized merely because its HTTP handshake succeeded.`,
+          definition: `<b>WebSocket</b> is a protocol providing a persistent, bidirectional communication channel between a client and server. Spring Boot can configure WebSocket endpoints and optionally STOMP messaging for destination-based routing and subscriptions.`,
+          text1: `<b>Choose the communication model</b>
+Use REST for request/response operations, WebSockets for bidirectional real-time interaction, and Server-Sent Events for simpler one-way server-to-client streams. STOMP over WebSocket provides destinations and subscriptions; raw WebSocket handlers offer lower-level message control.
+
+<b>Spring STOMP components</b>
+<code>@EnableWebSocketMessageBroker</code> enables broker-backed messaging configuration. Configure an endpoint for the handshake, an application destination prefix for messages handled by application code, and broker destinations for subscriptions. <code>@MessageMapping</code> handles client messages; <code>SimpMessagingTemplate</code> can publish server-originated messages.
+
+<b>Production requirements</b>
+Restrict allowed origins; authenticate the handshake and authorize each destination/message. Do not use wildcard origins with credentialed sessions. Set message-size and connection limits, heartbeat and timeout policy, and client reconnect/backoff behavior. Handle disconnect cleanup and duplicate messages. The simple in-memory broker is not shared across replicas; use a broker relay or another shared messaging layer for clustered delivery. For high fan-out or durable delivery, evaluate a dedicated message broker rather than assuming WebSocket itself provides persistence or exactly-once delivery.`,
+          code1: `// Imports are omitted. Configure exact trusted browser origins.
+@Configuration
+@EnableWebSocketMessageBroker
+class WebSocketConfiguration implements WebSocketMessageBrokerConfigurer {
+    @Override
+    public void configureMessageBroker(MessageBrokerRegistry registry) {
+        registry.enableSimpleBroker("/topic", "/queue");
+        registry.setApplicationDestinationPrefixes("/app");
+        registry.setUserDestinationPrefix("/user");
+    }
+
+    @Override
+    public void registerStompEndpoints(StompEndpointRegistry registry) {
+        registry.addEndpoint("/ws")
+                .setAllowedOrigins("https://app.example.com");
+    }
+}
+
+@Controller
+class OrderUpdates {
+    private final SimpMessagingTemplate messaging;
+
+    OrderUpdates(SimpMessagingTemplate messaging) {
+        this.messaging = messaging;
+    }
+
+    void publish(OrderUpdate update) {
+        messaging.convertAndSend(
+                "/topic/orders/" + update.orderId(),
+                update
+        );
+    }
+}
+
+// The simple broker is in-memory; use a shared broker for clustered delivery.`
+        }
+      ]
+    },
     {
       id: 1,
       title: "application.properties",
@@ -1111,6 +1672,320 @@ spring.liquibase.change-log=classpath:db/changelog/db.changelog-master.xml
 
 
           `
+        }
+      ]
+    },
+
+    {
+      id: 1,
+      title: "REST API Validation",
+      note: [
+        {
+          interview: `<b>Interview: Where should request validation happen in a Spring REST API?</b>
+Validate external input at the API boundary with Jakarta Bean Validation and a request DTO. Use constraints such as <code>@NotBlank</code>, <code>@Email</code>, <code>@Positive</code>, and <code>@Size</code>, and trigger them with <code>@Valid</code>. Use <code>@Validated</code> for method-level validation where appropriate. Return a clear client error for invalid input, but do not expose stack traces or internal details.
+
+Boundary validation does not replace domain invariants. Rules that must hold regardless of how a use case is invoked belong in the domain/service layer as well. Validate cross-field and state-dependent rules explicitly, and test both the API response and that invalid input never reaches persistence.`,
+          definition: `<b>Request validation</b> checks client-supplied values against declared constraints before a controller passes them into application logic. Spring Boot integrates Jakarta Bean Validation with Spring MVC through <code>@Valid</code> and validation annotations on DTOs.`,
+          text1: `<b>Validation flow</b>
+Define constraints on request DTO fields or record components, then annotate a request body parameter with <code>@Valid</code>. Invalid body constraints normally raise <code>MethodArgumentNotValidException</code>. For constrained query/path parameters, use method validation with <code>@Validated</code>; handle the resulting constraint violations consistently.
+
+Return a stable 400 response with safe field-level messages. Do not bind request JSON directly to persistence entities: DTOs limit writable fields and reduce over-posting risk. Treat client validation as usability support only; the server must enforce all security and business rules. Validate file size/content and authorization independently.`,
+          code1: `// Imports and service types are omitted.
+public record CreateProductRequest(
+        @NotBlank @Size(max = 120) String name,
+        @NotNull @Positive BigDecimal price) {
+}
+
+@RestController
+@RequestMapping("/api/products")
+class ProductController {
+    private final ProductService service;
+
+    ProductController(ProductService service) {
+        this.service = service;
+    }
+
+    @PostMapping
+    ResponseEntity&lt;ProductResponse&gt; create(
+            @Valid @RequestBody CreateProductRequest request,
+            UriComponentsBuilder uriBuilder) {
+        ProductResponse created = service.create(request);
+        URI location = uriBuilder.path("/api/products/{id}")
+                .buildAndExpand(created.id())
+                .toUri();
+        return ResponseEntity.created(location).body(created);
+    }
+}`
+        }
+      ]
+    },
+    {
+      id: 1,
+      title: "REST API Exception Responses",
+      note: [
+        {
+          interview: `<b>Interview: How do you handle REST errors consistently in Spring Boot?</b>
+Use centralized <code>@RestControllerAdvice</code> to translate known application exceptions into stable HTTP status codes and a consistent response shape. In Spring Framework 6, <code>ProblemDetail</code> supports the standard problem-details format. Map expected failures such as not found, invalid input, and conflicts deliberately; allow unexpected failures to produce a generic 500 response while logging diagnostic details with a correlation/trace ID.
+
+Do not return stack traces, SQL messages, secrets, or internal exception text to clients. Keep error contracts versioned and test both status and response body. Handle validation failures separately so clients can identify invalid fields without exposing sensitive data.`,
+          definition: `<b>REST exception handling</b> maps application and validation failures to deliberate HTTP status codes and stable, safe response bodies. Spring's <code>@RestControllerAdvice</code> centralizes this mapping across controllers.`,
+          text1: `<b>Recommended mapping</b>
+Invalid request syntax or validation failure → 400 Bad Request.
+Unauthenticated request → 401 Unauthorized; authenticated but forbidden → 403 Forbidden.
+Missing resource → 404 Not Found.
+State or version conflict → 409 Conflict.
+Unexpected server failure → 500 Internal Server Error with no implementation details exposed.
+
+Use domain-specific exceptions or an explicit error mapping rather than mapping every exception to 400. Include a safe title/detail, status, and optional field-error list. Log unexpected failures server-side with a trace identifier; avoid logging credentials or full sensitive request bodies.`,
+          code1: `// Spring Framework 6+; imports and exception types are omitted.
+@RestControllerAdvice
+class ApiExceptionHandler {
+    @ExceptionHandler(ProductNotFoundException.class)
+    ProblemDetail handleNotFound(ProductNotFoundException exception) {
+        ProblemDetail problem =
+                ProblemDetail.forStatus(HttpStatus.NOT_FOUND);
+        problem.setTitle("Product not found");
+        problem.setDetail("No product exists for the requested identifier.");
+        return problem;
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    ResponseEntity&lt;ProblemDetail&gt; handleValidation(
+            MethodArgumentNotValidException exception) {
+        List&lt;String&gt; errors = exception.getBindingResult()
+                .getFieldErrors()
+                .stream()
+                .map(error -> error.getField() + ": "
+                        + error.getDefaultMessage())
+                .toList();
+
+        ProblemDetail problem =
+                ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);
+        problem.setTitle("Request validation failed");
+        problem.setProperty("errors", errors);
+        return ResponseEntity.badRequest().body(problem);
+    }
+}`
+        }
+      ]
+    },
+    {
+      id: 1,
+      title: "REST HTTP Semantics",
+      note: [
+        {
+          interview: `<b>Interview: How do HTTP semantics guide a Spring REST API?</b>
+Use methods according to their defined intent: GET retrieves a representation and is safe; PUT replaces a resource representation and is idempotent; PATCH applies a partial change and is not inherently idempotent; POST creates a subordinate resource or performs an operation and is not inherently idempotent; DELETE requests removal and is idempotent in intended effect. Idempotency matters for clients and intermediaries that retry requests.
+
+Return meaningful status codes and headers: 200 for a successful representation, 201 with a <code>Location</code> header for creation, 202 when work is accepted but not completed, and 204 for success with no response body. Distinguish 401 from 403 and represent conflicts with 409. Use ETags/conditional requests or an explicit version field to prevent lost updates when concurrent writes matter.`,
+          definition: `<b>HTTP semantics</b> define the intended behavior of request methods, status codes, and headers. A well-designed Spring REST API preserves those semantics so clients can reason correctly about safety, retries, caching, and resource state.`,
+          text1: `<b>Method behavior</b>
+<b>GET:</b> safe retrieval; do not make it mutate server state.
+<b>POST:</b> create a resource or submit an operation; repeated requests may create duplicates unless the API uses an idempotency key.
+<b>PUT:</b> replace the target representation; repeated equivalent requests should have the same intended effect.
+<b>PATCH:</b> apply a partial update; define the patch format and concurrency behavior.
+<b>DELETE:</b> request removal; repeating the request should not recreate or further mutate the resource.
+
+<b>Response codes and headers</b>
+Use 200 with a representation, 201 plus <code>Location</code> for resource creation, 202 for accepted asynchronous work, and 204 when there is no response body. Use 400 for malformed/invalid requests, 401 for missing/invalid authentication, 403 for insufficient permission, 404 for absent resources, and 409 for conflicting state. Set accurate <code>Content-Type</code> and respect <code>Accept</code>. Use ETags or resource versions for conditional updates where lost writes are a risk.
+
+Keep resource paths noun-oriented, use DTOs, define request/response contracts, and avoid returning persistence entities directly. Pagination and sorting should be bounded and deterministic.`,
+          code1: `// Imports and service types are omitted.
+@RestController
+@RequestMapping("/api/products")
+class ProductHttpController {
+    private final ProductService service;
+
+    ProductHttpController(ProductService service) {
+        this.service = service;
+    }
+
+    @GetMapping("/{id}")
+    ResponseEntity&lt;ProductResponse&gt; get(@PathVariable Long id) {
+        return ResponseEntity.ok(service.findById(id));
+    }
+
+    @PostMapping
+    ResponseEntity&lt;ProductResponse&gt; create(
+            @Valid @RequestBody CreateProductRequest request,
+            UriComponentsBuilder uriBuilder) {
+        ProductResponse created = service.create(request);
+        URI location = uriBuilder.path("/api/products/{id}")
+                .buildAndExpand(created.id())
+                .toUri();
+        return ResponseEntity.created(location).body(created);
+    }
+
+    @DeleteMapping("/{id}")
+    ResponseEntity&lt;Void&gt; delete(@PathVariable Long id) {
+        service.deleteById(id);
+        return ResponseEntity.noContent().build();
+    }
+}`
+        }
+      ]
+    },
+    {
+      id: 1,
+      title: "Spring Transactions",
+      note: [
+        {
+          interview: `<b>Interview: Where should a Spring transaction begin, and what are common pitfalls?</b>
+Place a transaction around a service-level use case that must commit or roll back as one unit. Spring's <code>@Transactional</code> is usually proxy-based, so calls must enter through the managed proxy; self-invocation can bypass it. By default, unchecked exceptions and errors trigger rollback, while checked exceptions do not unless configured with <code>rollbackFor</code>.
+
+Keep transactions short and avoid holding database locks while making slow network calls. Understand propagation and isolation rather than changing them by habit. A <code>readOnly</code> transaction is generally a hint/optimization, not a universal enforcement mechanism. Database commit and application-cache or message publication need coordinated ordering; use after-commit hooks or an outbox when reliable cross-system consistency is required.`,
+          definition: `<b>Spring transaction management</b> coordinates a database unit of work through a transaction manager. <code>@Transactional</code> establishes transaction boundaries and applies configured propagation, isolation, timeout, read-only, and rollback rules.`,
+          text1: `<b>Transaction boundaries</b>
+Place transactions at service/use-case boundaries so related repository operations commit or roll back together. The default propagation is <code>REQUIRED</code>: join an existing transaction or create one. Choose isolation, timeout, and propagation based on data correctness and database behavior, not as generic performance switches.
+
+<b>Rollback behavior</b>
+By default, Spring rolls back for unchecked exceptions and <code>Error</code>; checked exceptions do not cause rollback unless configured. Catching and swallowing an exception inside a transactional method can prevent the interceptor from observing a failure. Mark read-only queries with <code>readOnly = true</code> when appropriate, but do not treat it as a security or write-protection boundary.
+
+<b>Proxy and resource pitfalls</b>
+Proxy-based transactions may not apply to self-invocation or unmanaged objects. Do not keep a transaction open across slow external HTTP calls. Locks and connections are held for the transaction duration. For work that updates a database and publishes an event, use an after-commit strategy or transactional outbox to avoid a committed row with a lost event.`,
+          code1: `// Imports and domain/repository types are omitted.
+@Service
+class OrderService {
+    private final OrderRepository orders;
+    private final InventoryRepository inventory;
+
+    OrderService(
+            OrderRepository orders,
+            InventoryRepository inventory) {
+        this.orders = orders;
+        this.inventory = inventory;
+    }
+
+    @Transactional
+    public Order placeOrder(CreateOrder request) {
+        inventory.reserve(request.items());
+        return orders.save(Order.from(request));
+    }
+
+    @Transactional(readOnly = true)
+    public Order findOrder(Long id) {
+        return orders.findById(id)
+                .orElseThrow(() ->
+                        new NoSuchElementException("Order not found: " + id));
+    }
+}`
+        }
+      ]
+    },
+    {
+      id: 1,
+      title: "JPA Query Performance and N+1",
+      note: [
+        {
+          interview: `<b>Interview: What is the N+1 query problem, and how do you address it safely?</b>
+N+1 occurs when one query loads N parent rows and lazy access to a related entity triggers one additional query per parent. It can turn a seemingly small repository call into hundreds of round trips. Detect it with SQL/ORM metrics and integration tests; do not assume lazy or eager loading is always optimal.
+
+Choose a fetch plan for the use case: DTO projections for read APIs, entity graphs for selected associations, or carefully scoped joins. Avoid globally marking relationships eager. Collection fetch joins combined with pagination can duplicate rows or force in-memory pagination; use a projection, batch fetching, or a two-query strategy instead. Inspect generated SQL and query plans, and verify indexes against real predicates and ordering.`,
+          definition: `<b>N+1 query problem</b> is an ORM performance issue where loading a collection of parent entities is followed by one extra database query per parent to retrieve related data. It is addressed by selecting a fit-for-purpose fetch plan and verifying the generated SQL.`,
+          text1: `<b>Identify the query pattern</b>
+Count SQL statements and measure database time for representative requests. N+1 often comes from iterating over a lazy relationship in a serializer, mapper, or service. Changing every relationship to eager loading is not a fix: it can over-fetch data and create large joins.
+
+<b>Choose a fetch strategy</b>
+Use DTO projections when an endpoint needs only a subset of columns. Use <code>@EntityGraph</code> or a targeted join for associations required by a particular use case. Batch fetching can reduce round trips for groups of lazy relationships. For paginated data, avoid collection fetch joins that produce duplicate parent rows or force in-memory pagination; fetch page IDs/data first and load collections in a bounded follow-up query if necessary.
+
+<b>Index and measure</b>
+Index columns used in selective filters, joins, and stable ordering, based on the database's query plan. Avoid returning entities directly from API controllers because serialization can trigger lazy loads. Use query-count assertions or integration tests with the production database engine for important read paths.`,
+          code1: `// Imports and entity definitions are omitted.
+public interface ProductRepository extends JpaRepository&lt;Product, Long&gt; {
+    // Load the to-one category needed by this listing in the same fetch plan.
+    @EntityGraph(attributePaths = "category")
+    Page&lt;Product&gt; findByActiveTrue(Pageable pageable);
+
+    // A DTO projection avoids loading full entities for a read-only API.
+    @Query("select new com.example.api.ProductSummary(product.id, "
+            + "product.name, category.name) "
+            + "from Product product join product.category category "
+            + "where product.active = true")
+    Page&lt;ProductSummary&gt; findActiveSummaries(Pageable pageable);
+}
+
+public record ProductSummary(Long id, String name, String categoryName) {
+}
+
+// Inspect generated SQL and query plans; do not apply collection fetch joins
+// to paginated queries without verifying the provider's behavior.`
+        }
+      ]
+    },
+    {
+      id: 1,
+      title: "Database Locking and Concurrency",
+      note: [
+        {
+          interview: `<b>Interview: When do you use optimistic versus pessimistic locking in JPA?</b>
+Optimistic locking uses a version column to detect that another transaction changed the row since it was read. It works well when conflicts are uncommon and avoids holding a database lock during user think time. A conflict raises an optimistic-lock exception; the application must report or retry the operation only when repeating the business action is safe.
+
+Pessimistic locking acquires a database lock while a transaction operates on a row. It can be appropriate for short, highly contested updates such as reserving a scarce inventory item, but reduces concurrency and can cause waits or deadlocks. Keep the transaction short, lock rows in a consistent order, set timeouts, and handle lock failures explicitly. Neither strategy replaces database constraints for invariants such as uniqueness.`,
+          definition: `<b>Database locking</b> coordinates concurrent transactions that read and modify shared data. JPA supports optimistic version checks and pessimistic database locks; choose based on conflict frequency, transaction duration, and correctness requirements.`,
+          text1: `<b>Optimistic locking</b>
+Annotate a version field with <code>@Version</code>. On update, the persistence provider includes the version in the update condition and increments it. If another transaction has already changed the row, the update affects no matching version and an optimistic-lock exception is raised. Present the conflict or retry from a fresh read only when the operation is safe to repeat.
+
+<b>Pessimistic locking</b>
+Use a JPA lock mode such as <code>PESSIMISTIC_WRITE</code> for a short transaction that must serialize access to a row. Locks are held by the database until commit/rollback and can block other work; configure lock timeouts and design for deadlocks. Acquire multiple locks in a consistent order.
+
+Use database uniqueness/check constraints for invariants that must hold under all concurrency paths. Do not hold locks while calling remote services or waiting on user input.`,
+          code1: `// Optimistic locking field on an entity:
+@Entity
+class InventoryItem {
+    @Id
+    private Long id;
+
+    @Version
+    private long version;
+
+    private int availableQuantity;
+}
+
+// Pessimistic lock for a short reservation transaction:
+public interface InventoryRepository
+        extends JpaRepository&lt;InventoryItem, Long&gt; {
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select item from InventoryItem item where item.id = :id")
+    Optional&lt;InventoryItem&gt; findByIdForUpdate(@Param("id") Long id);
+}
+
+// Call findByIdForUpdate and update the quantity inside @Transactional.
+// Translate optimistic/lock conflicts into a deliberate API response.`
+        }
+      ]
+    },
+    {
+      id: 1,
+      title: "Database Connection Pooling",
+      note: [
+        {
+          interview: `<b>Interview: Why does a Spring Boot application use a connection pool, and how do you size it?</b>
+Opening a database connection is expensive. A pool keeps a bounded number of reusable connections so application threads can borrow and return them. Spring Boot commonly auto-configures HikariCP when it is on the classpath. Pool sizing must account for database connection limits and every application replica; a large pool can overload the database rather than improve throughput.
+
+Size from measured concurrency, query duration, database capacity, and workload, then load-test. Monitor active, idle, pending, timeout, and leak metrics. Use acquisition timeouts and ensure connections are returned by closing JDBC resources or using Spring-managed transactions. Do not keep a connection while performing remote calls or long CPU work. Pool settings are not a substitute for fixing slow queries or excessive transaction duration.`,
+          definition: `<b>Database connection pool</b> is a bounded manager of reusable database connections. Spring Boot typically configures HikariCP automatically when JDBC/JPA and the Hikari dependency are present, allowing application code to borrow and return connections efficiently.`,
+          text1: `<b>Why a pool is needed</b>
+Creating a physical database connection involves network, authentication, and server resources. A pool reuses connections and limits concurrent database sessions. Spring transactions and repositories obtain connections from the configured <code>DataSource</code>; application code should not create a new physical connection for every query.
+
+<b>Configuration and sizing</b>
+HikariCP is Spring Boot's common default when available. Configure maximum pool size, minimum idle, connection acquisition timeout, and maximum lifetime based on workload and database/provider limits. The total possible connections are approximately pool maximum multiplied by the number of application replicas, plus other clients. Reserve capacity for migrations, administration, and other services.
+
+<b>Operations</b>
+Monitor active/idle connections, pending borrowers, acquisition timeouts, connection usage duration, and leak warnings. Close manually acquired JDBC resources with try-with-resources. Keep transactions short, avoid holding a connection across network calls, and tune only after examining query latency and database capacity.`,
+          code1: `# application.yml example; tune from measurements and DB limits.
+spring:
+  datasource:
+    url: \${DB_URL}
+    username: \${DB_USERNAME}
+    password: \${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      connection-timeout: 30000
+      max-lifetime: 1800000
+
+# Sum pool limits across all replicas before raising maximum-pool-size.
+# Supply credentials through a secret manager, not committed files.`
         }
       ]
     },
@@ -1166,16 +2041,6 @@ modify, or
 drop database objects.
 
 `,
-          code1: ``
-        }
-      ]
-    },
-    {
-      id: 1,
-      title: "Pagination",
-      note: [
-        {
-          text1: ``,
           code1: ``
         }
       ]
@@ -1387,16 +2252,6 @@ Liquibase will:
     &lt;/changeSet&gt; --&gt;
 &lt;/databaseChangeLog&gt;
 `
-        }
-      ]
-    },
-    {
-      id: 1,
-      title: "Pagination",
-      note: [
-        {
-          text1: ``,
-          code1: ``
         }
       ]
     },

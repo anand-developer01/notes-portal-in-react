@@ -10314,6 +10314,123 @@ public class HeapEscapeExample {
                 }
             ]
         },
+                {
+            id: 1,
+            title: "Java Caching",
+            note: [
+                {
+                    interview: `<b>Interview: How does application caching reduce database calls, and how do you keep cached data correct?</b>
+An application cache stores the result of an expensive read under a key so equivalent requests can reuse it. In the common cache-aside pattern, the service checks the cache first. A hit returns the cached value; a miss queries the database, stores the result with a bounded lifetime, and returns it. This reduces repeated SQL reads for data that is read often and changes less frequently, but it does not eliminate database access or replace the database as the source of truth.
+
+The difficult part is cache correctness, not the lookup. Keys must include every input that changes the result, including tenant or authorization scope where relevant. On writes, update or invalidate affected entries only after the database operation succeeds; coordinate invalidation with transaction commit when stale reads are unacceptable. TTL is a backstop, not a complete invalidation strategy. Multi-instance applications need a shared cache or an explicit invalidation mechanism because each process-local cache can otherwise hold a different value.
+
+I choose a bounded local cache such as Caffeine for very fast, per-process reuse, or a distributed cache such as Redis when instances need shared entries. I set capacity and expiration based on data behavior, prevent cache stampedes for expensive hot keys, and monitor hit rate, misses, evictions, latency, and memory. I also test both hit and miss paths, write invalidation, failures, and tenant isolation. Caching is appropriate only when its consistency and operational costs are lower than repeatedly computing or fetching the value.`,
+                    definition: `<b>Application caching</b> temporarily stores frequently reused data under a key so an application can serve repeat reads without querying the database every time. The database remains the source of truth; expiration, eviction, and write-time invalidation are required to bound memory and control stale data.`,
+                    text1: `<b>1. What an application cache does</b>
+A cache is a fast storage layer between application code and a slower source such as a relational database. It stores a value together with a key that identifies the request or result. For example, a product lookup may use <code>product:42</code> as its key. If the same lookup occurs again while the entry is valid, the service can return the cached product instead of issuing the same SQL query.
+
+Caching is most useful for repeated reads where the result is reasonably stable and the cost of a database round trip or computation is meaningful. It is not automatically beneficial for highly volatile, one-off, very large, or security-sensitive data.
+
+<b>2. Cache-aside (lazy loading)</b>
+This is the common application-level pattern:
+1. Build a deterministic key from the data identity and all result-affecting inputs.
+2. Read the cache. If an entry exists, return it (cache hit).
+3. If it is absent (cache miss), query the database.
+4. Store the result with an appropriate expiration and capacity policy.
+5. Return the result to the caller.
+
+For writes, persist the change to the database first, then update or evict the affected cache entry after the database operation succeeds. If several cache keys represent the same data (for example a product-by-ID and a product-search result), all affected entries or query regions must be invalidated. When strict read-after-write behavior matters, coordinate cache actions with transaction commit rather than evicting before a transaction may roll back.
+
+<b>3. Cache strategies</b>
+<b>Cache-aside:</b> the application explicitly reads the cache, loads on a miss, and performs invalidation. It is simple and common, but every code path must follow the same rules.
+<b>Read-through:</b> the cache abstraction loads data on a miss through a configured loader.
+<b>Write-through:</b> writes update the cache and backing store synchronously through the cache layer; ordering and failure behavior must be defined.
+<b>Write-behind:</b> cache writes are propagated to the database asynchronously. This can improve write latency, but adds durability, replay, and data-loss risks; use only with an explicit reliability design.
+
+<b>4. Java caching layers</b>
+<b>JPA persistence context / Hibernate first-level cache:</b> scoped to an EntityManager or Hibernate Session. It maintains one managed instance per entity identity within that context and can avoid duplicate entity loads there. It is not a general application cache shared across requests.
+<b>Hibernate second-level cache:</b> optional entity/collection data shared across persistence contexts when configured with a provider and suitable concurrency strategy. Query caching is separate and also needs careful invalidation.
+<b>Application cache:</b> explicitly caches service results or domain data. Spring's cache abstraction provides <code>@Cacheable</code>, <code>@CachePut</code>, and <code>@CacheEvict</code> while a provider supplies storage and policy.
+
+<b>Local vs distributed provider</b>
+<b>Local in-process:</b> Caffeine is fast and avoids a network hop, but each application instance has independent entries; restarts clear them and instances can disagree until expiration or invalidation.
+<b>Distributed:</b> Redis or another shared service allows multiple instances to use common entries, but adds network latency, serialization, availability, capacity, and operational concerns. A distributed cache is not automatically consistent with the database.
+
+<b>5. Keys, expiration, and eviction</b>
+Keys should be stable, collision-safe, namespaced, and include every parameter that changes the result (for example tenant, locale, filters, and page). Never let one user's or tenant's data be returned for another. Do not put credentials or sensitive personal data in keys.
+
+Set a maximum size or weight so unique keys cannot grow memory without bound. Choose expiration deliberately: expire-after-write bounds age; expire-after-access keeps frequently read entries alive but can retain stale data indefinitely without a size limit. Eviction policies such as LRU or frequency-aware policies decide what leaves when capacity is reached; expiration and eviction solve different problems.
+
+<b>6. Correctness and production risks</b>
+<b>Stale data / invalidation:</b> define which writes invalidate which keys and how writes from other services or database jobs propagate invalidation. TTL only limits, rather than eliminates, stale windows.
+<b>Cache stampede:</b> many requests can miss the same expired hot key and all query the database. Use request coalescing, per-key coordination, jittered expiration, or stale-while-revalidate where appropriate.
+<b>Negative caching:</b> caching “not found” can protect the database from repeated misses, but use a short lifetime and invalidate it when the record is created.
+<b>Failure behavior:</b> decide whether a cache outage should fall back to the database, fail the request, or use a bounded fallback. Protect the database with timeouts, concurrency limits, and load shedding if the cache fails.
+<b>Observability:</b> track hits, misses, evictions, load latency, error rate, entry count, and memory. A high hit rate alone does not prove correctness or improved end-to-end latency.
+<b>Security:</b> authorize each request independently. Cache keys and cache contents must respect tenant/user boundaries; the cache must not become an authorization decision.
+
+<b>When not to cache</b>
+Avoid caching when reads are rarely repeated, results change constantly, the cache key cannot represent all relevant inputs, or stale data would be unsafe. Measure database and end-to-end latency before and after; caching adds complexity and should address a demonstrated bottleneck.`,
+                    code1: `// Spring Boot example. Imports and domain types are omitted.
+// Add Spring's cache starter and Caffeine as the cache provider.
+@Configuration
+@EnableCaching
+class CacheConfiguration {
+    @Bean
+    CacheManager cacheManager() {
+        CaffeineCacheManager manager =
+                new CaffeineCacheManager("products");
+        manager.setCaffeine(Caffeine.newBuilder()
+                .maximumSize(10_000)
+                .expireAfterWrite(Duration.ofMinutes(5)));
+        return manager;
+    }
+}
+
+@Service
+class ProductService {
+    private final ProductRepository repository;
+
+    ProductService(ProductRepository repository) {
+        this.repository = repository;
+    }
+
+    // First call loads from the database and caches the result.
+    // Later calls for the same key can return from the cache.
+    @Cacheable(cacheNames = "products", key = "#p0")
+    public Product findById(Long id) {
+        return repository.findById(id)
+                .orElseThrow(() ->
+                        new NoSuchElementException("Product not found: " + id));
+    }
+
+    // Always execute the update, then replace the cached value on success.
+    @CachePut(cacheNames = "products", key = "#p0")
+    public Product update(Long id, UpdateProduct request) {
+        Product product = repository.findById(id)
+                .orElseThrow(() ->
+                        new NoSuchElementException("Product not found: " + id));
+        product.update(request);
+        return repository.save(product);
+    }
+
+    // Evict the entry after a successful delete operation.
+    @CacheEvict(cacheNames = "products", key = "#p0")
+    public void deleteById(Long id) {
+        repository.deleteById(id);
+    }
+}
+
+// Operational notes:
+// - Ensure all data writers update or invalidate this cache.
+// - Coordinate invalidation with transaction commit when required.
+// - Spring cache annotations work through a proxy; self-invocation
+//   within the same bean may bypass the cache advice.
+// - For multiple application instances, use shared storage or
+//   a reliable cross-instance invalidation strategy.`
+                }
+            ]
+        },
         {
             id: 1,
             title: "Garbage Collection",
