@@ -4,7 +4,7 @@ const Links2 = 'mongodb-notes'
 const Links3 = 'expressjs-notes'
 const Links4 = 'javascript-projects'
 
-const mernData = {
+export const mernData = {
   mernNote: [
 
     {
@@ -1009,8 +1009,41 @@ fs.readFile('test.txt', (err, data) => {
       title: "Cluster & Worker Threads for Performance",
       note: [
         {
-          text1: ``,
-          code1: ``
+          definition: `Cluster scales HTTP replicas across CPU cores. Worker threads move CPU-intensive JavaScript off the event-loop thread. Queues move expensive or unreliable work outside the request lifetime.`,
+          interview: `If one checkout request performs report generation and blocks every API request, separate it. Return 202 after validating and enqueueing the report, run it in a worker or queue consumer, store report status, and let polling or WebSocket/SSE notify completion.`,
+          text1: `<b>Real-time example: checkout</b>
+          <br/>• Validate and create the order synchronously
+          <br/>• Enqueue invoice and email jobs
+          <br/>• Commit outbox event with the order
+          <br/>• Consumer generates and uploads the invoice
+          <br/>• Consumer updates the order and notifies the browser
+          <br/><br/>This keeps the checkout under a predictable timeout and prevents one report generation failure from blocking the main HTTP server.`,
+          code1: `// --------------- Ex1 : checkout returns quickly ----------------
+app.post("/api/v1/orders", async (req, res, next) => {
+  try {
+    const order = await orderService.create(req.user.tenantId, req.validatedBody);
+
+    await outboxRepository.add(order.session, {
+      type: "order.created",
+      payload: { tenantId: req.user.tenantId, orderId: order.id }
+    });
+
+    await order.session.commitTransaction();
+    res.status(202).json({
+      orderId: order.id,
+      status: "accepted",
+      statusUrl: \`/api/v1/orders/\${order.id}\`
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// --------------- Ex2 : worker reads one job at a time ----------------
+const worker = new Worker("./invoice.worker.js");
+worker.on("message", ({ type, payload }) => {
+  if (type === "completed") metrics.invoiceCompleted(payload.durationMs);
+});`
         }
       ]
     },
@@ -2093,8 +2126,55 @@ App → Fetch User Data
       title: "Error Handling",
       note: [
         {
-          text1: ``,
-          code1: ``
+          definition: `Operational errors are expected failures such as validation, timeouts, database conflict, or dependency failure. Programmer errors indicate broken assumptions and usually require process isolation or controlled restart.`,
+          interview: `What is a production-grade Express error strategy? Map domain errors to stable public codes, use a central error middleware, preserve 4xx input/authorization boundaries, never expose stack traces or database messages, attach correlation IDs, and classify retryable failures.`,
+          text1: `<b>Real-time example: order checkout</b>
+          <br/>• 400 for invalid request
+          <br/>• 401 for missing/expired authentication
+          <br/>• 403 for tenant or resource authorization
+          <br/>• 409 for stock or optimistic-concurrency conflict
+          <br/>• 429 for abuse or service limit
+          <br/>• 502 for a payment or inventory dependency failure
+          <br/>• 503 for database readiness failure
+          <br/><br/>Return <code>{ code, message, requestId, details }</code>; do not leak SQL, Mongo, file paths, secrets, or stack traces.`,
+          code1: `// --------------- Ex1 : domain error classes ----------------
+class AppError extends Error {
+  constructor(statusCode, code, message, options = {}) {
+    super(message);
+    this.statusCode = statusCode;
+    this.code = code;
+    this.expose = options.expose ?? false;
+  }
+}
+
+class ConflictError extends AppError {
+  constructor(message = "Resource conflict") {
+    super(409, "RESOURCE_CONFLICT", message, { expose: true });
+  }
+}
+
+// --------------- Ex2 : async wrapper ----------------
+const asyncRoute = (handler) => (req, res, next) =>
+  Promise.resolve(handler(req, res, next)).catch(next);
+
+// --------------- Ex3 : central handler ----------------
+app.use((error, req, res, next) => {
+  const status = error.statusCode || 500;
+  req.log.error({
+    err: error,
+    requestId: req.requestId,
+    method: req.method,
+    path: req.path
+  }, "request failed");
+
+  res.status(status).json({
+    code: error.code || "INTERNAL_ERROR",
+    message: status < 500 && error.expose
+      ? error.message
+      : "Internal server error",
+    requestId: req.requestId
+  });
+});`
         }
       ]
     },
@@ -2103,8 +2183,51 @@ App → Fetch User Data
       title: "Rate Limiting & Security Best Practices",
       note: [
         {
-          text1: ``,
-          code1: ``
+          definition: `Rate limiting constrains request volume by identity and/or resource. Redis or a distributed store is required when multiple Node replicas must share limits.`,
+          interview: `How would you protect login and public APIs? Use a strict login key based on account plus IP, a general API key by tenant or user, sliding or fixed windows, retry metadata, bot protection, and a distributed Redis limiter. Never rely only on IP because NAT and proxies distort identity.`,
+          text1: `<b>Real-time example: login abuse</b>
+          <br/>• 5 attempts per account/IP for 15 minutes
+          <br/>• 10 login attempts per IP for 1 minute
+          <br/>• Progressive delay after repeated failures
+          <br/>• Lockout or MFA escalation for a protected account
+          <br/>• Audit event for suspicious patterns
+          <br/><br/><b>API throttle example</b>
+          <br/>• Free tenant: 100 requests/minute
+          <br/>• Pro tenant: 1,000 requests/minute
+          <br/>• Expensive report: 5 jobs/hour
+          <br/>• Return <code>Retry-After</code> and remaining quota headers`,
+          code1: `// --------------- Ex1 : Redis sliding-window limiter ----------------
+import { createHash } from "node:crypto";
+
+async function isLimited({ tenantId, userId, route }) {
+  const identity = createHash("sha256")
+    .update(\`\${tenantId}: \${userId}: \${route}\`)
+    .digest("hex");
+  const key = \`limit:\${identity}\`;
+  const now = Date.now();
+  const windowStart = now - 60_000;
+
+  await redis.zRemRangeByScore(key, 0, windowStart);
+  const count = await redis.zCard(key);
+  if (count >= 100) return true;
+
+  await redis.zAdd(key, { score: now, value: \`\${now}: \${crypto.randomUUID()}\` });
+  await redis.expire(key, 60);
+  return false;
+}
+
+// --------------- Ex2 : Express middleware ----------------
+app.use("/api/v1", async (req, res, next) => {
+  if (await isLimited({
+    tenantId: req.user?.tenantId,
+    userId: req.user?.id,
+    route: req.route?.path || req.path
+  })) {
+    res.set("Retry-After", "60");
+    return res.status(429).json({ code: "RATE_LIMITED" });
+  }
+  next();
+});`
         }
       ]
     },
@@ -2113,8 +2236,57 @@ App → Fetch User Data
       title: "WebSockets with socket.io",
       note: [
         {
-          text1: ``,
-          code1: ``
+          definition: `WebSockets provide a persistent bidirectional channel after an HTTP upgrade. Socket.IO adds reconnection, acknowledgments, rooms, namespaces, transports, and adapters for cross-process fan-out.`,
+          interview: `How would you build a real-time order dashboard across multiple API replicas? Authenticate the Socket.IO handshake, authorize tenant and order access on every join, publish domain events from the order service, and use a Redis adapter. Clients receive sequence numbers and reconnect with the last processed event ID. Critical actions should use acknowledgments and REST idempotency.`,
+          text1: `<b>Real-time scenario: order tracking</b>
+          <br/>1. Browser connects with short-lived access token
+          <br/>2. Server verifies tenant and joins <code>tenant:&lt;tenantId&gt;</code>
+          <br/>3. Order service writes a durable event
+          <br/>4. Broker fan-out reaches all replicas
+          <br/>5. Room membership receives <code>order.statusChanged</code>
+          <br/>6. Client reconciles from REST API after reconnect
+          <br/><br/>Never trust a socket room as database authorization. Recheck tenant access and resource ownership for join and command operations.`,
+          code1: `// --------------- Ex1 : authenticated Socket.IO server ----------------
+import { Server } from "socket.io";
+import { createAdapter } from "@socket.io/redis-adapter";
+
+const io = new Server(httpServer, {
+  cors: { origin: ["https://app.example.com"], credentials: true },
+  maxHttpBufferSize: 1e4,
+  pingTimeout: 20_000
+});
+
+io.adapter(createAdapter(pubClient, subClient));
+
+io.use(async (socket, next) => {
+  try {
+    socket.user = await verifyAccessToken(socket.handshake.auth.token);
+    next();
+  } catch {
+    next(new Error("Unauthorized"));
+  }
+});
+
+io.on("connection", (socket) => {
+  socket.on("order:subscribe", async (orderId, ack) => {
+    const order = await Order.findOne({
+      _id: orderId,
+      tenantId: socket.user.tenantId
+    }).select("_id").lean();
+
+    if (!order) return ack({ ok: false, code: "FORBIDDEN" });
+    await socket.join(\`order:\${orderId}\`);
+    ack({ ok: true, sequence: await getLastSequence(orderId) });
+  });
+});
+
+// --------------- Ex2 : publish durable event ----------------
+io.to(\`order:\${orderId}\`).emit("order.statusChanged", {
+  sequence: event.sequence,
+  orderId,
+  status: "shipped",
+  occurredAt: new Date().toISOString()
+});`
         }
       ]
     },
@@ -2294,6 +2466,8 @@ Essentially, the Event Loop's job is to look at the Call Stack and the Task Queu
       title: "What is Libuv?",
       note: [
         {
+          definition: `libuv is the cross-platform C library Node.js uses for its event loop, asynchronous I/O, timers, DNS helpers, subprocesses, and a small blocking thread pool.`,
+          interview: `In a senior interview, explain a real request path. A Node HTTP request reaches the poll phase; socket I/O wakes libuv; a callback is queued; the event loop executes JavaScript; and a database driver or HTTP client completes over its own OS resources. libuv thread-pool work is used for APIs such as <code>fs</code>, <code>crypto.pbkdf2</code>, <code>zlib</code>, and some DNS operations. Increasing the thread pool does not make MongoDB queries faster.`,
           text1: `In short, Libuv is a multi-platform C library that provides support for asynchronous I/O based on event loops. It was originally developed specifically for Node.js to handle non-blocking operations, though it's now used by other languages like Julia and Luvit.
 
           -> Built in C lang -> uses (system kernel) -> has multiple threads
@@ -2356,21 +2530,97 @@ libuv has a thread pool (default 4 threads) for:
 -> Cross-platform (Windows, Linux, Mac)
 -> Thread pool handling
 -> Timers (setTimeout, setInterval)
+
+<b>Real production scenario:</b> a PDF download endpoint reads a 2 GB file and a video API calls MongoDB. The download should use a stream; it must not read the complete file into memory. MongoDB waits should not consume libuv worker threads because drivers use native socket and OS I/O. A CPU-heavy invoice calculation should use a worker pool or queue, otherwise it blocks the single JavaScript event loop.
+
+<b>Senior diagnostic:</b> if APIs slow down after 100 concurrent uploads, inspect event-loop delay, thread-pool saturation, connection pool exhaustion, and OS socket limits separately. They are different bottlenecks.
           `,
-          code1: `const fs = require('fs');
+          code1: `// --------------- Ex1 : async file read (not suitable for 2 GB files) ----------------
+const fs = require('node:fs');
 
 console.log("Start");
+fs.readFile("order-template.pdf", (error, data) => {
+  if (error) throw error;
+  console.log("File read done:", data.length);
+});
+console.log("End");
 
-fs.readFile('file.txt', 'utf-8', (err, data) => {
-  console.log("File Read Done");
+// --------------- Ex2 : production PDF stream ----------------
+import { createReadStream } from "node:fs";
+import { pipeline } from "node:stream/promises";
+
+app.get("/orders/:id/invoice", async (req, res, next) => {
+  try {
+    const invoicePath = await invoiceService.getSignedLocalPath(req.params.id);
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader("Cache-Control", "private, no-store");
+    await pipeline(createReadStream(invoicePath), res);
+  } catch (error) {
+    next(error);
+  }
 });
 
-console.log("End");
-// Output:
-// Start
-// End
-// File Read Done
-`
+// --------------- Ex3 : do not block the event loop ----------------
+// Bad for large values: synchronous and CPU-heavy
+const bad = calculateInvoiceTaxSync(10_000_000);
+
+// Better: bounded worker-pool task or background queue
+const result = await invoiceWorkerPool.exec({
+  tenantId: req.user.tenantId,
+  orderId: req.params.id
+});
+
+// --------------- Ex4 : thread pool setting before Node starts ----------------
+// UV_THREADPOOL_SIZE=8 node dist/server.js
+console.log(process.env.UV_THREADPOOL_SIZE ?? "default=4");`
+        }
+      ]
+    },
+    {
+      id: 58,
+      section: "Node.js Performance",
+      title: "Cluster vs Worker Threads vs Child Processes",
+      note: [
+        {
+          definition: `Cluster creates multiple Node.js process replicas. Worker threads share process resources and memory-addressable abstractions. Child processes are isolated OS processes with IPC or shell/stdin.`,
+          interview: `A senior answer should match the workload. Use cluster or replicas to scale HTTP servers across CPUs. Use worker threads for CPU-intensive JavaScript within a process. Use child processes for strong isolation or external executables. Use queues when work should survive a process restart or run independently.`,
+          text1: `<b>Real-time decision table</b>
+          <br/>• 10,000 concurrent HTTP requests: scale replicas and connection pools
+          <br/>• CPU-heavy PDF/CSV transformation: worker pool or queue
+          <br/>• Third-party image command: child process with timeout
+          <br/>• Scheduled invoice generation: queue, scheduler, and dead-letter flow
+          <br/>• Stateful socket server: Redis adapter plus replica-safe session/room state`,
+          code1: `// --------------- Ex1 : cluster HTTP server ----------------
+import cluster from "node:cluster";
+import os from "node:os";
+
+if (cluster.isPrimary) {
+  for (let i = 0; i < os.availableParallelism(); i++) cluster.fork();
+
+  cluster.on("exit", (worker) => {
+    if (!worker.exitedAfterDisconnect) {
+      console.error("Worker exited unexpectedly", worker.process.pid);
+      cluster.fork();
+    }
+  });
+} else {
+  await import("./server.js");
+}
+
+// --------------- Ex2 : worker pool API ----------------
+const worker = new Worker(new URL("./tax-worker.js", import.meta.url));
+worker.postMessage({ tenantId, orderId, lineItems });
+
+worker.on("message", (result) => {
+  if (result.error) return;
+  res.json(result);
+});
+
+// --------------- Ex3 : external process ----------------
+const converter = spawn("pdf-converter", ["--input", inputPath], {
+  timeout: 60_000,
+  env: { PATH: "/opt/app/bin:/usr/bin" }
+});`
         }
       ]
     },
@@ -2533,5 +2783,3210 @@ Main thread = doesn’t wait → continues work (asynchronous)
         }
       ]
     },
+    {
+      id: 31,
+      section: "Node.js Runtime",
+      title: "Event Loop and Microtasks",
+      note: [
+        {
+          definition: `<b>The event loop</b> schedules callbacks from timers, I/O, immediate callbacks, close callbacks, and pending operations. <code>process.nextTick()</code> and Promise microtasks run before normal event-loop scheduling resumes.`,
+          interview: `How do <code>process.nextTick()</code>, <code>queueMicrotask()</code>, <code>Promise.then()</code>, <code>setTimeout()</code>, and <code>setImmediate()</code> differ?
+<br/><br/>NextTick callbacks run before microtasks and can starve I/O if recursively scheduled. Promise microtasks run after each callback in modern Node.js. Timers run in the timers phase, while <code>setImmediate()</code> runs in the check phase. Exact timer-versus-immediate ordering can differ between the main module and inside I/O callbacks.`,
+          text1: `<b>Senior performance rules</b>
+          <br/>• Never block the event loop with CPU-heavy synchronous work
+          <br/>• Use worker threads or child processes for CPU-bound jobs
+          <br/>• Reuse buffers and avoid large repeated allocations
+          <br/>• Detect event-loop delay with monitoring
+          <br/>• Use queues and backpressure for burst traffic`,
+          code1: `// --------------- Ex1 : event-loop order ----------------
+process.nextTick(() => console.log("nextTick"));
+Promise.resolve().then(() => console.log("promise"));
+setTimeout(() => console.log("timeout"), 0);
+setImmediate(() => console.log("immediate"));
+console.log("sync");
+
+// sync
+// nextTick
+// promise
+// then timeout/immediate based on execution context`
+        }
+      ]
+    },
+    {
+      id: 32,
+      section: "Node.js Runtime",
+      title: "V8, libuv and the Runtime",
+      note: [
+        {
+          definition: `<b>V8</b> parses and executes JavaScript. <b>libuv</b> provides asynchronous I/O and the event loop. Node.js C++ bindings connect JavaScript APIs to V8 and the operating system.`,
+          interview: `Explain Node.js internals in an architecture interview. V8 JIT-compiles hot JavaScript, while libuv manages the event loop and thread pool. Network and database operations are usually asynchronous, while CPU and some blocking APIs still consume process resources.`,
+          text1: `<b>Runtime responsibilities</b>
+          <br/>• V8: parsing, compilation, execution, garbage collection
+          <br/>• libuv: event loop, thread pool, OS abstraction
+          <br/>• Node bindings: bridge JavaScript to native APIs
+          <br/>• Core modules: HTTP, FS, crypto, streams, process, URL
+          <br/><br/>Measure garbage collection, heap, RSS, external memory, event-loop delay, and active handles before tuning.`,
+          code1: `// --------------- Ex1 : runtime diagnostics ----------------
+console.log(process.version);
+console.log(process.memoryUsage());
+console.log(require("node:os").availableParallelism?.());
+console.log(require("node:perf_hooks").performance.now());`
+        }
+      ]
+    },
+    {
+      id: 33,
+      section: "Modules",
+      title: "CommonJS and ECMAScript Modules",
+      note: [
+        {
+          definition: `<b>CommonJS</b> uses <code>require()</code>, <code>module.exports</code>, and a synchronous cache. <b>ES modules</b> use static <code>import</code>/<code>export</code> syntax, live bindings, and a module graph.`,
+          interview: `How would you migrate a legacy CJS application to ESM? Inventory require/import patterns, change file modes explicitly, replace <code>__dirname</code> and <code>__filename</code>, handle CJS defaults and named exports, and migrate package-by-package or release behind tests. Do not mix module loaders unnecessarily.`,
+          text1: `<b>ESM conventions</b>
+          <br/>• Use <code>"type": "module"</code> for package-level ESM
+          <br/>• Use <code>.mjs</code> for explicit ESM
+          <br/>• Use <code>.cjs</code> for explicit CommonJS
+          <br/>• Use <code>import.meta.url</code> for the module URL
+          <br/>• Use package subpath imports for stable internal boundaries`,
+          code1: `// --------------- Ex1 : ESM ----------------
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+export function servicePath() {
+  return path.resolve(path.dirname(fileURLToPath(import.meta.url)), "service");
+}
+
+// --------------- Ex2 : ESM package ----------------
+{
+  "type": "module",
+  "exports": "./src/index.js"
+}`
+        }
+      ]
+    },
+    {
+      id: 34,
+      section: "Async JavaScript",
+      title: "Promises, Cancellation and Timeouts",
+      note: [
+        {
+          definition: `A Promise represents a future result. <code>async/await</code> adds structured control flow. <code>AbortController</code> can propagate cancellation through fetch and supported APIs.`,
+          interview: `How do you prevent hung requests and unhandled Promise rejections? Enforce connection and response timeouts, use AbortController, await or return every Promise, centralize error handling, and avoid fire-and-forget work in HTTP handlers.`,
+          text1: `<b>Promise composition</b>
+          <br/>• <code>Promise.all</code> fails fast
+          <br/>• <code>Promise.allSettled</code> preserves partial success
+          <br/>• <code>Promise.any</code> resolves on the first fulfilled value
+          <br/>• <code>Promise.race</code> returns the first settled value
+          <br/><br/>Use bounded concurrency; <code>Promise.all</code> over an unbounded array can create memory and rate-limit pressure.`,
+          code1: `// --------------- Ex1 : timeout and cancellation ----------------
+async function fetchJson(url, timeoutMs = 5000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetch(url, { signal: controller.signal });
+    if (!response.ok) throw new Error(\`HTTP \${response.status}\`);
+    return await response.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// --------------- Ex2 : bounded concurrency ----------------
+const results = await Promise.allSettled(items.map(fetchItem));`
+        }
+      ]
+    },
+    {
+      id: 35,
+      section: "Streams",
+      title: "Readable, Writable and Transform Streams",
+      note: [
+        {
+          definition: `Streams process data incrementally instead of buffering the whole payload. Backpressure prevents a fast producer from overwhelming a slow consumer.`,
+          interview: `How do you handle a large file upload or download safely? Stream from disk or object storage, apply size and type limits, validate while streaming, use <code>pipeline()</code> for cleanup and error propagation, and avoid converting chunks into one large string or Buffer.`,
+          text1: `<b>Stream types</b>
+          <br/>• Readable: source
+          <br/>• Writable: destination
+          <br/>• Duplex: independent read/write sides
+          <br/>• Transform: data passes through and changes
+          <br/><br/><code>pipeline()</code> is preferred over manual <code>pipe()</code> for production because it destroys streams and propagates failures consistently.`,
+          code1: `// --------------- Ex1 : safe pipeline ----------------
+import { pipeline } from "node:stream/promises";
+import { createReadStream, createWriteStream } from "node:fs";
+
+await pipeline(
+  createReadStream("input.csv"),
+  async function* (source) {
+    for await (const chunk of source) yield chunk;
+  },
+  createWriteStream("output.csv")
+);`
+        }
+      ]
+    },
+    {
+      id: 36,
+      section: "Buffers",
+      title: "Buffers and Binary Data",
+      note: [
+        {
+          definition: `A Buffer represents raw bytes outside JavaScript's string model. It is used for files, network protocols, encryption, hashes, and binary payloads.`,
+          interview: `What are Buffer encoding and endianness concerns? Choose explicit encodings, validate byte lengths, use read/write methods for protocol offsets, and define byte order with explicit BE or LE methods.`,
+          text1: `<b>Security and correctness</b>
+          <br/>• Validate buffer size before allocation
+          <br/>• Check offset and length before reading
+          <br/>• Specify UTF-8 or another encoding explicitly
+          <br/>• Do not accept arbitrary user input as a Buffer size
+          <br/>• Use stream or multipart upload limits for large files`,
+          code1: `// --------------- Ex1 : encoding ----------------
+const bytes = Buffer.from("MERN", "utf8");
+console.log(bytes.toString("hex"));
+console.log(bytes.toString("base64"));
+
+// --------------- Ex2 : binary integer ----------------
+const packet = Buffer.alloc(4);
+packet.writeUInt32BE(0x12345678, 0);
+console.log(packet.readUInt32BE(0).toString(16));`
+        }
+      ]
+    },
+    {
+      id: 37,
+      section: "Concurrency",
+      title: "Worker Threads",
+      note: [
+        {
+          definition: `Worker threads run JavaScript on separate threads with independent V8 contexts. They communicate through message ports and support transfer or shared memory.`,
+          interview: `Use worker threads for CPU-heavy JavaScript, not ordinary database or HTTP work. Reuse a pool, validate message schemas, transfer ArrayBuffers when ownership transfer is intended, and propagate worker errors.`,
+          text1: `<b>Worker thread rules</b>
+          <br/>• Create a bounded pool rather than one worker per request
+          <br/>• Serialize only small control messages
+          <br/>• Transfer large ArrayBuffers instead of copying
+          <br/>• Terminate stuck workers with resource and timeout controls
+          <br/>• Use processes or containers for stronger isolation`,
+          code1: `// --------------- Ex1 : worker entry ----------------
+import { parentPort } from "node:worker_threads";
+
+parentPort.on("message", ({ bytes }) => {
+  parentPort.postMessage({ checksum: calculateChecksum(bytes) });
+});
+
+// --------------- Ex2 : transfer bytes ----------------
+worker.postMessage({ bytes }, [bytes.buffer]);`
+        }
+      ]
+    },
+    {
+      id: 38,
+      section: "Concurrency",
+      title: "Child Processes",
+      note: [
+        {
+          definition: `Child-process APIs run external commands or separate Node.js processes. <code>spawn()</code> streams output, <code>execFile()</code> buffers it, and <code>fork()</code> provides Node.js IPC.`,
+          interview: `What is the safest way to execute OS commands? Use fixed executable paths and argument arrays, never build shell strings from user input, set timeout and output limits, restrict environment variables, and isolate privileged or untrusted work.`,
+          text1: `<b>API selection</b>
+          <br/>• <code>spawn</code>: streaming and long-running work
+          <br/>• <code>execFile</code>: fixed executable and buffered output
+          <br/>• <code>fork</code>: Node.js child with IPC
+          <br/>• <code>exec</code>: shell syntax only when genuinely required
+          <br/><br/>Shell injection is a common Node.js vulnerability in image, PDF, and admin tooling.`,
+          code1: `// --------------- Ex1 : safe execution ----------------
+import { spawn } from "node:child_process";
+
+const child = spawn("converter", ["--input", inputPath, "--output", outputPath], {
+  timeout: 60_000,
+  env: { PATH: "/usr/bin:/bin" }
+});
+
+child.on("error", console.error);
+child.on("exit", (code, signal) => console.log({ code, signal }));`
+        }
+      ]
+    },
+    {
+      id: 39,
+      section: "Scaling",
+      title: "Clustering and Horizontal Scaling",
+      note: [
+        {
+          definition: `Clustering runs multiple Node.js worker processes, each serving the same application. Horizontal scaling runs replicas on multiple hosts or containers behind a load balancer.`,
+          interview: `How do you scale Node.js without unsafe in-memory assumptions? One process per CPU or container replica, externalize sessions and cache, route scheduled work through a distributed scheduler, implement health checks, and perform graceful rolling shutdown.`,
+          text1: `<b>Production model</b>
+          <br/>• Stateless application replicas
+          <br/>• External database, Redis, object storage, and queue
+          <br/>• Load balancer with health probes
+          <br/>• Per-process and cluster-wide metrics
+          <br/>• Rolling deploy and connection draining
+          <br/>• Leader election for singleton jobs`,
+          code1: `// --------------- Ex1 : primary/worker model ----------------
+import cluster from "node:cluster";
+import os from "node:os";
+
+if (cluster.isPrimary) {
+  for (let i = 0; i < os.availableParallelism(); i++) cluster.fork();
+  cluster.on("exit", (worker) => {
+    if (!worker.exitedAfterDisconnect) cluster.fork();
+  });
+} else {
+  await import("./server.js");
+}`
+        }
+      ]
+    },
+    {
+      id: 40,
+      section: "Express",
+      title: "Middleware Pipeline",
+      note: [
+        {
+          definition: `Express middleware is a function that can parse or decorate a request, call <code>next()</code>, end the response, or pass an error. Middleware executes in registration order.`,
+          interview: `How do you debug middleware that leaves requests hanging? Identify the middleware in the order, confirm it calls <code>next()</code> or sends a response exactly once, return from async handlers, and ensure error middleware has four parameters.`,
+          text1: `<b>Recommended order</b>
+          <br/>1. Request ID and tracing
+          <br/>2. Security headers and CORS
+          <br/>3. Body parsing and size limits
+          <br/>4. Authentication
+          <br/>5. Authorization
+          <br/>6. Validation
+          <br/>7. Handler
+          <br/>8. 404
+          <br/>9. Central error handler`,
+          code1: `// --------------- Ex1 : middleware ----------------
+app.use((req, res, next) => {
+  req.requestId = crypto.randomUUID();
+  res.setHeader("x-request-id", req.requestId);
+  next();
+});
+
+app.use("/api", authenticate);
+app.use("/api", authorize("api:read"));
+
+app.use((error, req, res, next) => {
+  req.log.error({ error, requestId: req.requestId }, "request failed");
+  res.status(error.statusCode || 500).json({
+    error: error.expose ? error.message : "Internal Server Error"
+  });
+});`
+        }
+      ]
+    },
+    {
+      id: 41,
+      section: "API Design",
+      title: "REST Contracts and Idempotency",
+      note: [
+        {
+          definition: `REST APIs expose resource-oriented operations with HTTP methods and status codes. An idempotent operation produces the same server result if repeated.`,
+          interview: `How do you make write APIs retry-safe? Use idempotency keys, database unique constraints, optimistic or pessimistic concurrency, and stable response codes. GET, PUT, and DELETE should be semantically repeatable, while POST requires explicit idempotency support.`,
+          text1: `<b>Contract quality</b>
+          <br/>• Document OpenAPI and versioned schemas
+          <br/>• Use stable pagination and filtering
+          <br/>• Return validation details without leaking internals
+          <br/>• Set cache-control and ETags correctly
+          <br/>• Enforce request size and query complexity
+          <br/>• Propagate request and trace identifiers`,
+          code1: `// --------------- Ex1 : resource endpoints ----------------
+GET    /api/v1/orders
+POST   /api/v1/orders
+GET    /api/v1/orders/:id
+PATCH  /api/v1/orders/:id
+DELETE /api/v1/orders/:id
+
+// --------------- Ex2 : idempotency key ----------------
+await fetch("/api/v1/payments", {
+  method: "POST",
+  headers: { "Idempotency-Key": key },
+  body: JSON.stringify(payment)
+});`
+        }
+      ]
+    },
+    {
+      id: 42,
+      section: "Security",
+      title: "Authentication and Authorization",
+      note: [
+        {
+          definition: `Authentication proves identity. Authorization proves permission to access a resource or action. Authentication must be followed by server-side authorization on every protected operation.`,
+          interview: `Which session model would you choose for MERN? Prefer secure, HttpOnly, SameSite cookies for browser sessions when CSRF protection fits the threat model. If JWT is required, validate issuer, audience, algorithm, expiration, key ID, and required claims, and define refresh and revocation behavior.`,
+          text1: `<b>Controls</b>
+          <br/>• MFA for privileged and recovery flows
+          <br/>• Short-lived access credentials
+          <br/>• Secure refresh-token rotation
+          <br/>• Server-side permission checks
+          <br/>• Object-level authorization
+          <br/>• Key rotation and secret storage
+          <br/>• Security event audit logs`,
+          code1: `// --------------- Ex1 : secure cookie ----------------
+res.cookie("session", signedSessionId, {
+  httpOnly: true,
+  secure: true,
+  sameSite: "strict",
+  maxAge: 15 * 60 * 1000
+});
+
+// --------------- Ex2 : object-level authorization ----------------
+const order = await Order.findById(orderId);
+if (!order || order.tenantId !== req.user.tenantId) {
+  throw new ForbiddenError();
+}`
+        }
+      ]
+    },
+    {
+      id: 43,
+      section: "Security",
+      title: "Node.js OWASP Security",
+      note: [
+        {
+          definition: `Node.js security includes dependency safety, input validation, output encoding, secret control, secure HTTP configuration, resource limits, safe file/process handling, and centralized logging.`,
+          interview: `What security work should a senior Node.js developer own? Threat modeling, secure dependencies and CI, least privilege, parameterized database access, SSRF and path traversal controls, prototype-pollution prevention, denial-of-service limits, and incident-ready logs.`,
+          text1: `<b>Major risks</b>
+          <br/>• Injection and command injection
+          <br/>• Broken object-level authorization
+          <br/>• Excessive data exposure
+          <br/>• SSRF and unsafe redirects
+          <br/>• Prototype pollution and unsafe deserialization
+          <br/>• Secrets in source, logs, images, and environments
+          <br/>• Dependency and container supply-chain compromise`,
+          code1: `// --------------- Ex1 : headers and CORS ----------------
+import helmet from "helmet";
+import cors from "cors";
+
+app.use(helmet());
+app.use(cors({ origin: ["https://app.example.com"], credentials: true }));
+
+// --------------- Ex2 : prototype-safe lookup ----------------
+const value = Object.hasOwn(config, key) ? config[key] : undefined;
+
+// --------------- Ex3 : never use untrusted shell strings ----------------
+spawn("convert", ["--input", inputPath, "--output", outputPath]);`
+        }
+      ]
+    },
+    {
+      id: 44,
+      section: "Validation",
+      title: "Schema and Domain Validation",
+      note: [
+        {
+          definition: `Validation rejects malformed or forbidden input before it reaches business logic. Schema validation checks structure and types; domain validation checks invariants and state transitions.`,
+          interview: `Where should validation happen? At HTTP boundaries for request shape and limits, in reusable domain services for invariants, and in the database for constraints that must survive every caller.`,
+          text1: `<b>Validation practices</b>
+          <br/>• Reject unknown fields when strictness is required
+          <br/>• Normalize identifiers and dates explicitly
+          <br/>• Bound arrays, strings, numbers, and nesting depth
+          <br/>• Keep validation errors safe and structured
+          <br/>• Revalidate domain state before side effects
+          <br/>• Use database constraints for uniqueness and integrity`,
+          code1: `// --------------- Ex1 : Zod example ----------------
+import { z } from "zod";
+
+const orderSchema = z.object({
+  tenantId: z.string().uuid(),
+  items: z.array(z.object({
+    productId: z.string().uuid(),
+    quantity: z.number().int().positive().max(100)
+  })).min(1).max(50),
+  note: z.string().max(500).optional()
+}).strict();
+
+const result = orderSchema.safeParse(req.body);
+if (!result.success) return res.status(400).json(result.error.flatten());`
+        }
+      ]
+    },
+    {
+      id: 45,
+      section: "MongoDB",
+      title: "Data Modeling and Mongoose",
+      note: [
+        {
+          definition: `MongoDB is document-oriented. Mongoose adds schema casting, validation, middleware, model methods, references, population, and query helpers. A document model should follow read and update access patterns.`,
+          interview: `How do you choose embedded data versus references? Embed data read together and written with the same lifecycle, while referencing independently owned or unbounded data. Enforce bounded arrays, index compound queries, and use aggregation only for deliberate server-side computation.`,
+          text1: `<b>Production guidance</b>
+          <br/>• Keep documents below practical size limits
+          <br/>• Use lean reads for high-throughput JSON responses
+          <br/>• Select and paginate fields explicitly
+          <br/>• Create indexes matching filter and sort order
+          <br/>• Measure with explain plans
+          <br/>• Use transactions for short cross-document invariants`,
+          code1: `// --------------- Ex1 : lean query ----------------
+const order = await Order.findById(orderId)
+  .select("status tenantId total")
+  .lean();
+
+// --------------- Ex2 : compound index ----------------
+orderSchema.index({ tenantId: 1, status: 1, createdAt: -1 });
+
+// --------------- Ex3 : short transaction ----------------
+const session = await mongoose.startSession();
+await session.withTransaction(async () => {
+  await reserveInventory(payload, { session });
+  await createOrder(payload, { session });
+});
+await session.endSession();`
+        }
+      ]
+    },
+    {
+      id: 46,
+      section: "MongoDB",
+      title: "Transactions and Idempotency",
+      note: [
+        {
+          definition: `MongoDB transactions provide atomic commit or rollback across the operations participating in the session. Idempotency ensures repeating an operation does not duplicate its external effect.`,
+          interview: `How do you safely retry writes after network uncertainty? Store a unique idempotency key and request hash, compare repeated requests, enforce database uniqueness, retry transient MongoDB errors, and keep transaction work short.`,
+          text1: `<b>Consistency patterns</b>
+          <br/>• Idempotency key for client writes
+          <br/>• Optimistic concurrency for lost-update prevention
+          <br/>• Outbox pattern for reliable event publication
+          <br/>• Inbox/deduplication for consumers
+          <br/>• Saga or compensation for distributed workflows
+          <br/>• Transaction retries for transient commit failures`,
+          code1: `// --------------- Ex1 : optimistic update ----------------
+const result = await Order.updateOne(
+  { _id: orderId, version: expectedVersion },
+  { $set: update, $inc: { version: 1 } }
+);
+if (result.matchedCount !== 1) throw new ConflictError();
+
+// --------------- Ex2 : idempotency record ----------------
+await IdempotencyRequest.findOneAndUpdate(
+  { key, requestHash },
+  { $setOnInsert: { state: "processing" } },
+  { upsert: true, new: true }
+);`
+        }
+      ]
+    },
+    {
+      id: 47,
+      section: "Caching",
+      title: "Redis and Cache Stampedes",
+      note: [
+        {
+          definition: `Redis provides in-memory caching, counters, locks, rate limiting, sessions, Pub/Sub, streams, and queues. A cache stampede occurs when many concurrent misses regenerate the same value.`,
+          interview: `How do you design cache invalidation and stampede protection? Use cache-aside, bounded TTL with jitter, single-flight locks or stale-while-revalidate, tenant-aware keys, and explicit invalidation after writes.`,
+          text1: `<b>Cache safety</b>
+          <br/>• Cache is optional, not a source of truth
+          <br/>• Set TTL and stale policy
+          <br/>• Include tenant and authorization context in keys
+          <br/>• Never cache secrets or publicize private data
+          <br/>• Monitor hit ratio, eviction, latency, and memory
+          <br/>• Use Redis HA and persistence based on data criticality`,
+          code1: `// --------------- Ex1 : cache-aside ----------------
+const key = \`profile:\${tenantId}: \${id}\`;
+const cached = await redis.get(key);
+if (cached) return JSON.parse(cached);
+
+const profile = await Profile.findById(id).lean();
+if (profile) {
+  await redis.set(key, JSON.stringify(profile), "EX", 300);
+}
+return profile;`
+        }
+      ]
+    },
+    {
+      id: 48,
+      section: "Background Jobs",
+      title: "Queues, Retries and Dead Letters",
+      note: [
+        {
+          definition: `A queue moves asynchronous work outside request handling. Workers acknowledge durable processing only after the side effect succeeds or becomes safely replayable.`,
+          interview: `How do you make jobs reliable? Use unique job IDs, request deduplication, exponential backoff with jitter, bounded attempts, idempotent handlers, a dead-letter queue, replay tooling, and payload validation.`,
+          text1: `<b>At-least-once behavior</b>
+          <br/>• Duplicate deliveries are normal
+          <br/>• Make side effects idempotent
+          <br/>• Bound retries and processing time
+          <br/>• Move poison jobs to DLQ
+          <br/>• Alert on queue depth and oldest job age
+          <br/>• Use inbox/outbox patterns across services`,
+          code1: `// --------------- Ex1 : enqueue ----------------
+await queue.add("send-welcome", { userId }, {
+  jobId: \`welcome:\${userId}\`,
+  attempts: 5,
+  backoff: { type: "exponential", delay: 30_000 }
+});
+
+// --------------- Ex2 : worker ----------------
+const worker = new Worker("send-welcome", async (job) => {
+  await sendWelcomeEmail(job.data.userId);
+}, { connection, concurrency: 10 });`
+        }
+      ]
+    },
+    {
+      id: 49,
+      section: "Real-time",
+      title: "WebSockets and Server-Sent Events",
+      note: [
+        {
+          definition: `WebSockets provide bidirectional persistent connections. Server-Sent Events provide a one-way HTTP stream. Socket.IO adds reconnection, rooms, acknowledgments, and fallback transport.`,
+          interview: `How do you scale real-time features? Authenticate the handshake, authorize every room or event, validate message size and rate, use Redis or broker adapters for fan-out, and handle reconnection, heartbeats, sequence numbers, and slow clients.`,
+          text1: `<b>Protocol choice</b>
+          <br/>• WebSocket: low-latency bidirectional interaction
+          <br/>• SSE: server pushes and simple resumability
+          <br/>• Polling: compatibility fallback
+          <br/>• Queue/broker: durable or cross-instance events
+          <br/><br/>Do not let WebSocket state become the source of truth for security or business data.`,
+          code1: `// --------------- Ex1 : Socket.IO ----------------
+io.use(async (socket, next) => {
+  try {
+    socket.user = await verifyToken(socket.handshake.auth.token);
+    next();
+  } catch {
+    next(new Error("Unauthorized"));
+  }
+});
+
+io.on("connection", (socket) => {
+  socket.on("join:project", async (projectId, ack) => {
+    if (!await canRead(socket.user, projectId)) return ack({ error: "Forbidden" });
+    await socket.join(\`project:\${projectId}\`);
+    ack({ ok: true });
+  });
+});`
+        }
+      ]
+    },
+    {
+      id: 50,
+      section: "Observability",
+      title: "Logging, Metrics and Tracing",
+      note: [
+        {
+          definition: `Observability combines structured logs, metrics, distributed traces, request IDs, dashboards, and alerts so teams can explain system behavior in production.`,
+          interview: `How do you instrument a MERN system? Propagate trace context, log request and domain events in JSON, redact sensitive fields, emit latency and error histograms, and alert on SLO burn and saturation rather than isolated symptoms.`,
+          text1: `<b>Production telemetry</b>
+          <br/>• Redact authorization, passwords, cards, and tokens
+          <br/>• Include service, tenant, trace, and request IDs
+          <br/>• Record dependency latency and retries
+          <br/>• Separate audit logs from operational logs
+          <br/>• Track queue lag and oldest job age
+          <br/>• Define SLOs and actionable alerts`,
+          code1: `// --------------- Ex1 : structured event ----------------
+logger.info({
+  event: "order.created",
+  requestId: req.requestId,
+  traceId: req.traceId,
+  tenantId,
+  orderId,
+  durationMs
+});
+
+// --------------- Ex2 : Pino redaction ----------------
+const logger = pino({
+  redact: ["req.headers.authorization", "*.password", "*.token"]
+});`
+        }
+      ]
+    },
+    {
+      id: 51,
+      section: "Reliability",
+      title: "Timeouts, Retries and Circuit Breakers",
+      note: [
+        {
+          definition: `Reliability patterns bound work and isolate dependency failures. Retries handle transient errors; circuit breakers prevent repeated calls to unhealthy dependencies.`,
+          interview: `How do you call a failing external API? Set connection and response timeouts, retry only safe failures with exponential backoff and jitter, enforce a retry budget and concurrency limit, and open a circuit after the failure threshold.`,
+          text1: `<b>Reliability rules</b>
+          <br/>• Every network call needs a timeout
+          <br/>• Retry transient network and 429/5xx failures selectively
+          <br/>• Never retry unsafe POST requests without idempotency
+          <br/>• Limit bulkheads and concurrency
+          <br/>• Define fail-open or fail-closed behavior
+          <br/>• Record circuit state and dependency errors`,
+          code1: `// --------------- Ex1 : bounded retry ----------------
+async function retry(fn, attempts = 3) {
+  let lastError;
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    try {
+      return await fn();
+    } catch (error) {
+      lastError = error;
+      if (attempt === attempts) break;
+      await new Promise((resolve) =>
+        setTimeout(resolve, (2 ** attempt * 100) + Math.random() * 100)
+      );
+    }
+  }
+  throw lastError;
+}`
+        }
+      ]
+    },
+    {
+      id: 52,
+      section: "Lifecycle",
+      title: "Graceful Shutdown and Health Checks",
+      note: [
+        {
+          definition: `Graceful shutdown stops accepting traffic, drains requests and jobs, flushes telemetry, closes resources, and exits within the platform timeout. Health checks distinguish liveness from readiness.`,
+          interview: `How do you perform zero-downtime Node.js deploys? Remove readiness, stop the listener, drain active requests and workers, flush logs and traces, close database and cache clients, and force exit only after the shutdown deadline.`,
+          text1: `<b>Health semantics</b>
+          <br/>• Liveness: process is alive
+          <br/>• Readiness: dependencies are available and traffic is safe
+          <br/>• Startup: initialization has completed
+          <br/>• Shutdown: drain and close
+          <br/>• SIGTERM and SIGINT handlers
+          <br/>• Forced exit timeout`,
+          code1: `// --------------- Ex1 : shutdown ----------------
+let draining = false;
+async function shutdown(signal) {
+  if (draining) return;
+  draining = true;
+  console.log(\`Received \${signal}; draining\`);
+  server.close(async () => {
+    await worker.close();
+    await mongoose.disconnect();
+    await redis.quit();
+    process.exit(0);
+  });
+  setTimeout(() => process.exit(1), 30_000).unref();
+}
+process.on("SIGTERM", shutdown);
+process.on("SIGINT", shutdown);`
+        }
+      ]
+    },
+    {
+      id: 53,
+      section: "Performance",
+      title: "Profiling and Memory Diagnostics",
+      note: [
+        {
+          definition: `Profiling identifies hot CPU functions and allocations. Heap snapshots identify retained objects, and event-loop metrics identify blocking or saturation.`,
+          interview: `How do you diagnose a memory leak or high latency? Reproduce under realistic workload, capture CPU and heap profiles, compare heap snapshots, inspect dominators and active handles, monitor GC and event-loop delay, and correlate with deploy and traffic changes.`,
+          text1: `<b>Diagnostics</b>
+          <br/>• Chrome inspector and CPU samples
+          <br/>• Heap snapshots and retained size
+          <br/>• Event-loop utilization and delay
+          <br/>• Heap, RSS, external memory
+          <br/>• Active handles and request duration
+          <br/>• Database and network dependency latency
+          <br/><br/>Do not tune GC or thread pool based only on anecdotes.`,
+          code1: `// --------------- Ex1 : event-loop histogram ----------------
+import { monitorEventLoopDelay } from "node:perf_hooks";
+
+const histogram = monitorEventLoopDelay({ resolution: 20 });
+histogram.enable();
+setInterval(() => {
+  console.log({
+    p99Ms: histogram.percentile(99) / 1e6,
+    maxMs: histogram.max / 1e6
+  });
+  histogram.reset();
+}, 60_000);
+
+// --------------- Ex2 : memory snapshot ----------------
+console.log(process.memoryUsage());`
+        }
+      ]
+    },
+    {
+      id: 54,
+      section: "Testing",
+      title: "Unit, Integration and E2E Testing",
+      note: [
+        {
+          definition: `Unit tests isolate functions and domain rules, integration tests validate modules and infrastructure contracts, and E2E tests validate complete user flows.`,
+          interview: `What testing approach would you require for Node.js? Unit-test domain logic and edge cases, integration-test real HTTP/database behavior using containers, contract-test API consumers, and keep E2E coverage focused on critical flows.`,
+          text1: `<b>Coverage priorities</b>
+          <br/>• Validation and domain edge cases
+          <br/>• Authentication and authorization matrix
+          <br/>• Database constraints and transaction rollback
+          <br/>• HTTP status and error contracts
+          <br/>• Queue retries and idempotency
+          <br/>• Graceful shutdown
+          <br/>• Deployed smoke tests`,
+          code1: `// --------------- Ex1 : node:test ----------------
+import test from "node:test";
+import assert from "node:assert/strict";
+
+test("rejects non-positive quantity", () => {
+  assert.throws(() => validateQuantity(0), /positive/);
+});
+
+// --------------- Ex2 : HTTP integration ----------------
+const response = await request(app)
+  .post("/api/v1/orders")
+  .set("Authorization", "Bearer test")
+  .send(validOrder);
+assert.equal(response.status, 201);`
+        }
+      ]
+    },
+    {
+      id: 55,
+      section: "Deployment",
+      title: "Docker, Configuration and CI/CD",
+      note: [
+        {
+          definition: `Deployment packages an immutable application artifact and injects environment-specific configuration. CI validates, scans, packages, and promotes the artifact across environments.`,
+          interview: `How do you deploy a Node.js service securely? Build once, publish immutable digests, run as non-root, use a minimal image, scan dependencies and images, externalize secrets, validate configuration at startup, and perform health-based rolling deploys.`,
+          text1: `<b>Container practices</b>
+          <br/>• Multi-stage build
+          <br/>• Reproducible <code>npm ci</code> install
+          <br/>• Non-root runtime user
+          <br/>• Minimal production dependencies
+          <br/>• CPU and memory limits
+          <br/>• Read-only filesystem where possible
+          <br/>• Rollback and post-deploy smoke test`,
+          code1: `// --------------- Ex1 : Dockerfile shape ----------------
+FROM node:20-alpine AS build
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+
+FROM node:20-alpine AS runtime
+USER node
+WORKDIR /app
+COPY --from=build --chown=node:node /app ./
+EXPOSE 3000
+CMD ["node", "dist/server.js"]`
+        }
+      ]
+    },
+    {
+      id: 56,
+      section: "Architecture",
+      title: "Monolith and Microservices",
+      note: [
+        {
+          definition: `A monolith deploys a single application, while microservices deploy independently owned components. Modular boundaries can provide many benefits without immediate distributed infrastructure.`,
+          interview: `How do you decide the architecture? Start modular unless independent scaling, deployment, ownership, or availability justify microservices. Split by business capability and data ownership, not by technical class or controller. Add network contracts and observability before externalizing services.`,
+          text1: `<b>Trade-offs</b>
+          <br/>• Monolith: simple deployment and local transactions
+          <br/>• Modular monolith: boundary clarity without distributed failure
+          <br/>• Microservices: independent release and scaling
+          <br/>• Distributed cost: network, data consistency, tracing, and operations
+          <br/><br/>Premature microservices usually increase latency and coordination without solving the actual bottleneck.`,
+          code1: `// --------------- Ex1 : modular layout ----------------
+src/
+  modules/
+    billing/
+    orders/
+    users/
+  shared/
+    auth/
+    database/
+    logging/
+  app/`
+        }
+      ]
+    },
+    {
+      id: 57,
+      section: "System Design",
+      title: "Senior Node.js Interview Scenarios",
+      note: [
+        {
+          definition: `Senior system-design answers should cover requirements, API contracts, data model, consistency, scale, security, reliability, observability, deployment, and failure modes.`,
+          interview: `How would you design a scalable notification system?
+<br/><br/>Define delivery and latency SLOs, separate ingestion from processing, use partitioned queues and idempotent workers, store delivery state durably, add retries and dead-letter handling, support tenant and template authorization, and monitor queue lag and provider success.`,
+          text1: `<b>Chat system considerations</b>
+          <br/>• Durable message storage
+          <br/>• Partitioned real-time fan-out
+          <br/>• Offline message delivery
+          <br/>• Sequence numbers and deduplication
+          <br/>• Presence in Redis or ephemeral state
+          <br/>• Authorization per conversation
+          <br/>• Rate limits and moderation
+          <br/>• Audit and retention policy`,
+          code1: `// --------------- Ex1 : notification API ----------------
+POST /api/v1/notifications
+{
+  "tenantId": "tenant-1",
+  "templateId": "welcome",
+  "recipientId": "user-1",
+  "data": { "name": "Anand" }
+}
+
+// --------------- Ex2 : delivery status ----------------
+{
+  "id": "notification-123",
+  "state": "queued",
+  "attempt": 0,
+  "nextAttemptAt": null
+}`
+        }
+      ]
+    },
+    {
+      id: 58,
+      section: "Express Architecture",
+      title: "Controller, Service and Repository Boundaries",
+      note: [
+        {
+          definition: `Production Express applications separate transport adaptation, use-case logic, persistence, and infrastructure. Controllers parse HTTP and invoke a service; services enforce domain rules; repositories isolate MongoDB queries; infrastructure adapters communicate with queues, storage, and external APIs.`,
+          interview: `How would you structure a high-maintenance MERN backend? Organize by feature/domain module, keep framework objects out of domain services, inject dependencies for testing, use one transaction boundary for each use case, and expose commands/events rather than raw HTTP documents.`,
+          text1: `<b>Real-time checkout flow</b>
+          <br/>• Controller validates HTTP and calls <code>createOrder(command)</code>
+          <br/>• Service loads catalog and inventory, applies tenant rules, and creates an outbox event
+          <br/>• Repository commits order, stock update, and outbox in one Mongo transaction or retryable workflow
+          <br/>• Transaction publisher sends <code>order.created</code>
+          <br/>• Email, invoice, analytics, and shipping become independent consumers
+          <br/><br/>Do not put Mongoose queries and <code>req/res</code> objects directly inside every route file.`,
+          code1: `// --------------- Ex1 : feature layout ----------------
+src/
+  modules/
+    orders/
+      orders.controller.js
+      orders.service.js
+      orders.repository.js
+      orders.schema.js
+      orders.routes.js
+      orders.events.js
+    inventory/
+  shared/
+    errors/
+    middleware/
+    mongo/
+    queue/
+    telemetry/
+
+// --------------- Ex2 : service use case ----------------
+async function createOrder(command) {
+  assertTenant(command.tenantId);
+  const prices = await catalogRepository.getActivePrices(command.items);
+  const total = calculateTotal(command.items, prices);
+
+  return orderRepository.createWithInventory({
+    ...command,
+    total,
+    status: "PENDING_PAYMENT"
+  });
+}`
+        }
+      ]
+    },
+    {
+      id: 59,
+      section: "Express Data Protection",
+      title: "Multi-Tenant Isolation and Object-Level Authorization",
+      note: [
+        {
+          definition: `Multi-tenancy isolates data and operations by tenant. Object-level authorization verifies that the authenticated principal owns or has permission for the exact resource being accessed.`,
+          interview: `What is more important than hiding tenant IDs in URLs? Every tenant-scoped query must include tenant context, every mutation must verify ownership and authorization, every index and unique key must account for tenant scope, and every cache/broker key must include tenant identity. Do not rely on frontend filtering.`,
+          text1: `<b>Real-time SaaS scenario</b>
+          <br/>• User belongs to multiple tenants
+          <br/>• Access token contains tenant-independent identity
+          <br/>• Request selects one tenant through a secure tenant context
+          <br/>• Middleware verifies membership and role
+          <br/>• Repository receives an immutable tenant ID
+          <br/>• Mongo indexes begin with <code>tenantId</code> for tenant isolation
+          <br/><br/>An IDOR bug occurs when <code>/orders/123</code> works for another tenant. Test it explicitly.`,
+          code1: `// --------------- Ex1 : tenant context middleware ----------------
+async function tenantContext(req, res, next) {
+  const tenantId = req.headers["x-tenant-id"];
+  if (!tenantId) return res.status(400).json({ code: "TENANT_REQUIRED" });
+
+  const membership = await TenantMembership.findOne({
+    tenantId,
+    userId: req.user.id,
+    active: true
+  }).lean();
+
+  if (!membership) return res.status(403).json({ code: "TENANT_FORBIDDEN" });
+  req.tenant = Object.freeze({ id: tenantId, role: membership.role });
+  next();
+}
+
+// --------------- Ex2 : every owner query includes tenant ----------------
+const order = await Order.findOne({
+  _id: req.params.orderId,
+  tenantId: req.tenant.id
+}).lean();
+
+if (!order) throw new NotFoundError("Order not found");
+
+// --------------- Ex3 : tenant-aware unique key ----------------
+orderSchema.index({ tenantId: 1, externalOrderNumber: 1 }, { unique: true });`
+        }
+      ]
+    },
+    {
+      id: 60,
+      section: "MongoDB",
+      title: "Indexes, Explain Plans and Cardinality",
+      note: [
+        {
+          definition: `An index stores field values in a searchable structure. MongoDB uses an execution plan to match queries, sort data, and access documents. The ESR rule groups indexes by equality filters, sort fields, and range filters.`,
+          interview: `How would you diagnose a slow order search? Capture the query shape and parameters, run <code>explain("executionStats")</code>, inspect total keys examined and documents examined, verify the winning plan, add a compound index matching tenant equality, status equality, createdAt range/sort, and remove unused indexes rather than creating broad indexes.`,
+          text1: `<b>Real-time example</b>
+          <br/>Query: tenant, status = PAID, createdAt from 30 days ago, newest first.
+          <br/><code>{ tenantId: 1, status: 1, createdAt: -1 }</code> supports equality, equality, and sort/range order.
+          <br/><br/><b>Senior signals</b>
+          <br/>• <code>docsExamined / nReturned</code> should remain reasonable
+          <br/>• <code>SORT_KEY_GENERATOR</code> means the sort may lack index support
+          <br/>• COLLSCAN means a collection scan occurred
+          <br/>• IXSCAN is not automatically fast: poor selectivity can still inspect many keys
+          <br/>• High write volume makes every extra index expensive`,
+          code1: `// --------------- Ex1 : query and explain ----------------
+const filter = {
+  tenantId: req.tenant.id,
+  status: "PAID",
+  createdAt: { $gte: thirtyDaysAgo }
+};
+
+const explain = await Order.find(filter)
+  .sort({ createdAt: -1 })
+  .limit(50)
+  .explain("executionStats");
+
+// --------------- Ex2 : matching compound index ----------------
+OrderSchema.index({ tenantId: 1, status: 1, createdAt: -1 });
+
+// --------------- Ex3 : measured API query ----------------
+const orders = await Order.find(filter)
+  .select("_id status total createdAt")
+  .sort({ createdAt: -1 })
+  .limit(50)
+  .lean();`
+        }
+      ]
+    },
+    {
+      id: 61,
+      section: "MongoDB",
+      title: "Cursor Pagination and Sorting",
+      note: [
+        {
+          definition: `Cursor pagination uses a stable continuation token rather than a changing offset. It prevents skips and duplicates while rows are inserted or modified.`,
+          interview: `How do you paginate a large order table? Never expose raw Mongo ObjectIds if the API contract does not need them. Encode the sort tuple, tenant ID, and last cursor into a signed opaque token. Index the exact sort fields and validate cursor/tie-breaker values.`,
+          text1: `<b>Why offset pagination fails</b>
+          <br/>• <code>skip(100000)</code> is expensive
+          <br/>• A document inserted before page 2 shifts every offset
+          <br/>• Page count becomes unstable
+          <br/><br/><b>Production pattern</b>
+          <br/>Sort by <code>createdAt</code> plus <code>_id</code>, then fetch records where the tuple is greater or less than the cursor. The cursor must be opaque and tenant-bound.`,
+          code1: `// --------------- Ex1 : keyset filter ----------------
+const nextFilter = cursor
+  ? {
+      tenantId,
+      $or: [
+        { createdAt: { $lt: cursor.createdAt } },
+        { createdAt: cursor.createdAt, _id: { $lt: cursor._id } }
+      ]
+    }
+  : { tenantId };
+
+const rows = await Order.find(nextFilter)
+  .sort({ createdAt: -1, _id: -1 })
+  .limit(limit + 1)
+  .lean();
+
+const hasMore = rows.length > limit;
+if (hasMore) rows.pop();
+
+const nextCursor = hasMore
+  ? encodeCursor({
+      tenantId,
+      createdAt: rows.at(-1).createdAt,
+      _id: rows.at(-1)._id
+    })
+  : null;`
+        }
+      ]
+    },
+    {
+      id: 62,
+      section: "MongoDB",
+      title: "Aggregation Pipeline for Reporting",
+      note: [
+        {
+          definition: `The aggregation pipeline executes document stages in a server-side stream. It is useful for grouping, joins, projected reports, and transformations but can consume CPU and memory if stages are poorly placed.`,
+          interview: `How would you calculate monthly revenue for a dashboard? Add tenant/status/date filters first, use an index when possible, project only needed fields, group by a stable UTC bucket, sort the result, and use a bounded time range. For large precomputed reporting, build materialized reports rather than aggregating millions of live documents per request.`,
+          text1: `<b>Real-time example: tenant revenue</b>
+          <br/>• Match one tenant and paid status
+          <br/>• Match a bounded date range
+          <br/>• Project only tenant, total, and createdAt
+          <br/>• Convert createdAt to UTC month
+          <br/>• Group totals and count
+          <br/>• Cache or precompute historical periods
+          <br/><br/>Use <code>$lookup</code> sparingly in high-volume APIs. Prefer denormalized read models or scheduled reporting for heavy joins.`,
+          code1: `// --------------- Ex1 : monthly revenue ----------------
+const report = await Order.aggregate([
+  {
+    $match: {
+      tenantId,
+      status: "PAID",
+      createdAt: { $gte: startDate, $lt: endDate }
+    }
+  },
+  { $project: { total: 1, createdAt: 1 } },
+  {
+    $group: {
+      _id: {
+        year: { $year: "$createdAt" },
+        month: { $month: "$createdAt" }
+      },
+      revenue: { $sum: "$total" },
+      orderCount: { $sum: 1 }
+    }
+  },
+  { $sort: { "_id.year": 1, "_id.month": 1 } }
+], { allowDiskUse: true, maxTimeMS: 10_000 });`
+        }
+      ]
+    },
+    {
+      id: 63,
+      section: "MongoDB",
+      title: "Bulk Writes and Write Batching",
+      note: [
+        {
+          definition: `Bulk operations send many database writes together, reducing network round trips. <code>ordered</code> operations stop at the first error; unordered operations continue and return per-operation failures.`,
+          interview: `How would you import 100,000 product records safely? Validate and transform in bounded batches, use upsert keys, run ordered bulk only when dependencies require order, use unordered bulk for independent records, retry transient network or rate-limit failures, and store failed row IDs for replay.`,
+          text1: `<b>Real-time import design</b>
+          <br/>• Accept file through object storage
+          <br/>• Start a durable import job
+          <br/>• Validate in chunks
+          <br/>• Batch 500–2,000 operations
+          <br/>• Use unique tenant/SKU upsert keys
+          <br/>• Record success/failure counters
+          <br/>• Retry safely; never reprocess a partially unknown write as if new`,
+          code1: `// --------------- Ex1 : tenant-safe bulk upsert ----------------
+const operations = batch.map((row) => ({
+  updateOne: {
+    filter: { tenantId, sku: row.sku },
+    update: {
+      $set: {
+        name: row.name,
+        price: row.price,
+        updatedAt: new Date()
+      },
+      $setOnInsert: { tenantId, sku: row.sku }
+    },
+    upsert: true
+  }
+}));
+
+const result = await Product.bulkWrite(operations, {
+  ordered: false,
+  retryWrites: true
+});
+
+console.log({
+  matched: result.matchedCount,
+  modified: result.modifiedCount,
+  upserted: result.upsertedCount
+});`
+        }
+      ]
+    },
+    {
+      id: 64,
+      section: "MongoDB",
+      title: "Change Streams and Real-Time Updates",
+      note: [
+        {
+          definition: `MongoDB Change Streams emit insert, update, replace, delete, and invalidate events for collection or database change data. They are commonly used for cache invalidation and event publication, but do not replace a transactional outbox for strong delivery guarantees.`,
+          interview: `Can you use Change Streams instead of an outbox? They are useful for internal projection and cache updates, but delivery can be affected by resume-token loss and retention. A durable outbox is usually better when a database event must trigger a mandatory external side effect such as payment or notification.`,
+          text1: `<b>Real-time cache invalidation scenario</b>
+          <br/>• Watch tenant and operation type
+          <br/>• Resume using a durable resume token
+          <br/>• Delete tenant-aware cache keys
+          <br/>• Publish only non-sensitive domain events
+          <br/>• Reconcile projections on startup
+          <br/>• Alert on stream lag or invalidation`,
+          code1: `// --------------- Ex1 : cache invalidation stream ----------------
+const pipeline = [
+  {
+    $match: {
+      "operationType": { $in: ["insert", "update", "replace"] },
+      "fullDocument.tenantId": tenantId
+    }
+  }
+];
+
+const changeStream = Order.watch(pipeline, {
+  fullDocument: "updateLookup"
+});
+
+changeStream.on("change", async (event) => {
+  const orderId = event.documentKey._id;
+  await redis.del(\`order:\${tenantId}: \${orderId}\`);
+  await changeStreamResume.save(event._id);
+});
+
+// --------------- Ex2 : resume after restart ----------------
+const token = await changeStreamResume.read();
+const stream = Order.watch(pipeline, token ? { resumeAfter: token } : {});`
+        }
+      ]
+    },
+    {
+      id: 65,
+      section: "MongoDB",
+      title: "Connection Pool, Timeouts and Read/Write Concerns",
+      note: [
+        {
+          definition: `The MongoDB driver maintains a connection pool. Read/write concern controls consistency and acknowledgment. Read preference selects primary or secondary eligible reads.`,
+          interview: `How do you prevent database timeouts from exhausting all Node connections? Create one client per application process, configure small bounded pools, set server selection and socket timeouts, apply operation timeout, use retryable writes and short transactions, and monitor pool wait queues. A longer timeout hides saturation rather than resolving it.`,
+          text1: `<b>Real-time e-commerce scenario</b>
+          <br/>• Orders use primary with majority write concern
+          <br/>• Analytics use secondary-preferred with bounded staleness
+          <br/>• Catalog reads can use read preference configured for latency
+          <br/>• Transaction writes remain majority acknowledged
+          <br/>• Write retries must preserve idempotency
+          <br/><br/>Never create a MongoClient inside a request or Mongoose model. It creates pools, sockets, and monitoring loops unnecessarily.`,
+          code1: `// --------------- Ex1 : MongoClient configuration ----------------
+const client = new MongoClient(process.env.MONGO_URI, {
+  maxPoolSize: 30,
+  minPoolSize: 5,
+  maxConnecting: 10,
+  serverSelectionTimeoutMS: 5_000,
+  socketTimeoutMS: 20_000,
+  waitQueueTimeoutMS: 5_000,
+  retryWrites: true,
+  retryReads: true
+});
+
+await client.connect();
+
+// --------------- Ex2 : operation-level concern ----------------
+await ordersCollection.updateOne(
+  { _id: orderId, tenantId },
+  { $set: { status: "PAID" } },
+  {
+    upsert: false,
+    writeConcern: { w: "majority", journal: true },
+    maxTimeMS: 5_000
+  }
+);`
+        }
+      ]
+    },
+    {
+      id: 66,
+      section: "MongoDB",
+      title: "Schema Migrations and Backward Compatibility",
+      note: [
+        {
+          definition: `MongoDB schema migrations change documents without requiring a fixed table migration. Safe migration uses backward-compatible application code, versioned document shapes, batched updates, and rollback plans.`,
+          interview: `How do you rename a Mongo field in a live application? Release code that reads old and new fields, backfill in batches, monitor/document migration progress, switch writes to the new shape, then remove old-field fallbacks only after rollback is no longer required. Never migrate millions of documents synchronously during deployment.`,
+          text1: `<b>Real-time example: add taxAmount</b>
+          <br/>1. Deploy version 1 that reads <code>taxAmount ?? calculateTax()</code>
+          <br/>2. Deploy version 2 that writes <code>taxAmount</code>
+          <br/>3. Start batched migration workers
+          <br/>4. Track migrated count and failures
+          <br/>5. Validate totals and field shape
+          <br/>6. Add strict validation and remove fallback later
+          <br/><br/>Do not stop reads/writes just because a collection migration is large.`,
+          code1: `// --------------- Ex1 : expanded-safe Mongoose field ----------------
+const orderSchema = new mongoose.Schema({
+  taxAmount: { type: Number, default: 0, min: 0 },
+  schemaVersion: { type: Number, default: 2 }
+});
+
+// --------------- Ex2 : migration worker batch ----------------
+while (true) {
+  const rows = await Order.find({
+    schemaVersion: { $lt: 2 },
+    taxAmount: { $exists: false }
+  }).limit(500).lean();
+
+  if (!rows.length) break;
+
+  const operations = rows.map((order) => ({
+    updateOne: {
+      filter: { _id: order._id, schemaVersion: { $lt: 2 } },
+      update: {
+        $set: {
+          taxAmount: calculateLegacyTax(order),
+          schemaVersion: 2
+        }
+      }
+    }
+  }));
+
+  await Order.bulkWrite(operations, { ordered: false });
+}`
+        }
+      ]
+    },
+    {
+      id: 67,
+      section: "Full MERN System Design",
+      title: "Checkout System: Node, Express and MongoDB",
+      note: [
+        {
+          definition: `A senior checkout design coordinates request validation, payment authorization, inventory reservation, order persistence, idempotency, outbox publication, asynchronous invoices, and graceful failure handling.`,
+          interview: `Walk through a production checkout. Authenticate and tenant-select the cart, validate inventory and price server-side, create an idempotency record, atomically reserve stock and create a pending order, call payment with the order ID and idempotency key, then publish an order event. Never trust browser totals or stock state.`,
+          text1: `<b>Failure modes and responses</b>
+          <br/>• Cart changed: 409 and return current prices
+          <br/>• Stock exhausted: 409 and reserve no stock
+          <br/>• Payment timeout: leave pending and reconcile
+          <br/>• Payment webhook replay: deduplicate by event ID
+          <br/>• Invoice failure: retry queue, do not reverse paid order
+          <br/>• Mongo commit unknown: query idempotency key before retry
+          <br/>• Webhook arrives before transaction commit: outbox/reconciliation`,
+          code1: `// --------------- Ex1 : Mongo transaction with idempotency ----------------
+async function placeOrder(command) {
+  const session = await mongoose.startSession();
+
+  try {
+    return await session.withTransaction(async () => {
+      const existing = await IdempotentRequest.findOne({
+        key: command.idempotencyKey,
+        tenantId: command.tenantId
+      }).session(session);
+
+      if (existing) return existing.result;
+
+      await reserveInventory(command, session);
+      const order = await createPendingOrder(command, session);
+
+      await IdempotentRequest.create([{
+        key: command.idempotencyKey,
+        tenantId: command.tenantId,
+        requestHash: command.requestHash,
+        result: { orderId: order.id, status: order.status }
+      }], { session });
+
+      await Outbox.create([{
+        type: "order.pending",
+        aggregateId: order.id,
+        payload: { tenantId: command.tenantId, orderId: order.id }
+      }], { session });
+
+      return { orderId: order.id, status: "PENDING_PAYMENT" };
+    });
+  } finally {
+    await session.endSession();
+  }
+}
+
+// --------------- Ex2 : payment call ----------------
+const payment = await paymentGateway.charge({
+  amount: serverValidatedTotal,
+  currency: "USD",
+  idempotencyKey: \`payment: \${orderId}\`,
+  timeoutMs: 8_000
+});`
+        }
+      ]
+    },
+    {
+      id: 68,
+      section: "Senior Node.js Runtime",
+      title: "Libuv, Event Loop, Thread Pool and Worker Threads - Complete Real-Time Guide",
+      note: [
+        {
+          definition: `libuv is Node.js's C library for event-loop scheduling, OS I/O, timers, networking handles, subprocesses, and a blocking thread pool. V8 executes JavaScript; libuv coordinates I/O and callbacks; and the operating system completes network, socket, epoll/kqueue/IOCP, or file operations. The JavaScript event loop runs on the main thread, not across all CPU cores.`,
+          interview: `Example interviewer answer: "A browser sends POST /orders. Express reads it on a libuv socket callback and moves the request through middleware. JSON parsing and validation execute on the JavaScript main thread. A MongoDB query is sent to the driver and the event loop continues processing other requests. When the socket completes, libuv queues a callback. File, DNS, zlib, or crypto.pbkdf2 work may use the default four libuv threads. CPU-heavy invoice generation should not run on the main thread; it should use a bounded worker pool or queue. The fix for slow MongoDB is indexes, pool sizing, timeout, and data modeling—not UV_THREADPOOL_SIZE."`,
+          text1: `<b>Step-by-step request flow</b>
+          <br/>1. The browser opens a TCP connection.
+          <br/>2. The OS socket becomes readable.
+          <br/>3. libuv receives the socket notification.
+          <br/>4. An Express callback executes on the main JavaScript thread.
+          <br/>5. Middleware validates headers, body, authentication, and authorization.
+          <br/>6. MongoDB or Redis work starts asynchronously; the main thread is free for more requests.
+          <br/>7. The database socket completes and libuv queues the driver callback.
+          <br/>8. JavaScript updates the response and calls <code>res.end()</code>.
+          <br/>9. libuv performs the non-blocking socket write.
+          <br/><br/><b>Event-loop phases</b>
+          <br/>• Timers: <code>setTimeout</code>/<code>setInterval</code> callbacks
+          <br/>• Pending callbacks: some OS I/O callbacks
+          <br/>• Poll: retrieve I/O and execute I/O callbacks
+          <br/>• Check: <code>setImmediate</code> callbacks
+          <br/>• Close callbacks: socket/process close events
+          <br/><br/><b>Microtasks</b>
+          <br/><code>process.nextTick</code> has special priority and can starve later work if recursively scheduled. Promise callbacks and queueMicrotask run as microtasks. A microtask can run after a JavaScript callback and before the event-loop moves to the next phase. Do not use recursive nextTick as a work loop.
+          <br/><br/><b>libuv thread pool</b>
+          <br/>It is not a general worker pool for application CPU tasks. The default pool size is four. Typical pool work includes file-system APIs, <code>crypto.pbkdf2</code>, <code>scrypt</code>, <code>zlib</code>, and some DNS operations. MongoDB and HTTP network I/O normally use OS sockets and do not consume a pool worker while waiting.
+          <br/><br/><b>Worker threads</b>
+          <br/>Use <code>worker_threads</code> for CPU-heavy JavaScript such as report rendering, large arrays, image metadata, or cryptographic transformations. Keep a fixed pool; do not create a worker for every request. Worker threads have separate V8 contexts and communicate through message ports.
+          <br/><br/><b>Real production diagnosis</b>
+          <br/>If one endpoint becomes slow, measure event-loop delay, CPU, GC, MongoDB query latency, Redis latency, connection pools, and OS limits. A 100 ms synchronous tax calculation on the main thread is more severe than on a background worker because it delays every other request.`,
+          code1: `// --------------- Ex1 : observe event-loop phases ----------------
+const fs = require("node:fs");
+
+console.log("1. synchronous");
+
+fs.readFile("large.csv", (error, data) => {
+  console.log("4. fs callback from libuv");
+  if (error) throw error;
+});
+
+Promise.resolve().then(() => console.log("3. promise microtask"));
+process.nextTick(() => console.log("2. nextTick"));
+
+setImmediate(() => console.log("6. immediate"));
+setTimeout(() => console.log("5. timer"), 0);
+
+// Expected: sync, nextTick, promise, then timer/immediate may vary.
+
+// --------------- Ex2 : stream a real file without buffering it ----------------
+import { createReadStream } from "node:fs";
+import { pipeline } from "node:stream/promises";
+
+app.get("/orders/:orderId/invoice.pdf", async (req, res, next) => {
+  try {
+    const invoicePath = await invoiceStore.findLocalPath({
+      tenantId: req.tenant.id,
+      orderId: req.params.orderId
+    });
+
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader("Content-Disposition", "attachment");
+    await pipeline(createReadStream(invoicePath), res);
+  } catch (error) {
+    next(error);
+  }
+});
+
+// --------------- Ex3 : bounded CPU worker pool ----------------
+import { Worker } from "node:worker_threads";
+import os from "node:os";
+
+const workers = [];
+for (let i = 0; i < Math.min(4, os.availableParallelism()); i++) {
+  workers.push(new Worker(new URL("./tax.worker.js", import.meta.url)));
+}
+
+let workerIndex = 0;
+
+function calculateTaxOnWorker(payload) {
+  return new Promise((resolve, reject) => {
+    const worker = workers[workerIndex++ % workers.length];
+    const onMessage = (result) => {
+      worker.off("message", onMessage);
+      worker.off("error", onError);
+      resolve(result);
+    };
+    const onError = (error) => {
+      worker.off("message", onMessage);
+      worker.off("error", onError);
+      reject(error);
+    };
+    worker.once("message", onMessage);
+    worker.once("error", onError);
+    worker.postMessage(payload);
+  });
+}
+
+// --------------- Ex4 : tax.worker.js ----------------
+import { parentPort } from "node:worker_threads";
+
+parentPort.on("message", ({ tenantId, orderId, lineItems }) => {
+  try {
+    let taxableAmount = 0;
+    for (const item of lineItems) taxableAmount += item.price * item.quantity;
+
+    const tax = taxableAmount * 0.18;
+    parentPort.postMessage({ tenantId, orderId, tax, taxableAmount });
+  } catch (error) {
+    parentPort.postMessage({ error: error.message });
+  }
+});
+
+// --------------- Ex5 : monitor event-loop delay ----------------
+import { monitorEventLoopDelay } from "node:perf_hooks";
+
+const loopDelay = monitorEventLoopDelay({ resolution: 20 });
+loopDelay.enable();
+
+setInterval(() => {
+  console.log({
+    eventLoopP99Ms: loopDelay.percentile(99) / 1e6,
+    eventLoopMaxMs: loopDelay.max / 1e6
+  });
+  loopDelay.reset();
+}, 60_000);`
+        }
+      ]
+    },
+    {
+      id: 69,
+      section: "Senior Express Architecture",
+      title: "Layered Architecture and Async Error Handling - Real-Time Checkout",
+      note: [
+        {
+          definition: `A production Express module separates HTTP adaptation, application use cases, domain rules, persistence, and infrastructure. Controllers should be thin; services should coordinate use cases; repositories should isolate database behavior; and middleware should enforce transport and security boundaries.`,
+          interview: `A strong answer: "For POST /checkout, the route validates body and authentication, the controller creates a command, the application service loads server-side prices and inventory, and the repository performs the transactional write and outbox insert. The central error middleware maps domain errors to stable HTTP errors and logs a redacted error with request, trace, and tenant IDs. A Promise rejection must be returned to Express or caught in an async wrapper; otherwise a 500 will not be handled consistently."`,
+          text1: `<b>Why this architecture</b>
+          <br/>• Controllers do not contain Mongo transactions or payment SDK calls
+          <br/>• Domain services do not depend on <code>req</code> or <code>res</code>
+          <br/>• Repositories receive tenant and identifiers explicitly
+          <br/>• External dependencies are injected and can be replaced in tests
+          <br/>• One use case owns one transaction boundary
+          <br/>• HTTP status mapping stays in the transport adapter
+          <br/><br/><b>Middleware order</b>
+          <br/>1. request ID, trace ID, metrics
+          <br/>2. security headers and CORS
+          <br/>3. body size limit and JSON parser
+          <br/>4. authentication
+          <br/>5. tenant selection and membership
+          <br/>6. authorization
+          <br/>7. body validation
+          <br/>8. idempotency lookup
+          <br/>9. route handler
+          <br/>10. 404
+          <br/>11. central error middleware
+          <br/><br/><b>Operational vs programmer errors</b>
+          <br/>A stock conflict or bad request is an operational/domain error and should return a safe 409/400 response. A programmer error such as an invalid invariant or unexpected <code>undefined</code> should be logged and usually terminate or isolate only the failed worker. Do not expose stack traces to clients.
+          <br/><br/><b>Real checkout failure example</b>
+          <br/>The browser sends an old price. The service loads current prices from MongoDB and returns 409 <code>PRICE_CHANGED</code> with a refreshed total. It does not save the browser-provided amount. A Mongo timeout returns 503/504 depending on SLO. A payment timeout returns 202 PENDING and starts reconciliation.`,
+          code1: `// --------------- Ex1 : folder layout ----------------
+src/
+  modules/
+    checkout/
+      checkout.routes.js
+      checkout.controller.js
+      checkout.service.js
+      checkout.repository.js
+      checkout.schema.js
+      checkout.errors.js
+  shared/
+    middleware/
+      authenticate.js
+      tenant.js
+      validate.js
+      requestContext.js
+      errorHandler.js
+    mongo/
+    payments/
+    observability/
+
+// --------------- Ex2 : async route wrapper ----------------
+export const asyncRoute = (handler) => (req, res, next) =>
+  Promise.resolve(handler(req, res, next)).catch(next);
+
+// --------------- Ex3 : controller ----------------
+router.post(
+  "/checkout",
+  authenticate,
+  tenantContext,
+  validate(checkoutSchema),
+  asyncRoute(async (req, res) => {
+    const result = await checkoutService.checkout({
+      tenantId: req.tenant.id,
+      userId: req.user.id,
+      idempotencyKey: req.header("Idempotency-Key"),
+      cartId: req.validatedBody.cartId,
+      paymentMethodId: req.validatedBody.paymentMethodId
+    });
+
+    res.status(result.statusCode).json({
+      orderId: result.orderId,
+      status: result.status,
+      requestId: req.requestId
+    });
+  })
+);
+
+// --------------- Ex4 : domain error --------------------------------
+export class AppError extends Error {
+  constructor(statusCode, code, message, expose = true) {
+    super(message);
+    this.statusCode = statusCode;
+    this.code = code;
+    this.expose = expose;
+  }
+}
+
+export class PriceChangedError extends AppError {
+  constructor(refreshedTotal) {
+    super(409, "PRICE_CHANGED", "Cart prices changed", true);
+    this.details = { refreshedTotal };
+  }
+}
+
+// --------------- Ex5 : application service ----------------
+async function checkout(command) {
+  if (!command.idempotencyKey) {
+    throw new AppError(400, "IDEMPOTENCY_KEY_REQUIRED", "Missing key");
+  }
+
+  const cart = await cartRepository.findOwnedCart(
+    command.tenantId,
+    command.userId,
+    command.cartId
+  );
+  if (!cart) throw new AppError(404, "CART_NOT_FOUND", "Cart not found");
+
+  const serverPrices = await catalogRepository.getPrices(
+    command.tenantId,
+    cart.items.map((item) => item.productId)
+  );
+  const serverTotal = calculateServerTotal(cart.items, serverPrices);
+
+  if (cart.submittedTotal !== serverTotal) {
+    throw new PriceChangedError(serverTotal);
+  }
+
+  return checkoutRepository.createPendingOrder({
+    ...command,
+    serverTotal,
+    cart
+  });
+}
+
+// --------------- Ex6 : central Express error middleware ----------------
+app.use((error, req, res, next) => {
+  const statusCode = error.statusCode || 500;
+
+  req.log.error({
+    err: error,
+    tenantId: req.tenant?.id,
+    requestId: req.requestId,
+    traceId: req.traceId,
+    method: req.method,
+    path: req.path
+  }, "request failed");
+
+  res.status(statusCode).json({
+    code: statusCode === 500 ? "INTERNAL_ERROR" : error.code,
+    message: statusCode === 500
+      ? "Internal server error"
+      : error.expose
+        ? error.message
+        : "Request failed",
+    details: error.details,
+    requestId: req.requestId
+  });
+});`
+        }
+      ]
+    },
+    {
+      id: 70,
+      section: "Senior Redis and Security",
+      title: "Redis Distributed Rate Limiting - Real-Time API Protection",
+      note: [
+        {
+          definition: `Rate limiting controls request or action volume. A local in-process limiter protects only one Node.js replica. A distributed Redis limiter ensures all replicas share one quota and is commonly implemented with fixed windows, sliding logs, sliding counters, or token buckets.`,
+          interview: `Interview follow-up: "Do not key only by IP. Key login attempts by account and IP, and general API limits by tenant/user. Use a Lua script or Redis atomic primitives so check-and-increment is one operation. Return Retry-After and remaining quota. Redis failure should be fail-open or fail-closed based on security and business policy; document the choice."`,
+          text1: `<b>Real login abuse scenario</b>
+          <br/>A bot sends passwords for a real user from 500 IPs. An IP-only limit does not stop it. Apply account-based login limits plus IP limits. A correct login should reset only the account failure counter; it must not allow bypassing the IP bot threshold.
+          <br/><br/><b>Design options</b>
+          <br/>• Fixed window: simple, but can allow a burst at the boundary
+          <br/>• Sliding log: precise, but uses more memory
+          <br/>• Sliding counter: lower memory and less boundary abuse
+          <br/>• Token bucket: supports sustained and burst rate models
+          <br/><br/><b>Production behavior</b>
+          <br/>• 429 Too Many Requests
+          <br/>• <code>Retry-After</code> response header
+          <br/>• <code>X-RateLimit-Limit</code>, <code>Remaining</code>, and <code>Reset</code>
+          <br/>• Metrics for blocked requests
+          <br/>• Separate endpoints and identities
+          <br/>• Redis cluster/HA with bounded client timeouts
+          <br/><br/><b>Redis failure policy</b>
+          <br/>For login and payment, fail closed or activate a stricter local safeguard. For public marketing pages, fail open may be acceptable. Never block a Redis outage as if it were the request's normal application latency.`,
+          code1: `// --------------- Ex1 : atomic sliding-window Lua script ----------------
+const slideWindowScript = \`
+local key = KEYS[1]
+local now = tonumber(ARGV[1])
+local windowStart = tonumber(ARGV[2])
+local limit = tonumber(ARGV[3])
+local ttl = tonumber(ARGV[4])
+local member = ARGV[5]
+
+redis.call("ZREMRANGEBYSCORE", key, "-inf", windowStart)
+local count = redis.call("ZCARD", key)
+
+if count >= limit then
+  return {0, count}
+end
+
+redis.call("ZADD", key, now, member)
+redis.call("EXPIRE", key, ttl)
+return {1, count + 1}
+\`;
+
+// --------------- Ex2 : account and IP limiter ----------------
+async function checkLoginLimit({ accountId, ip }) {
+  const now = Date.now();
+  const windowStart = now - 15 * 60 * 1000;
+  const accountKey = \`login:account:\${accountId}\`;
+  const ipKey = \`login:ip:\${ip}\`;
+
+  const [accountAllowed, ipAllowed] = await Promise.all([
+    redis.eval(slideWindowScript, {
+      keys: [accountKey],
+      arguments: [String(now), String(windowStart), "5", "900", crypto.randomUUID()]
+    }),
+    redis.eval(slideWindowScript, {
+      keys: [ipKey],
+      arguments: [String(now), String(now - 60_000), "20", "60", crypto.randomUUID()]
+    })
+  ]);
+
+  return accountAllowed[0] === 1 && ipAllowed[0] === 1;
+}
+
+// --------------- Ex3 : Express middleware ----------------
+app.post("/auth/login", async (req, res, next) => {
+  try {
+    const allowed = await checkLoginLimit({
+      accountId: normalizeEmail(req.body.email),
+      ip: req.ip
+    });
+
+    if (!allowed) {
+      res.setHeader("Retry-After", "900");
+      return res.status(429).json({
+        code: "RATE_LIMITED",
+        message: "Too many login attempts",
+        requestId: req.requestId
+      });
+    }
+
+    next();
+  } catch (error) {
+    // Security-sensitive endpoint: fail closed or invoke local circuit policy.
+    next(new AppError(503, "SECURITY_SERVICE_UNAVAILABLE",
+      "Login service unavailable"));
+  }
+});
+
+// --------------- Ex4 : general tenant API quota ----------------
+async function tenantRequestLimit(req) {
+  const window = Math.floor(Date.now() / 60_000);
+  const key = \`api-limit:\${req.tenant.id}: \${window}\`;
+
+  const count = await redis.incr(key);
+  if (count === 1) await redis.expire(key, 65);
+
+  if (count > req.tenant.plan.requestLimitPerMinute) {
+    return false;
+  }
+  return true;
+}`
+        }
+      ]
+    },
+    {
+      id: 71,
+      section: "Senior Security and SaaS",
+      title: "Multi-Tenancy and Object-Level Authorization - Real-Time Rules",
+      note: [
+        {
+          definition: `Multi-tenancy isolates tenants that share infrastructure. Object-level authorization verifies that the authenticated user may access this exact object. A tenant role or login session alone is insufficient: every read, update, delete, cache lookup, queue job, and export must verify both tenant membership and object ownership/permission.`,
+          interview: `Example answer: "In a SaaS order portal, tenantId is a mandatory boundary. Authentication proves the user; tenant middleware proves active membership and loads the role; authorization verifies permissions such as orders.read or orders.refund; and the repository query includes tenantId and resource ID. I test cross-tenant access for every endpoint, because URL IDs are not secrets."`,
+          text1: `<b>Real attack scenario</b>
+          <br/>Tenant A user changes <code>/api/orders/65abc</code> to Tenant B's order ID. If the repository query is only <code>findById(orderId)</code>, the user can read or update Tenant B's order. This is IDOR/BOLA.
+          <br/><br/><b>Defensive chain</b>
+          <br/>1. Verify access token signature, issuer, audience, expiration, and session revocation.
+          <br/>2. Read tenant ID from a server-controlled tenant context or signed membership, not a public JSON field.
+          <br/>3. Verify active membership and role.
+          <br/>4. Verify resource-level permission.
+          <br/>5. Include tenant ID in every Mongo query.
+          <br/>6. Include tenant ID in indexes, Redis keys, Object Storage paths, queue payload keys, and logs.
+          <br/><br/><b>Authorization versus filtering</b>
+          <br/>Filtering a list may hide unauthorized records, but mutation and export endpoints need a deny decision. Never rely on UI hiding. Avoid returning generic "exists" differences that reveal information.
+          <br/><br/><b>Redis and cache safety</b>
+          <br/>A cache key such as <code>order:orderId</code> can leak Tenant B data. Use <code>tenantId:orderId</code>. Authorization context should not be accidentally omitted after a cache hit.
+          <br/><br/><b>Multi-tenant MongoDB index rule</b>
+          <br/>Put <code>tenantId</code> first in tenant-scoped compound indexes for efficient isolation. Add uniqueness with tenant ID when records such as SKU or invoice number are unique inside a tenant, not globally.
+          <br/><br/><b>Interview follow-up</b>
+          <br/>A senior engineer should define whether tenant context comes from subdomain, header, membership, or domain URL and explain how it is tested. They should also explain privileged support access and temporary impersonation audit controls.`,
+          code1: `// --------------- Ex1 : tenant membership middleware ----------------
+async function tenantContext(req, res, next) {
+  const tenantId = req.headers["x-tenant-id"];
+  if (!tenantId) {
+    return res.status(400).json({ code: "TENANT_REQUIRED" });
+  }
+
+  const membership = await TenantMembership.findOne({
+    tenantId,
+    userId: req.user.id,
+    active: true
+  }).lean();
+
+  if (!membership) {
+    return res.status(403).json({ code: "TENANT_FORBIDDEN" });
+  }
+
+  req.tenant = Object.freeze({
+    id: tenantId,
+    role: membership.role
+  });
+  next();
+}
+
+// --------------- Ex2 : server-side permission ----------------
+async function requirePermission(permission) {
+  return (req, res, next) => {
+    if (!req.tenant.permissions.includes(permission)) {
+      return res.status(403).json({ code: "PERMISSION_DENIED" });
+    }
+    next();
+  };
+}
+
+// --------------- Ex3 : object-level update ----------------
+app.patch(
+  "/api/v1/orders/:orderId",
+  authenticate,
+  tenantContext,
+  requirePermission("orders.update"),
+  asyncRoute(async (req, res) => {
+    const order = await Order.findOneAndUpdate(
+      {
+        _id: req.params.orderId,
+        tenantId: req.tenant.id
+      },
+      { $set: req.validatedBody },
+      { new: true, runValidators: true }
+    ).lean();
+
+    if (!order) {
+      throw new NotFoundError("Order not found");
+    }
+
+    await redis.del(\`tenant:\${req.tenant.id}:order:\${order._id}\`);
+    res.json(order);
+  })
+);
+
+// --------------- Ex4 : tenant-aware model indexes ----------------
+orderSchema.index({ tenantId: 1, status: 1, createdAt: -1 });
+orderSchema.index(
+  { tenantId: 1, externalOrderNumber: 1 },
+  { unique: true }
+);
+
+// --------------- Ex5 : tenant-aware cache key ----------------
+const cacheKey = \`tenant:\${tenantId}:order:\${orderId}\`;`
+        }
+      ]
+    },
+    {
+      id: 72,
+      section: "Senior MongoDB",
+      title: "Indexes, Explain, Aggregation, Cursor Pagination and Bulk Writes",
+      note: [
+        {
+          definition: `MongoDB performance depends on access patterns. Indexes support selective filtering and ordered reads. Aggregation processes documents server-side. Cursor pagination uses a stable sort tuple instead of skip/offset. Bulk writes reduce round trips but require per-operation error handling.`,
+          interview: `Give a practical answer: "For an order search we need tenant equality, status equality, createdAt range, and descending createdAt sort. We create <tenantId,status,createdAt>. For pagination we sort by createdAt and _id and persist the last tuple in an opaque signed cursor. For a monthly report we match tenant/status/date first, project only needed fields, then $group and $sort. For imports we batch independent upserts with tenant plus SKU and process unordered bulk-write failures."`,
+          text1: `<b>Index scenario</b>
+          <br/>Query:
+          <br/><code>{ tenantId: "A", status: "PAID", createdAt: { $gte: thirtyDaysAgo } }</code>
+          <br/>Then sort by <code>createdAt: -1</code>.
+          <br/>Index:
+          <br/><code>{ tenantId: 1, status: 1, createdAt: -1 }</code>
+          <br/><br/>This follows equality-equality-range/sort. It avoids tenantA scanning every status and avoids an in-memory sort.
+          <br/><br/><b>Explain plan signs</b>
+          <br/>• COLLSCAN: collection scan
+          <br/>• IXSCAN: index scan
+          <br/>• SORT_KEY_GENERATOR: Mongo may need in-memory sorting
+          <br/>• docsExamined/nReturned ratio: indicates selectivity
+          <br/>• keysExamined: too high with low nReturned means poor selectivity
+          <br/><br/>Do not judge an index only from query latency. An extra index slows inserts and updates and uses memory/storage.
+          <br/><br/><b>Cursor pagination</b>
+          <br/>Offset pagination skips more work as page number grows and can duplicate or miss records under inserts. Cursor pagination uses the last observed sort tuple. If createdAt is not unique, add _id as a tie-breaker.
+          <br/><br/><b>Aggregation</b>
+          <br/>Place <code>$match</code> early, reduce fields with <code>$project</code>, and avoid <code>$lookup</code> on unbounded collections for interactive APIs. Precompute repeated dashboard reports.
+          <br/><br/><b>Bulk writes</b>
+          <br/>Use a batch of 500–2,000 operations. Ordered bulk stops at an error. Unordered bulk continues and returns individual errors. Upserts need a stable tenant-scoped key and must be safe for replay.`,
+          code1: `// --------------- Ex1 : explain a real order query ----------------
+const filter = {
+  tenantId: req.tenant.id,
+  status: "PAID",
+  createdAt: { $gte: thirtyDaysAgo }
+};
+
+const explain = await Order.find(filter)
+  .sort({ createdAt: -1 })
+  .limit(50)
+  .explain("executionStats");
+
+console.log(explain.executionStats);
+
+orderSchema.index({ tenantId: 1, status: 1, createdAt: -1 });
+
+// --------------- Ex2 : cursor keyset pagination ----------------
+app.get("/api/v1/orders", async (req, res) => {
+  const cursor = req.query.cursor
+    ? decodeAndVerifyCursor(req.query.cursor)
+    : null;
+
+  const filter = { tenantId: req.tenant.id };
+  if (cursor) {
+    if (cursor.tenantId !== req.tenant.id) {
+      throw new AppError(400, "INVALID_CURSOR", "Invalid cursor");
+    }
+    filter.$or = [
+      { createdAt: { $lt: cursor.createdAt } },
+      {
+        createdAt: cursor.createdAt,
+        _id: { $lt: cursor._id }
+      }
+    ];
+  }
+
+  const limit = Math.min(Number(req.query.limit || 25), 100);
+  const rows = await Order.find(filter)
+    .sort({ createdAt: -1, _id: -1 })
+    .limit(limit + 1)
+    .lean();
+
+  const hasMore = rows.length > limit;
+  if (hasMore) rows.pop();
+
+  res.json({
+    items: rows,
+    nextCursor: hasMore
+      ? encodeCursor({
+          tenantId: req.tenant.id,
+          createdAt: rows.at(-1).createdAt,
+          _id: rows.at(-1)._id
+        })
+      : null
+  });
+});
+
+// --------------- Ex3 : monthly aggregation ----------------
+const monthlyRevenue = await Order.aggregate([
+  {
+    $match: {
+      tenantId: req.tenant.id,
+      status: "PAID",
+      createdAt: { $gte: startDate, $lt: endDate }
+    }
+  },
+  { $project: { total: 1, createdAt: 1 } },
+  {
+    $group: {
+      _id: {
+        year: { $year: "$createdAt" },
+        month: { $month: "$createdAt" }
+      },
+      revenue: { $sum: "$total" },
+      orders: { $sum: 1 }
+    }
+  },
+  { $sort: { "_id.year": 1, "_id.month": 1 } }
+], { allowDiskUse: true, maxTimeMS: 10_000 });
+
+// --------------- Ex4 : safe bulk import ----------------
+async function importProductBatch(tenantId, rows) {
+  const operations = rows.map((row) => ({
+    updateOne: {
+      filter: { tenantId, sku: row.sku },
+      update: {
+        $set: {
+          name: row.name,
+          price: row.price,
+          updatedAt: new Date()
+        },
+        $setOnInsert: { tenantId, sku: row.sku }
+      },
+      upsert: true
+    }
+  }));
+
+  const result = await Product.bulkWrite(operations, {
+    ordered: false,
+    retryWrites: true
+  });
+
+  return {
+    matched: result.matchedCount,
+    modified: result.modifiedCount,
+    upserted: result.upsertedCount,
+    writeErrors: result.getWriteErrors()
+  };
+}`
+        }
+      ]
+    },
+    {
+      id: 73,
+      section: "Senior MongoDB Reliability",
+      title: "Change Streams, Resume Tokens and MongoDB Connection Pools",
+      note: [
+        {
+          definition: `A MongoDB Change Stream observes collection/database changes. A resume token allows a consumer to continue after restart. A connection pool maintains reusable sockets. Change Streams are useful for projections and cache invalidation; a durable transactional outbox is usually required for mandatory external side effects.`,
+          interview: `Senior answer: "I create one MongoClient and one pool for the process, set server selection and operation timeouts, and monitor pool wait queues. A Change Stream listener stores resume tokens durably and replays missed work from a reconciliation source. I do not use Change Streams as the only delivery mechanism for payment or email; I use a transactionally committed outbox and retrying publisher."`,
+          text1: `<b>Real Change Stream scenario</b>
+          <br/>An order status changes in MongoDB. The API reads the cache and expects a new status. The Change Stream removes <code>tenantId/orderId</code> cache data and publishes an internal event. If the listener restarts, it resumes after the last durable token.
+          <br/><br/><b>Important limitations</b>
+          <br/>• Change Streams can observe changes but do not guarantee exactly-once delivery
+          <br/>• Resume token or change history may expire
+          <br/>• Watchers are separate consumers
+          <br/>• Reconciliation is needed after an outage
+          <br/>• Sensitive documents must not be sent to public WebSocket users
+          <br/><br/><b>Connection pool scenario</b>
+          <br/>Suppose 500 concurrent requests and maxPoolSize 10. Only ten Mongo operations start simultaneously; the other 490 may wait. If waitQueueTimeoutMS is 30 seconds, latency becomes a queue. Use realistic pool size, operation timeout, query optimization, and bounded concurrency. Do not set a huge pool and call it tuning.
+          <br/><br/><b>Read/write concerns</b>
+          <br/>Critical orders use majority write concern and primary reads. Analytics may use secondary-preferred. Stale secondary reads must be a documented and safe choice.`,
+          code1: `// --------------- Ex1 : process-level MongoClient ----------------
+import { MongoClient } from "mongodb";
+
+const mongo = new MongoClient(process.env.MONGO_URI, {
+  maxPoolSize: 30,
+  minPoolSize: 5,
+  maxConnecting: 10,
+  serverSelectionTimeoutMS: 5000,
+  socketTimeoutMS: 20000,
+  waitQueueTimeoutMS: 5000,
+  retryWrites: true,
+  retryReads: true
+});
+
+await mongo.connect();
+
+// Create only once, then share db/collection references.
+const db = mongo.db("commerce");
+const orders = db.collection("orders");
+
+// --------------- Ex2 : bounded critical write ----------------
+await orders.updateOne(
+  { _id: orderId, tenantId },
+  { $set: { status: "PAID", paidAt: new Date() } },
+  {
+    writeConcern: { w: "majority", j: true },
+    maxTimeMS: 5000,
+    retryWrites: true
+  }
+);
+
+// --------------- Ex3 : change stream resume loop ----------------
+async function watchOrders() {
+  const pipeline = [
+    {
+      $match: {
+        operationType: { $in: ["insert", "update", "replace"] },
+        "fullDocument.status": { $in: ["PAID", "SHIPPED", "CANCELLED"] }
+      }
+    }
+  ];
+
+  const resumeToken = await ResumeStore.read("orders");
+  const stream = db.collection("orders").watch(
+    pipeline,
+    resumeToken ? { resumeAfter: resumeToken } : {}
+  );
+
+  stream.on("change", async (change) => {
+    const tenantId = change.fullDocument?.tenantId;
+    const orderId = String(change.documentKey._id);
+
+    await redis.del(\`tenant:\${tenantId}:order:\${orderId}\`);
+    await domainEventPublisher.publish("order.statusChanged", {
+      tenantId,
+      orderId,
+      status: change.fullDocument?.status,
+      sequence: change._id
+    });
+
+    await ResumeStore.save("orders", change._id);
+  });
+
+  stream.on("error", (error) => {
+    logger.error({ error }, "Change stream failed");
+    setTimeout(watchOrders, 3000);
+  });
+}
+
+// --------------- Ex4 : reconciliation after restart ----------------
+async function reconcileRecentlyChangedOrders() {
+  const since = await RecoveryState.read("order-cache");
+  const cursor = orders.find({
+    updatedAt: { $gte: since }
+  }).limit(5000);
+
+  for await (const order of cursor) {
+    await redis.del(\`tenant:\${order.tenantId}:order:\${order._id}\`);
+  }
+}`
+        }
+      ]
+    },
+    {
+      id: 74,
+      section: "Senior Database Migration",
+      title: "MongoDB Schema Migration and Backward Compatibility",
+      note: [
+        {
+          definition: `MongoDB is schemaless at the storage level, but application documents still have an implicit schema. A live migration should add or change fields without breaking old replicas, new replicas, batch workers, and rollback.`,
+          interview: `Example rollout: "We need to split <code>address</code> into <code>shippingAddress</code>. First, deploy version one that reads both forms and writes the new form. Then migrate old documents in bounded batches and verify counts. Deploy strict validation only after all active application versions support the new shape. Remove old-field compatibility after rollback and observability windows close."`,
+          text1: `<b>Real migration example</b>
+          <br/>Old document:
+          <br/><code>{ name, address: "12 Main St", schemaVersion: 1 }</code>
+          <br/>New document:
+          <br/><code>{ name, shippingAddress: { street: "12 Main St" }, schemaVersion: 2 }</code>
+          <br/><br/><b>Expand/contract rollout</b>
+          <br/>1. Expand: add new field while keeping old field
+          <br/>2. Deploy dual-read/dual-write application versions
+          <br/>3. Backfill old records in bounded batches
+          <br/>4. Monitor migrated and failed records
+          <br/>5. Switch reads to the new field
+          <br/>6. Contract: remove old field and compatibility code
+          <br/><br/><b>Do not do this</b>
+          <br/>• Update millions of documents in a deployment startup hook
+          <br/>• Use JavaScript application code for an infinite migration with no checkpoint
+          <br/>• Change the field and remove fallback in the same deployment
+          <br/>• Run strict validation before old replicas stop writing
+          <br/><br/><b>Migration safety</b>
+          <br/>Every batch update includes a condition requiring <code>schemaVersion &lt; 2</code> or <code>newField exists false</code>. Use bulkWrite, monitor errors, resume by last processed ID, and support rollback by keeping old data until confirmed.`,
+          code1: `// --------------- Ex1 : dual-read Mongoose schema ----------------
+const customerSchema = new mongoose.Schema({
+  name: String,
+  address: String,
+  shippingAddress: {
+    street: String,
+    city: String,
+    postalCode: String
+  },
+  schemaVersion: { type: Number, default: 2 }
+});
+
+function readShippingAddress(customer) {
+  if (customer.shippingAddress?.street) {
+    return customer.shippingAddress;
+  }
+
+  // Legacy fallback while old documents and replicas remain.
+  return { street: customer.address || "", city: "", postalCode: "" };
+}
+
+// --------------- Ex2 : bounded, resumable migration ----------------
+async function migrateCustomerAddresses({ batchSize = 500 } = {}) {
+  while (true) {
+    const customers = await Customer.find({
+      schemaVersion: { $lt: 2 },
+      shippingAddress: { $exists: false }
+    })
+      .sort({ _id: 1 })
+      .limit(batchSize)
+      .lean();
+
+    if (customers.length === 0) return;
+
+    const operations = customers.map((customer) => ({
+      updateOne: {
+        filter: {
+          _id: customer._id,
+          schemaVersion: { $lt: 2 }
+        },
+        update: {
+          $set: {
+            shippingAddress: {
+              street: customer.address || "",
+              city: "",
+              postalCode: ""
+            },
+            schemaVersion: 2
+          }
+        }
+      }
+    }));
+
+    const result = await Customer.bulkWrite(operations, { ordered: false });
+    console.log({
+      processed: result.modifiedCount,
+      writeErrors: result.getWriteErrors().length
+    });
+
+    await MigrationCheckpoint.save({
+      name: "customer-address-v2",
+      lastId: customers.at(-1)._id
+    });
+  }
+}
+
+// --------------- Ex3 : versioned write ----------------
+async function updateShippingAddress(customerId, tenantId, address) {
+  return Customer.findOneAndUpdate(
+    { _id: customerId, tenantId },
+    {
+      $set: {
+        shippingAddress: address,
+        schemaVersion: 2
+      }
+    },
+    { runValidators: true, new: true }
+  );
+}`
+        }
+      ]
+    },
+    {
+      id: 75,
+      section: "Senior MERN Checkout",
+      title: "Idempotency, MongoDB Transactions and Transactional Outbox",
+      note: [
+        {
+          definition: `Checkout requires atomic inventory/order writes, a unique idempotency key, a payment call that can be retried safely, and an outbox record committed with business state. Transactional outbox prevents an order commit from being lost before an event is published. It does not guarantee external delivery exactly once; consumers must deduplicate.`,
+          interview: `Walk-through: "The browser sends an Idempotency-Key. Express validates it and uses the server to load cart prices and stock. MongoDB atomically reserves inventory and creates PENDING_PAYMENT plus an idempotency result and outbox event. It calls the payment provider with the order ID and same payment idempotency key. The provider result is reconciled; a webhook is deduplicated by event ID. A worker publishes outbox records and marks delivery only after broker acknowledgement."`,
+          text1: `<b>Step 1: client retries</b>
+          <br/>The browser can retry after a 500 or timeout. The server stores a hash of the tenant, route, and body. A repeated key with the same hash returns the original order result. A repeated key with a different body returns 409 <code>IDEMPOTENCY_CONFLICT</code>.
+          <br/><br/><b>Step 2: server validates</b>
+          <br/>Load cart and catalog from MongoDB. Never trust client prices or quantity. Validate stock and order total.
+          <br/><br/><b>Step 3: atomic database write</b>
+          <br/>Reserve inventory, create pending order, store idempotency result, and insert outbox event in one MongoDB transaction. Keep the transaction short.
+          <br/><br/><b>Step 4: external payment</b>
+          <br/>Call the provider with an independent idempotency key. It may succeed while the response is lost. Reconciliation and webhooks determine final state.
+          <br/><br/><b>Step 5: publish</b>
+          <br/>A publisher selects unprocessed outbox records, publishes them in order, and updates delivered status. Consumers store event IDs and are idempotent.
+          <br/><br/><b>Failure matrix</b>
+          <br/>• Stock conflict: 409, no order
+          <br/>• Price changed: 409, refresh cart
+          <br/>• Payment timeout: 202 PENDING_PAYMENT, reconciliation job
+          <br/>• Payment confirmed: PAID after webhook
+          <br/>• Webhook duplicate: return success without second action
+          <br/>• Outbox publish retry: existing event ID reused
+          <br/><br/><b>Exactly once versus at least once</b>
+          <br/>A distributed system normally provides at least once delivery. "Exactly once" requires deduplication and an inbox/outbox or idempotent external provider.`,
+          code1: `// --------------- Ex1 : idempotent checkout transaction ----------------
+async function placeOrder(command) {
+  const session = await mongoose.startSession();
+
+  try {
+    return await session.withTransaction(async () => {
+      const requestHash = createHash("sha256")
+        .update(JSON.stringify({
+          tenantId: command.tenantId,
+          cartId: command.cartId,
+          paymentMethodId: command.paymentMethodId
+        }))
+        .digest("hex");
+
+      const existing = await IdempotencyRequest.findOne({
+        tenantId: command.tenantId,
+        key: command.idempotencyKey
+      }).session(session);
+
+      if (existing) {
+        if (existing.requestHash !== requestHash) {
+          throw new AppError(409, "IDEMPOTENCY_CONFLICT",
+            "Key was used with a different request");
+        }
+        return existing.result;
+      }
+
+      await reserveInventory(command, session);
+
+      const order = await Order.create([{
+        tenantId: command.tenantId,
+        userId: command.userId,
+        items: command.serverItems,
+        total: command.serverTotal,
+        status: "PENDING_PAYMENT"
+      }], { session });
+
+      await IdempotencyRequest.create([{
+        tenantId: command.tenantId,
+        key: command.idempotencyKey,
+        requestHash,
+        result: {
+          orderId: String(order[0]._id),
+          status: "PENDING_PAYMENT"
+        }
+      }], { session });
+
+      await Outbox.create([{
+        eventId: crypto.randomUUID(),
+        eventType: "order.pending",
+        aggregateId: String(order[0]._id),
+        payload: {
+          tenantId: command.tenantId,
+          orderId: String(order[0]._id),
+          total: command.serverTotal
+        },
+        publishedAt: null
+      }], { session });
+
+      return {
+        orderId: String(order[0]._id),
+        status: "PENDING_PAYMENT"
+      };
+    });
+  } finally {
+    await session.endSession();
+  }
+}
+
+// --------------- Ex2 : provider call is independently idempotent ----------------
+async function authorizePayment(order) {
+  try {
+    return await paymentProvider.charge({
+      amount: order.total,
+      currency: "USD",
+      idempotencyKey: \`payment: \${order.tenantId}: \${order.id}\`,
+      timeoutMs: 8000
+    });
+  } catch (error) {
+    await reconciliationQueue.add("payment.reconcile", {
+      tenantId: order.tenantId,
+      orderId: order.id
+    }, { jobId: \`reconcile: \${order.id}\` });
+    return { status: "UNKNOWN" };
+  }
+}
+
+// --------------- Ex3 : outbox publisher ----------------
+async function publishOutboxBatch() {
+  const events = await Outbox.find({
+    publishedAt: null,
+    attempts: { $lt: 10 }
+  }).sort({ createdAt: 1 }).limit(100);
+
+  for (const event of events) {
+    await broker.publish(event.eventType, event.payload, {
+      messageId: event.eventId
+    });
+
+    await Outbox.updateOne(
+      { _id: event._id, publishedAt: null },
+      { $set: { publishedAt: new Date() } }
+    );
+  }
+}
+
+// --------------- Ex4 : webhook inbox/deduplication ----------------
+async function handlePaymentWebhook(event) {
+  const inbox = await Inbox.findOneAndUpdate(
+    { providerEventId: event.id },
+    { $setOnInsert: { state: "processing" } },
+    { upsert: true, new: true }
+  );
+
+  if (inbox.alreadyExists) return { duplicate: true };
+
+  await applyPaymentResult(event);
+  await Inbox.updateOne(
+    { providerEventId: event.id },
+    { $set: { state: "processed" } }
+  );
+}`
+        }
+      ]
+    },
+    {
+      id: 76,
+      section: "Senior Real-Time Architecture",
+      title: "WebSocket Authentication and Cross-Instance Scaling",
+      note: [
+        {
+          definition: `WebSockets provide a persistent bidirectional channel after an HTTP upgrade. Socket.IO adds reconnection, acknowledgments, rooms, namespaces, and adapters. Stateless HTTP APIs scale with replicas; Socket.IO replicas need shared fan-out and durable reconciliation because one socket belongs to one process.`,
+          interview: `Answer: "The browser sends a short-lived token in the Socket.IO handshake. The server verifies identity and stores principal data on the socket, but room membership requires an authorization check against tenant and resource. We attach a Redis adapter for cross-process delivery. The order service writes a durable event or outbox; all replicas receive it and emit to authorized rooms. The client reconnects, requests missed events, and reconciles REST state."`,
+          text1: `<b>Real order-tracking scenario</b>
+          <br/>1. User is on Node replica 1.
+          <br/>2. Browser joins <code>order:orderId</code> after tenant/resource authorization.
+          <br/>3. Checkout is processed on replica 2.
+          <br/>4. Order status changes in MongoDB.
+          <br/>5. Outbox publisher emits event through Redis broker.
+          <br/>6. Replica 1 receives it through the Socket.IO Redis adapter and emits to local sockets.
+          <br/><br/><b>Security rules</b>
+          <br/>• Authentication occurs at handshake
+          <br/>• Authorization occurs for join and every sensitive command
+          <br/>• Room membership is not a database authorization boundary
+          <br/>• Socket payload size is bounded
+          <br/>• Commands are rate limited
+          <br/>• Tokens are validated, not trusted merely because they existed at connection time
+          <br/><br/><b>Reconnect handling</b>
+          <br/>WebSocket reconnects do not automatically recover all missed business events. Add sequence numbers or last-event IDs and reconcile by REST API or a replay endpoint.
+          <br/><br/><b>Scaling</b>
+          <br/>Use sticky sessions if needed by a transport, but do not make business state sticky. Shared broker/adapter fan-out should deliver to every replica. Redis Pub/Sub may be suitable for ephemeral fan-out; use Redis Streams or Kafka/RabbitMQ for durable event handling.`,
+          code1: `// --------------- Ex1 : handshake authentication ----------------
+import { Server } from "socket.io";
+import { createAdapter } from "@socket.io/redis-adapter";
+
+const io = new Server(httpServer, {
+  cors: { origin: ["https://app.example.com"], credentials: true },
+  maxHttpBufferSize: 10_000,
+  pingTimeout: 20_000
+});
+
+io.adapter(createAdapter(pubRedis, subRedis));
+
+io.use(async (socket, next) => {
+  try {
+    const token = socket.handshake.auth.accessToken;
+    socket.user = await verifyAccessToken(token);
+    next();
+  } catch (error) {
+    next(new Error("Unauthorized"));
+  }
+});
+
+// --------------- Ex2 : authorize room join ----------------
+io.on("connection", (socket) => {
+  socket.on("order:subscribe", async ({ orderId }, ack) => {
+    const order = await Order.findOne({
+      _id: orderId,
+      tenantId: socket.user.tenantId
+    }).select("_id").lean();
+
+    if (!order) {
+      return ack({ ok: false, code: "FORBIDDEN" });
+    }
+
+    await socket.join(\`tenant:\${socket.user.tenantId}:order:\${orderId}\`);
+
+    const missedFrom = socket.handshake.auth.lastSequence || 0;
+    ack({
+      ok: true,
+      lastSequence: await EventSequence.read(orderId),
+      missedEvents: await EventStore.findAfter(orderId, missedFrom)
+    });
+  });
+});
+
+// --------------- Ex3 : publish domain event ----------------
+async function publishStatusChanged(event) {
+  await broker.publish("order.statusChanged", event, {
+    messageId: event.eventId
+  });
+
+  // The Redis Socket.IO adapter distributes this to replicas.
+  io.to(\`tenant:\${event.tenantId}:order:\${event.orderId}\`)
+    .emit("order.statusChanged", {
+      eventId: event.eventId,
+      sequence: event.sequence,
+      status: event.status,
+      updatedAt: event.updatedAt
+    });
+}
+
+// --------------- Ex4 : client reconnection reconciliation ----------------
+socket.on("connect", () => {
+  socket.emit("order:subscribe", {
+    orderId
+  }, async ({ ok, missedEvents, lastSequence }) => {
+    if (!ok) return;
+    applyEvents(missedEvents);
+    saveSequence(lastSequence);
+
+    // REST reconciliation is the source of truth.
+    const freshOrder = await fetch(\`/api/v1/orders/\${orderId}\`);
+  });
+});`
+        }
+      ]
+    },
+    {
+      id: 77,
+      section: "Senior Interview Preparation",
+      title: "Trade-Off Questions: Node, Express and MongoDB",
+      note: [
+        {
+          definition: `Senior interviews test decision quality, not memorized definitions. A strong answer states requirements, options, trade-offs, failure modes, observability, and a rollback or operational plan.`,
+          interview: `Use this format: "Problem, constraints, options, selected approach, why, what we measure, how it fails, and rollback." For Node runtime, discuss event loop/worker/queue. For Express, discuss middleware and error boundaries. For MongoDB, discuss access patterns, indexes, consistency, and transactions. For caching, discuss TTL and stampede. For real-time systems, discuss WebSocket state and reconnection.`,
+          text1: `<b>Likely senior questions</b>
+          <br/>• Why is Node.js fast despite one JavaScript thread?
+          <br/>• What does libuv do that V8 does not?
+          <br/>• What happens to <code>fs.readFile</code>, a Mongo query, and <code>crypto.pbkdf2</code>?
+          <br/>• Why does cluster not fix a blocked event loop?
+          <br/>• How would you find and prevent event-loop starvation?
+          <br/>• Why can a Promise be microtask and an I/O callback macrotask?
+          <br/>• What is the difference between retry, backoff, timeout, bulkhead, and circuit breaker?
+          <br/>• How do you secure SSRF, CORS, JWT, cookies, headers, and file uploads?
+          <br/>• How would you prevent duplicate payments and webhook events?
+          <br/>• How would you paginate 10 million orders?
+          <br/>• Why does MongoDB need compound indexes in ESR order?
+          <br/>• How would you migrate MongoDB fields with rolling deployments?
+          <br/>• When is Change Stream not enough?
+          <br/>• How would you scale Socket.IO across replicas?
+          <br/>• How would you design graceful shutdown and dependency health?
+          <br/><br/><b>Answer example: high Node latency</b>
+          <br/>Measure P99 event-loop delay, CPU, GC, Mongo pool wait, Redis latency, OS sockets, and outbound HTTP timeout. If CPU is high, profile and move heavy work to workers/queue. If pool wait is high, reduce concurrency or pool misuse. If DB latency is high, inspect queries and indexes. If Redis is unavailable, use the documented fail policy.
+          <br/><br/><b>Answer example: MongoDB aggregation</b>
+          <br/>Move the <code>$match</code> first, use a tenant/status/date index, project only needed fields, set maxTimeMS, and precompute heavy report periods. Do not aggregate live payment records interactively if the workload is unbounded.
+          <br/><br/><b>Answer example: microservices</b>
+          <br/>A modular monolith is usually the first production choice. Split by business capability only when independent deployment, scaling, ownership, or availability justify distributed consistency and operations. An API Gateway does not solve database ownership or distributed transactions.
+          <br/><br/><b>Red flags to avoid</b>
+          <br/>• <code>UV_THREADPOOL_SIZE</code> fixes every slow API
+          <br/>• Cluster fixes CPU inside one request
+          <br/>• Redis cache is the source of truth
+          <br/>• JWT in localStorage is always safe
+          <br/>• MongoDB transactions make every workflow ACID
+          <br/>• Outbox means exactly once
+          <br/>• Socket room membership is authorization
+          <br/>• <code>skip()</code> is good pagination
+          <br/>• More indexes improve every query
+          <br/>• Migrations can stop traffic and update millions of records safely
+          <br/><br/><b>Whiteboard architecture: checkout</b>
+          <br/>React -> API Gateway/Express -> order service -> MongoDB -> payment provider
+          <br/>MongoDB transaction: inventory, order, idempotency, outbox
+          <br/>Outbox publisher -> broker -> invoice, email, shipping consumers
+          <br/>Redis: cache, rate limit, socket adapter
+          <br/>Mongo Change Stream: cache/reconciliation, not primary mandatory delivery
+          <br/>Observability: request ID, trace ID, metrics, logs, queue lag, P99 latency`,
+          code1: `// --------------- Ex1 : interview-ready timeout and retry policy ----------------
+async function callPayment(payload) {
+  return retry(
+    () => fetch("https://payments.internal/charges", {
+      method: "POST",
+      headers: {
+        "Idempotency-Key": \`payment: \${payload.orderId}\`,
+        "X-Trace-Id": payload.traceId
+      },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(8000)
+    }),
+    {
+      attempts: 3,
+      retryStatuses: new Set([429, 502, 503, 504]),
+      backoff: "exponential-with-jitter"
+    }
+  );
+}
+
+// --------------- Ex2 : safe senior health-check policy ----------------
+app.get("/health/live", (req, res) => {
+  res.json({ status: "alive" });
+});
+
+app.get("/health/ready", async (req, res) => {
+  const mongoReady = await checkMongoWithin(500);
+  const redisReady = await checkRedisWithin(500);
+
+  res.status(mongoReady ? 200 : 503).json({
+    status: mongoReady && redisReady ? "ready" : "not-ready",
+    mongo: mongoReady,
+    redis: redisReady
+  });
+});
+
+// --------------- Ex3 : final senior answer structure ----------------
+// 1. Requirement and SLO
+// 2. Threat model and data ownership
+// 3. Proposed architecture
+// 4. API and data model
+// 5. Consistency and idempotency
+// 6. Indexes and cache
+// 7. Failure and retry behavior
+// 8. Security
+// 9. Observability
+// 10. Rollout, rollback, and load testing`
+        }
+      ]
+    },
+    {
+      id: 78,
+      section: "Senior Interview Questions",
+      title: "1. How would you troubleshoot an API whose P99 latency suddenly increased?",
+      note: [
+        {
+          definition: `A senior answer separates end-user latency into queue wait, application CPU, event-loop delay, database wait, cache wait, outbound dependency wait, garbage collection, and network/connection limits.`,
+          interview: `Use the METRICS method:
+<br/>1. Define the endpoint and baseline.
+<br/>2. Compare deploy, traffic, payload, region, tenant, and tenant-plan dimensions.
+<br/>3. Measure P50/P95/P99, throughput, errors, saturation, and dependencies.
+<br/>4. Trace one slow request.
+<br/>5. Identify whether time is spent in JS, MongoDB, Redis, payment, DNS, queue, or the OS.
+<br/>6. Mitigate, then verify.
+<br/><br/>Real example: P99 became 8 seconds after a release. A 3-second Mongo query was missing an index, 1,000 slow requests consumed the 30 Mongo connections, and all later requests waited 5 seconds. Fix query/index first, then limit concurrency and set operation timeout.`,
+          text1: `<b>Red flags</b>
+          <br/>• Measuring average latency instead of P95/P99
+          <br/>• Adding more replicas without measuring saturation
+          <br/>• Increasing database pool size when the database is the bottleneck
+          <br/>• Retrying every timeout instead of using retry budget
+          <br/>• Calling Redis, MongoDB, and payment APIs without timeouts`,
+          code1: `// --------------- Ex1 : trace an HTTP route ----------------
+app.use((req, res, next) => {
+  req.requestId = crypto.randomUUID();
+  req.startedAt = process.hrtime.bigint();
+  res.setHeader("x-request-id", req.requestId);
+
+  res.on("finish", () => {
+    const ms = Number(process.hrtime.bigint() - req.startedAt) / 1e6;
+    logger.info({
+      event: "http.request",
+      requestId: req.requestId,
+      tenantId: req.tenant?.id,
+      method: req.method,
+      path: req.route?.path || req.path,
+      statusCode: res.statusCode,
+      durationMs: Number(ms.toFixed(2)),
+      userAgent: req.get("user-agent")
+    });
+  });
+  next();
+});
+
+// --------------- Ex2 : bounded operation metrics ----------------
+async function measure(name, operation) {
+  const start = performance.now();
+  try {
+    const value = await operation();
+    metrics.operationDuration.observe({ name, status: "success" },
+      performance.now() - start);
+    return value;
+  } catch (error) {
+    metrics.operationDuration.observe({ name, status: "error" },
+      performance.now() - start);
+    throw error;
+  }
+}
+
+// --------------- Ex3 : enforce database timeout ----------------
+const orders = await measure("mongo.orders", () =>
+  Order.find({
+    tenantId,
+    status: "PAID"
+  })
+    .sort({ createdAt: -1 })
+    .limit(50)
+    .maxTimeMS(1500)
+    .lean()
+);`
+        }
+      ]
+    },
+    {
+      id: 79,
+      section: "",
+      title: "2. How do you prevent Node.js event-loop blocking?",
+      note: [
+        {
+          definition: `The event loop is blocked when synchronous JavaScript or a callback monopolizes the main thread. This delays timers, I/O callbacks, middleware, health checks, and responses for every user.`,
+          interview: `Answer: "I profile CPU and event-loop delay. For CPU-heavy work I use a bounded worker pool or queue, for large I/O I use streams and backpressure, and for blocking APIs I replace synchronous fs/crypto calls. I also enforce payload limits and bounded concurrency. Cluster is used for CPU isolation and throughput, not as a patch for expensive synchronous logic."`,
+          text1: `<b>Real-time example</b>
+          <br/>An export endpoint loops through 200,000 order objects using <code>JSON.stringify()</code> and synchronous compression. P99 for every checkout request increases. The export is moved to a queue; workers stream CSV to object storage and notify the user when complete.`,
+          code1: `// --------------- Ex1 : bad synchronous work ----------------
+app.get("/bad-export", (req, res) => {
+  const csv = ordersFromMemory
+    .map((order) => toCsv(order))
+    .join("\\n"); // blocks the main thread
+  res.send(csv);
+});
+
+// --------------- Ex2 : good queue and stream flow ----------------
+app.post("/api/v1/exports", async (req, res, next) => {
+  try {
+    const exportJob = await exportQueue.add("order-export", {
+      tenantId: req.tenant.id,
+      requestedBy: req.user.id,
+      filters: req.validatedBody
+    }, {
+      jobId: \`export:\${req.tenant.id}: \${crypto.randomUUID()}\`,
+      removeOnComplete: 100,
+      removeOnFail: 100
+    });
+
+    res.status(202).json({
+      jobId: exportJob.id,
+      statusUrl: \`/api/v1/exports/\${exportJob.id}\`
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// --------------- Ex3 : monitor event-loop delay ----------------
+const histogram = monitorEventLoopDelay({ resolution: 20 });
+histogram.enable();
+
+setInterval(() => {
+  const p99 = histogram.percentile(99) / 1e6;
+  metrics.eventLoopDelay.set(p99);
+
+  if (p99 > 100) {
+    logger.warn({ p99Ms: p99 }, "Event loop is degraded");
+  }
+  histogram.reset();
+}, 10_000);
+
+// --------------- Ex4 : bounded worker concurrency ----------------
+const reportSemaphore = new Semaphore({ max: 4 });
+
+app.post("/reports", async (req, res, next) => {
+  await reportSemaphore.acquire();
+  try {
+    const result = await reportWorkerPool.run(req.validatedBody);
+    res.json(result);
+  } finally {
+    reportSemaphore.release();
+  }
+});`
+        }
+      ]
+    },
+    {
+      id: 80,
+      section: "",
+      title: "3. How would you design a scalable Express API for 100,000 users?",
+      note: [
+        {
+          definition: `Scale begins with requirements: reads/writes, peak QPS, payload, availability, latency, consistency, tenant isolation, and failure objectives. The answer should cover stateless replicas, cache, database, queues, health, observability, and rollout.`,
+          interview: `A complete answer:
+<br/>• Put Express behind a load balancer.
+<br/>• Keep application instances stateless.
+<br/>• Store sessions in Redis or HttpOnly cookies.
+<br/>• Use one MongoClient pool per process.
+<br/>• Index tenant-scoped queries.
+<br/>• Cache read-heavy stable data with TTL and invalidation.
+<br/>• Move reports/emails/webhooks to queues.
+<br/>• Limit and time every external operation.
+<br/>• Add health, tracing, metrics, logs, and SLO alerts.
+<br/>• Deploy replicas with rolling health checks.
+<br/>• Test with realistic peak traffic and failure injection.`,
+          text1: `<b>Real architecture</b>
+          <br/>CDN -> load balancer -> Express replicas -> MongoDB + Redis
+          <br/>Express -> broker/queue -> workers -> object storage/provider
+          <br/><br/><b>Stateless rule</b>
+          <br/>Do not keep sessions, Socket.IO rooms, scheduled jobs, or locks in local memory unless a replica is explicitly authoritative.
+          <br/><br/><b>Database rule</b>
+          <br/>Index for actual API access patterns. Use cursor pagination. Apply connection and operation limits. Add read replicas only after primary bottlenecks are measured.`,
+          code1: `// --------------- Ex1 : one process-level Mongo/Redis client ----------------
+const mongo = new MongoClient(process.env.MONGO_URI, {
+  maxPoolSize: 30,
+  serverSelectionTimeoutMS: 5000,
+  socketTimeoutMS: 10000,
+  waitQueueTimeoutMS: 3000
+});
+await mongo.connect();
+
+const redis = createRedisClient({
+  url: process.env.REDIS_URL,
+  socket: {
+    connectTimeout: 3000,
+    commandTimeout: 3000
+  }
+});
+await redis.connect();
+
+// --------------- Ex2 : bounded parallel user request limit ----------------
+const ingressSemaphore = new Semaphore({ max: 500 });
+
+app.use(async (req, res, next) => {
+  if (!await ingressSemaphore.tryAcquire()) {
+    res.setHeader("Retry-After", "1");
+    return res.status(503).json({ code: "OVERLOADED" });
+  }
+  res.on("finish", ingressSemaphore.release);
+  next();
+});
+
+// --------------- Ex3 : cache-aside and stampede lock ----------------
+async function getDashboard(tenantId) {
+  const key = \`dashboard:\${tenantId}\`;
+  const cached = await redis.get(key);
+  if (cached) return JSON.parse(cached);
+
+  const lockKey = \`lock:\${key}\`;
+  const acquired = await redis.set(lockKey, "1", "NX", "EX", 5);
+  if (!acquired) return staleDashboardFallback(tenantId);
+
+  try {
+    const data = await buildDashboard(tenantId);
+    await redis.set(key, JSON.stringify(data), "EX", 300);
+    return data;
+  } finally {
+    await redis.del(lockKey);
+  }
+}`
+        }
+      ]
+    },
+    {
+      id: 81,
+      section: "",
+      title: "4. How do you prevent duplicate payments?",
+      note: [
+        {
+          definition: `Duplicate payments occur when a client retries, a network response is lost, a webhook is replayed, or an application publishes a charge twice. Idempotency requires stable keys and persisted operation results, not just a database unique index.`,
+          interview: `Design answer:
+<br/>• Generate an order-level idempotency key.
+<br/>• Store key, request hash, status, and original provider result.
+<br/>• Compare repeated request hash.
+<br/>• Send the key to the payment provider.
+<br/>• Store provider transaction ID.
+<br/>• Deduplicate webhook event IDs in an inbox.
+<br/>• Reconcile unknown/timeout states.
+<br/>• Never retry a 400 validation or 403 authorization payment without a state change.`,
+          text1: `<b>Real scenario</b>
+          <br/>A customer clicks Pay twice. Both checkout POST requests reach Express. The idempotency record has one order and one provider charge key. The second request returns the first result. A timeout after provider success causes reconciliation by order/payment ID; the webhook replay updates the inbox once.`,
+          code1: `// --------------- Ex1 : application idempotency record ----------------
+async function createPayment(command) {
+  const requestHash = createHash("sha256")
+    .update(JSON.stringify({
+      orderId: command.orderId,
+      amount: command.amount,
+      currency: command.currency,
+      paymentMethodId: command.paymentMethodId
+    }))
+    .digest("hex");
+
+  const existing = await IdempotencyPayment.findOneAndUpdate(
+    {
+      tenantId: command.tenantId,
+      key: \`payment:\${command.orderId}\`
+    },
+    {
+      $setOnInsert: {
+        requestHash,
+        status: "PROCESSING"
+      }
+    },
+    { upsert: true, new: true, includeResult: "after" }
+  );
+
+  if (!existing.lastErrorObject?.upserted) {
+    if (existing.requestHash !== requestHash) {
+      throw new AppError(409, "IDEMPOTENCY_CONFLICT",
+        "Payment key was used for a different request");
+    }
+    return existing.result;
+  }
+
+  return startProviderCharge(command, requestHash);
+}
+
+// --------------- Ex2 : provider call ----------------
+async function startProviderCharge(command, requestHash) {
+  const result = await fetch("https://provider.example/v1/charges", {
+    method: "POST",
+    headers: {
+      "Authorization": "Bearer " + process.env.PAYMENT_KEY,
+      "Idempotency-Key": \`payment:\${command.tenantId}: \${command.orderId}\`
+    },
+    body: JSON.stringify({
+      amount: command.amount,
+      currency: command.currency,
+      paymentMethodId: command.paymentMethodId
+    }),
+    signal: AbortSignal.timeout(8000)
+  }).then((response) => response.json());
+
+  await IdempotencyPayment.updateOne(
+    { key: \`payment:\${command.orderId}\`, requestHash },
+    {
+      $set: {
+        status: result.status,
+        providerChargeId: result.id,
+        result
+      }
+    }
+  );
+
+  return result;
+}
+
+// --------------- Ex3 : webhook inbox ----------------
+async function handleWebhook(event) {
+  const inbox = await PaymentInbox.findOneAndUpdate(
+    { providerEventId: event.id },
+    { $setOnInsert: { state: "PROCESSING" } },
+    { upsert: true, new: true, includeResult: "after" }
+  );
+
+  if (!inbox.lastErrorObject?.upserted) {
+    return { duplicate: true };
+  }
+
+  await applyPaymentEvent(event);
+  await PaymentInbox.updateOne(
+    { providerEventId: event.id },
+    { $set: { state: "PROCESSED" } }
+  );
+}`
+        }
+      ]
+    },
+    {
+      id: 82,
+      section: "",
+      title: "5. SQL versus MongoDB: when would you choose each?",
+      note: [
+        {
+          definition: `Choose by transaction, query, consistency, scalability, schema, reporting, team, and operational requirements rather than trend.`,
+          interview: `Answer: "I choose MongoDB for document-shaped, tenant-owned aggregates and high write or flexible read models when access patterns are clear. I choose PostgreSQL for complex joins, strict relational integrity, ad hoc reporting, financial ledgers, or mature transactional constraints. MongoDB can enforce validation and transactions, but that does not make it a relational database without careful modeling."`,
+          text1: `<b>Real choice: e-commerce checkout</b>
+          <br/>MongoDB is suitable for order documents, catalog snapshots, tenant ownership, and event/outbox workflows. PostgreSQL is suitable for accounting ledger and complex reconciliation requiring constraints and joins.
+          <br/><br/><b>Data modeling</b>
+          <br/>MongoDB: embed product snapshot and bounded address in each order.
+          <br/>MongoDB: reference catalog for live product edits.
+          <br/>PostgreSQL: ledger double-entry lines with foreign keys and constraints.
+          <br/><br/><b>Interview follow-up</b>
+          <br/>Explain that MongoDB supports transactions, but cross-document transactions add complexity and latency. PostgreSQL handles referential integrity and joins naturally but vertical scaling and some replication patterns differ.`,
+          code1: `// --------------- Ex1 : MongoDB order snapshot ----------------
+const order = await Order.create({
+  tenantId,
+  userId,
+  shippingAddress: {
+    line1: address.line1,
+    city: address.city,
+    postalCode: address.postalCode
+  },
+  items: cart.items.map((item) => ({
+    productId: item.productId,
+    name: item.nameSnapshot,
+    price: item.priceSnapshot,
+    quantity: item.quantity
+  })),
+  total: serverCalculatedTotal,
+  status: "PENDING_PAYMENT"
+});
+
+// --------------- Ex2 : relational accounting invariant example ----------------
+// PostgreSQL
+// BEGIN;
+// INSERT INTO ledger_entries(account_id, debit, credit, currency)
+// VALUES ('cash', 100, 0, 'USD'),
+//        ('revenue', 0, 100, 'USD');
+// CHECK (SUM(debit) = SUM(credit));
+// COMMIT;
+
+// --------------- Ex3 : MongoDB avoids join for the customer read ----------------
+const orderView = await Order.findOne(
+  { _id: orderId, tenantId },
+  {
+    status: 1,
+    total: 1,
+    items: 1,
+    shippingAddress: 1,
+    createdAt: 1
+  }
+).lean();`
+        }
+      ]
+    },
+    {
+      id: 83,
+      section: "",
+      title: "6. How do you handle MongoDB transactions correctly?",
+      note: [
+        {
+          definition: `MongoDB transactions provide atomic commit/abort for participating operations. They should be short, retried for transient commit errors, and used only when short multi-document invariants genuinely require them.`,
+          interview: `Answer:
+<br/>• Start one session.
+<br/>• Read and write within that session.
+<br/>• Catch transient transaction label.
+<br/>• Retry the entire transaction from an idempotency-safe state.
+<br/>• Do not retry external payment APIs inside a database transaction.
+<br/>• Keep operations short and avoid user-facing waits.
+<br/>• Use idempotency/outbox for external side effects.
+<br/>• Do not use transactions as a distributed saga.`,
+          text1: `<b>Real scenario</b>
+          <br/>Reserve inventory and create a pending order. If inventory reserve succeeds but order create fails, withTransaction rolls the inventory update back. Publish order.pending in the outbox in the same transaction. Payment is outside the transaction.`,
+          code1: `// --------------- Ex1 : retryable transaction ----------------
+async function reserveAndCreate(command) {
+  const session = await mongoose.startSession();
+
+  try {
+    let result;
+
+    await session.withTransaction(
+      async () => {
+        await Inventory.updateOne(
+          {
+            tenantId: command.tenantId,
+            sku: command.sku,
+            available: { $gte: command.quantity }
+          },
+          { $inc: { available: -command.quantity, reserved: command.quantity } },
+          { session }
+        ).then((write) => {
+          if (write.modifiedCount !== 1) {
+            throw new AppError(409, "OUT_OF_STOCK",
+              "Requested quantity is unavailable");
+          }
+        });
+
+        const [order] = await Order.create([{
+          tenantId: command.tenantId,
+          userId: command.userId,
+          sku: command.sku,
+          quantity: command.quantity,
+          status: "PENDING_PAYMENT"
+        }], { session });
+
+        await Outbox.create([{
+          eventId: crypto.randomUUID(),
+          eventType: "order.pending",
+          aggregateId: String(order._id),
+          payload: {
+            tenantId: command.tenantId,
+            orderId: String(order._id)
+          }
+        }], { session });
+
+        result = { orderId: String(order._id) };
+      },
+      {
+        readConcern: { level: "snapshot" },
+        writeConcern: { w: "majority" },
+        maxCommitTimeMS: 3000
+      }
+    );
+
+    return result;
+  } finally {
+    await session.endSession();
+  }
+}`
+        }
+      ]
+    },
+    {
+      id: 84,
+      section: "",
+      title: "7. How do you secure SSRF and unsafe URL fetches?",
+      note: [
+        {
+          definition: `Server-Side Request Forgery occurs when a server fetches attacker-chosen URLs and reaches internal services, metadata endpoints, or private networks. It is not solved only by URL regex validation.`,
+          interview: `Answer:
+<br/>• Disallow arbitrary user input unless explicitly required.
+<br/>• Parse URL and require HTTPS where appropriate.
+<br/>• Resolve DNS server-side.
+<br/>• Block loopback, link-local, private, multicast, reserved, and cloud metadata addresses.
+<br/>• Recheck the IP after DNS to prevent DNS rebinding.
+<br/>• Disable HTTP redirects or validate every redirect target.
+<br/>• Use an egress allowlist and dedicated fetch proxy.
+<br/>• Bound protocol, redirects, size, timeout, and content type.`,
+          text1: `<b>Real scenario</b>
+          <br/>A webhook import endpoint accepts <code>http://169.254.169.254/latest/meta-data/</code>. It would expose cloud credentials unless IP and protocol controls reject it. An SSRF-safe service sends outbound requests through a restricted proxy or allowlists approved hosts.`,
+          code1: `// --------------- Ex1 : blocked address check ----------------
+import net from "node:net";
+import dns from "node:dns/promises";
+
+function isBlockedAddress(address) {
+  if (net.isIPv4(address)) {
+    const [a, b] = address.split(".").map(Number);
+    return (
+      a === 10 ||
+      (a === 172 && b >= 16 && b <= 31) ||
+      (a === 192 && b === 168) ||
+      (a === 127) ||
+      (a === 169 && b === 254) ||
+      (a === 0)
+    );
+  }
+
+  return address === "::1" ||
+    address.startsWith("fc") ||
+    address.startsWith("fd") ||
+    address.startsWith("fe80:");
+}
+
+// --------------- Ex2 : validate host and resolved IP ----------------
+async function safeFetch(userUrl, allowedHost) {
+  const url = new URL(userUrl);
+  if (url.protocol !== "https:") throw new Error("HTTPS required");
+  if (url.username || url.password) throw new Error("Credentials forbidden");
+  if (url.hostname !== allowedHost) throw new Error("Host not allowed");
+
+  const addresses = await dns.lookup(url.hostname, { all: true });
+  if (addresses.length === 0 ||
+      addresses.every(({ address }) => isBlockedAddress(address))) {
+    throw new Error("Unreachable target");
+  }
+
+  return fetch(url, {
+    redirect: "manual",
+    signal: AbortSignal.timeout(5000),
+    headers: { Accept: "application/json" }
+  });
+}`
+        }
+      ]
+    },
+    {
+      id: 85,
+      section: "",
+      title: "8. How do you design graceful shutdown and rolling deployments?",
+      note: [
+        {
+          definition: `Graceful shutdown makes a process stop accepting traffic, remove readiness, drain existing work, close dependencies, flush telemetry, and exit. It prevents rolling deploys from dropping active requests or queue jobs.`,
+          interview: `Answer:
+<br/>• Kubernetes marks pod unready before SIGTERM.
+<br/>• Express closes the listener.
+<br/>• HTTP server waits for active requests.
+<br/>• Queue workers stop pulling and finish or requeue jobs.
+<br/>• MongoDB and Redis clients close.
+<br/>• Logs/traces flush.
+<br/>• A deadline forces exit.
+<br/>• Readiness never just checks process liveness.
+<br/>• Singleton jobs use leader election or an external scheduler.`,
+          text1: `<b>Real scenario</b>
+          <br/>During a rolling deploy, a pod receives SIGTERM while 200 active checkouts remain. The pod stops accepting new connections and lets active requests finish. Queue workers stop claiming jobs and release active work for replay. After 30 seconds it exits.`,
+          code1: `let shuttingDown = false;
+
+async function gracefulShutdown(signal) {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  logger.info({ signal }, "Starting graceful shutdown");
+
+  readinessReady = false;
+  server.close(async () => {
+    await Promise.race([
+      drainHttpRequests(),
+      sleep(20_000)
+    ]);
+
+    await queueWorker.close();
+    await mongoose.disconnect();
+    await redis.quit();
+    await flushTelemetry();
+    process.exit(0);
+  });
+
+  setTimeout(() => {
+    logger.error("Forced shutdown timeout");
+    process.exit(1);
+  }, 30_000).unref();
+}
+
+process.on("SIGTERM", () => gracefulShutdown("SIGTERM"));
+process.on("SIGINT", () => gracefulShutdown("SIGINT"));
+
+let readinessReady = true;
+
+app.get("/health/ready", async (req, res) => {
+  if (!readinessReady) return res.status(503).json({ ready: false });
+
+  const mongo = await mongoPingWithin(500);
+  const redis = await redisPingWithin(500);
+  res.status(mongo && redis ? 200 : 503).json({
+    ready: mongo && redis,
+    mongo,
+    redis
+  });
+});`
+        }
+      ]
+    },
+    {
+      id: 86,
+      section: "",
+      title: "9. How would you migrate MongoDB fields without downtime?",
+      note: [
+        {
+          definition: `MongoDB migrations should be backward compatible across old and new application replicas. Use expand/contract, dual reads/writes, batched checkpointed updates, and strict validation only after rollback is no longer required.`,
+          interview: `Answer:
+<br/>1. Keep old field.
+<br/>2. Add new field and schema version.
+<br/>3. Deploy code that reads and writes both shapes.
+<br/>4. Run a resumable batch migration.
+<br/>5. Verify counts and read/ write consistency.
+<br/>6. Switch read preference to new field.
+<br/>7. Add strict validation and remove fallback later.
+<br/><br/>Never loop over all documents in deployment startup or update 10 million documents in one operation.`,
+          text1: `<b>Real scenario</b>
+          <br/>Rename <code>customerAddress</code> to <code>shippingAddress</code>. Every replica for 30 minutes can be old or new. Dual-read avoids null data. The migration resumes from a checkpoint. Strict validation is enabled after both deployments are stable.`,
+          code1: `// --------------- Ex1 : dual-read customer address ----------------
+function getShippingAddress(customer) {
+  if (customer.shippingAddress) return customer.shippingAddress;
+
+  return {
+    line1: customer.customerAddress?.line1 || "",
+    city: customer.customerAddress?.city || "",
+    postalCode: customer.customerAddress?.postalCode || ""
+  };
+}
+
+// --------------- Ex2 : checkpointed migration ----------------
+async function migrateCustomerAddressBatch() {
+  const checkpoint = await MigrationCheckpoint.findOne({
+    name: "customer-address-v2"
+  }).lean();
+
+  const filter = {
+    schemaVersion: { $lt: 2 },
+    shippingAddress: { $exists: false },
+    ...(checkpoint ? { _id: { $gt: checkpoint.lastId } } : {})
+  };
+
+  const customers = await Customer.find(filter)
+    .sort({ _id: 1 })
+    .limit(500)
+    .lean();
+
+  if (!customers.length) return { complete: true };
+
+  const operations = customers.map((customer) => ({
+    updateOne: {
+      filter: { _id: customer._id, schemaVersion: { $lt: 2 } },
+      update: {
+        $set: {
+          shippingAddress: getShippingAddress(customer),
+          schemaVersion: 2
+        }
+      }
+    }
+  }));
+
+  await Customer.bulkWrite(operations, { ordered: false });
+  await MigrationCheckpoint.updateOne(
+    { name: "customer-address-v2" },
+    { $set: { lastId: customers.at(-1)._id } },
+    { upsert: true }
+  );
+
+  return { complete: false, migrated: operations.length };
+}`
+        }
+      ]
+    },
+    {
+      id: 87,
+      section: "",
+      title: "10. How do you design an order notification system?",
+      note: [
+        {
+          definition: `The system must deliver order events reliably to email, push, SMS, WebSocket, and analytics without making checkout dependent on external providers.`,
+          interview: `Answer:
+<br/>• Checkout transaction creates order and outbox event.
+<br/>• Publisher reads outbox with monotonic checkpoint.
+<br/>• Broker assigns tenant/order partition key.
+<br/>• Workers use idempotency event IDs.
+<br/>• Retry transient failures with backoff and jitter.
+<br/>• Dead-letter permanent failures.
+<br/>• Alert on queue lag and oldest job age.
+<br/>• WebSocket status also reconciles over REST.
+<br/>• Consumers store inbox records to deduplicate replay.`,
+          text1: `<b>Real scenario</b>
+          <br/>A paid order creates <code>order.paid</code>. Email, invoice, SMS, analytics, and WebSocket use separate consumers. Payment state is the source of truth. Email delivery is not required to confirm payment.`,
+          code1: `// --------------- Ex1 : outbox publisher ----------------
+async function publishOrderEvents() {
+  const events = await Outbox.find({
+    publishedAt: null,
+    attempts: { $lt: 10 }
+  }).sort({ createdAt: 1 }).limit(100);
+
+  for (const event of events) {
+    await broker.publish(event.eventType, event.payload, {
+      key: \`tenant:\${event.payload.tenantId}:order:\${event.aggregateId}\`,
+      messageId: event.eventId
+    });
+
+    await Outbox.updateOne(
+      { _id: event._id, publishedAt: null },
+      { $set: { publishedAt: new Date() } }
+    );
+  }
+}
+
+// --------------- Ex2 : idempotent email consumer ----------------
+async function consumeOrderPaid(job) {
+  const inbox = await Inbox.findOneAndUpdate(
+    { eventId: job.eventId },
+    { $setOnInsert: { state: "PROCESSING" } },
+    { upsert: true, new: true, includeResult: "after" }
+  );
+
+  if (!inbox.lastErrorObject?.upserted) {
+    return { duplicate: true };
+  }
+
+  await emailProvider.send({
+    to: job.payload.customerEmail,
+    template: "order-paid",
+    templateData: job.payload
+  });
+
+  await Inbox.updateOne(
+    { eventId: job.eventId },
+    { $set: { state: "DONE" } }
+  );
+}`
+        }
+      ]
+    },
   ]
 }
+
+export default mernData;

@@ -63,11 +63,10 @@ export const COURSE_MENU = [
     disabled: true,
   },
   {
-    title: "Node JS",
+    title: "MERN Stack",
     path: "/notes/node",
     icon: "🟢",
     color: "#4ade80",
-    disabled: true,
   },
   {
     title: "English",

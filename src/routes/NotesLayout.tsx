@@ -13,6 +13,7 @@ import { springBootData } from "../notes-data/spring-boot-notes";
 import { EnglishList } from "../notes-data/english-notes";
 import { homeNotesData } from "../notes-data/home-notes";
 import EnglishNotes from "../components/common/EnglishNotes";
+import { mernData } from "../notes-data/MERN-notes";
 
 const NotesLayout = () => {
   const { course } = useParams();
@@ -88,6 +89,9 @@ const NotesLayout = () => {
 
       case "general-it":
         return <CommonNotes data={homeNotesData.commonNote} />;
+
+      case "node":
+        return <CommonNotes data={mernData.mernNote} />;
 
       default:
         return <div>Course not found</div>;

@@ -11,6 +11,7 @@ import { langChainData } from "../../notes-data/LangChain";
 import { springBootData } from "../../notes-data/spring-boot-notes";
 import { EnglishList } from "../../notes-data/english-notes";
 import { homeNotesData } from "../../notes-data/home-notes";
+import { mernData } from "../../notes-data/MERN-notes";
 
 type Props = {
   collapsed: boolean;
@@ -68,6 +69,7 @@ const SideMenu = ({
     if (course === "langchain") return langChainData.langChainNote;
     if (course === "spring-boot") return springBootData.springBootNote;
     if (course === "general-it") return homeNotesData.commonNote;
+    if (course === "node") return mernData.mernNote;
     return [];
   }, [course]);
 
