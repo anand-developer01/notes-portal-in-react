@@ -5986,6 +5986,3414 @@ async function consumeOrderPaid(job) {
         }
       ]
     },
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    {
+      id: 1,
+      section: `This notes by claude`,
+      title: "what is Node.js and how does it work (V8, libuv, single thread)",
+      note: [
+        {
+          interview: `<b>Node.js</b> is a <b>JavaScript runtime</b> built on Chrome's <b>V8 engine</b> that runs JS outside the browser. It uses an <b>event-driven, non-blocking I/O model</b> powered by <b>libuv</b>. JavaScript runs on a <b>single main thread</b>, while I/O (files, network, DNS) is handed to the OS or to libuv's <b>thread pool</b>, so one process can handle <b>thousands of concurrent connections</b>. It is excellent for <b>I/O-heavy</b> apps (APIs, chat, streaming) and a poor fit for <b>CPU-heavy</b> work on the main thread.`,
+          definition: `<b>V8</b> compiles JavaScript to machine code (JIT). <b>libuv</b> is the C library that provides the <b>event loop, thread pool (default 4 threads), and async I/O</b>. <b>Node bindings</b> connect JS to C++ and OS features. Node is <b>not a language or a framework</b>, it is a runtime.`,
+          text1: `<b>1) Architecture</b>
+Your JS code
+        ↓
+<b>Node.js APIs</b> (fs, http, crypto, streams)
+        ↓
+<b>V8</b> (runs JS) + <b>libuv</b> (event loop, thread pool, async I/O)
+        ↓
+Operating system (sockets, files, timers)
+
+<b>2) Why single thread can still be fast</b>
+The main thread never <b>waits</b> for I/O. It registers a callback and moves on. When the OS finishes the work, the <b>event loop</b> runs the callback. Waiting is free, computing is not.
+
+<b>3) What uses the libuv thread pool</b>
+<b>fs</b> (most file operations), <b>dns.lookup</b>, <b>crypto</b> (pbkdf2, scrypt, randomBytes), <b>zlib</b>. Network sockets use the OS async mechanism (epoll, kqueue, IOCP), <b>not</b> the thread pool. Size is set with <b>UV_THREADPOOL_SIZE</b> (max 1024).
+
+<b>4) Node vs Java/Spring (senior comparison)</b>
+<b>Node</b> : 1 thread + event loop, great for many idle connections, low memory per connection, CPU work blocks everything.
+<b>Spring MVC</b> : thread per request (or virtual threads), good for CPU plus blocking code, more memory per connection.
+Scale Node with <b>cluster / multiple processes / containers</b>, and offload CPU work to <b>worker threads or queues</b>.
+
+<b>5) When to use and when not to</b>
+<b>Use</b> : REST/GraphQL APIs, real-time (WebSocket), BFF/API gateway, streaming, serverless, tooling.
+<b>Avoid on main thread</b> : image/video processing, big JSON parsing, heavy loops, ML. Use worker threads, a queue with workers, or another service.
+
+<b>6) Versions and basics</b>
+Use an <b>LTS</b> version (even numbered). Check with <b>node -v</b>. Node 18+ has built-in <b>fetch</b>, <b>node:test</b>, and Node 20+ has <b>--watch</b> and <b>--env-file</b>. Prefix core modules with <b>node:</b> (node:fs) to make intent clear.
+
+<b>7) Global objects</b>
+<b>process</b> (env, argv, exit, memoryUsage, nextTick), <b>Buffer</b>, <b>setTimeout/setImmediate</b>, <b>console</b>, <b>__dirname</b> and <b>__filename</b> (CommonJS only; in ESM use import.meta.url). There is no <b>window</b> or <b>document</b>.`,
+          code1: `// --------------- Ex1 : Minimal HTTP server (no framework) ---------------
+const http = require('node:http');
+
+const server = http.createServer((req, res) => {
+  if (req.url === '/health') {
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify({ status: 'UP' }));
+  }
+  res.writeHead(404);
+  res.end('Not found');
+});
+
+server.listen(3000, () => console.log('Listening on 3000'));
+
+// --------------- Ex2 : Blocking vs non-blocking ---------------
+const fs = require('node:fs');
+
+// BLOCKING : the whole process waits, no other request can run
+const dataSync = fs.readFileSync('./big.txt', 'utf8');
+
+// NON-BLOCKING : callback runs later, main thread stays free
+fs.readFile('./big.txt', 'utf8', (err, data) => {
+  if (err) return console.error(err);
+  console.log('file read done');
+});
+console.log('this prints BEFORE file read done');
+
+// --------------- Ex3 : CPU work blocks everyone (BAD) ---------------
+// while this loop runs, /health on the same process cannot respond
+function fib(n) { return n < 2 ? n : fib(n - 1) + fib(n - 2); }
+// app.get('/fib', (req, res) => res.json({ v: fib(42) }));   // freezes the server
+
+// --------------- Ex4 : Thread pool size (set BEFORE the app starts) ---------------
+// UV_THREADPOOL_SIZE=8 node server.js
+
+// --------------- Ex5 : Useful process info ---------------
+console.log(process.version, process.platform, process.pid);
+console.log(process.memoryUsage());          // rss, heapTotal, heapUsed, external
+console.log(process.env.NODE_ENV || 'development');`
+        }
+      ]
+    },
+    {
+      id: 2,
+      title: "event loop phases, microtasks, process.nextTick and setImmediate",
+      note: [
+        {
+          interview: `The <b>event loop</b> repeatedly runs callbacks in <b>phases</b>: <b>timers -> pending callbacks -> idle/prepare -> poll -> check -> close callbacks</b>. Between every callback, Node drains the <b>process.nextTick queue first</b>, then the <b>promise microtask queue</b>. So the order is: <b>synchronous code, nextTick, promise .then/await, then timers/I/O/setImmediate</b>. Blocking the loop with heavy sync code delays <b>everything</b>.`,
+          definition: `<b>Macrotasks</b> : timers, I/O callbacks, setImmediate. <b>Microtasks</b> : promise callbacks and queueMicrotask. <b>process.nextTick</b> is a special queue that runs <b>before</b> promise microtasks. Overusing nextTick or endless microtasks can <b>starve</b> the event loop.`,
+          text1: `<b>1) The phases</b>
+<b>timers</b> : runs setTimeout and setInterval callbacks whose time has expired.
+<b>pending callbacks</b> : some system level callbacks (e.g., TCP errors).
+<b>poll</b> : retrieves new I/O events and runs their callbacks. If nothing is scheduled, it can wait here.
+<b>check</b> : runs <b>setImmediate</b> callbacks.
+<b>close callbacks</b> : socket.on('close') and similar.
+
+<b>2) Order of execution (memorize)</b>
+1. All <b>synchronous</b> code.
+2. <b>process.nextTick</b> queue.
+3. <b>Promise microtasks</b> (then, catch, finally, code after await).
+4. Then the loop moves to the next phase (timers, poll, check).
+After <b>every</b> macrotask callback, steps 2 and 3 run again.
+
+<b>3) setTimeout(0) vs setImmediate</b>
+From the <b>main module</b> the order is <b>not guaranteed</b> (depends on process performance). Inside an <b>I/O callback</b>, <b>setImmediate always runs first</b> because the check phase comes right after poll.
+
+<b>4) async/await and the loop</b>
+<b>await</b> pauses the function and schedules the rest as a <b>microtask</b>. It does <b>not</b> block the thread. Code after the first await runs after the current synchronous code finishes.
+
+<b>5) Blocking the loop (common production bugs)</b>
+<b>JSON.parse/stringify of huge payloads</b>, <b>sync fs or crypto methods</b>, <b>catastrophic regex</b> (ReDoS), large loops, big array sorts, bcrypt with sync API. Symptoms : high latency for <b>all</b> requests, health checks failing.
+Detect with <b>perf_hooks.monitorEventLoopDelay</b> or clinic.js. Fix by <b>chunking work with setImmediate</b>, using <b>worker threads</b>, or <b>streaming</b>.
+
+<b>6) Timers are not exact</b>
+setTimeout(fn, 100) means <b>at least</b> 100 ms. If the loop is busy, it runs later.
+
+<b>7) Unhandled promise rejections</b>
+Since Node 15 an unhandled rejection <b>crashes the process</b> by default. Always <b>catch</b> or use a central error handler.`,
+          code1: `// --------------- Ex1 : Execution order puzzle (very common interview question) ---------------
+console.log('1 sync start');
+
+setTimeout(() => console.log('6 setTimeout'), 0);
+setImmediate(() => console.log('7 setImmediate'));
+
+Promise.resolve().then(() => console.log('4 promise microtask'));
+process.nextTick(() => console.log('3 nextTick'));
+
+(async () => {
+  console.log('2 inside async (sync part)');
+  await null;
+  console.log('5 after await (microtask)');
+})();
+
+console.log('2b sync end');
+// Output : 1, 2, 2b, 3 (nextTick), 4 (promise), 5 (await), 6/7 (timer and immediate order may vary)
+
+// --------------- Ex2 : Inside an I/O callback setImmediate is always first ---------------
+const fs = require('node:fs');
+fs.readFile(__filename, () => {
+  setTimeout(() => console.log('timeout'), 0);
+  setImmediate(() => console.log('immediate'));   // always prints first here
+});
+
+// --------------- Ex3 : Starving the loop with nextTick (BAD) ---------------
+function loopForever() { process.nextTick(loopForever); }   // timers and I/O never run
+// loopForever();
+
+// --------------- Ex4 : Break a heavy loop into chunks so the loop can breathe ---------------
+function processLargeArray(items, handler, chunkSize = 1000) {
+  return new Promise((resolve) => {
+    let index = 0;
+    function next() {
+      const end = Math.min(index + chunkSize, items.length);
+      for (; index < end; index++) handler(items[index]);
+      if (index < items.length) setImmediate(next);   // let I/O run between chunks
+      else resolve();
+    }
+    next();
+  });
+}
+
+// --------------- Ex5 : Measure event loop delay (detect blocking) ---------------
+const { monitorEventLoopDelay } = require('node:perf_hooks');
+const h = monitorEventLoopDelay({ resolution: 20 });
+h.enable();
+setInterval(() => {
+  console.log('p99 loop delay ms:', (h.percentile(99) / 1e6).toFixed(1));
+  h.reset();
+}, 5000);
+
+// --------------- Ex6 : Unhandled rejection safety net ---------------
+process.on('unhandledRejection', (reason) => {
+  console.error('Unhandled rejection:', reason);
+  // log, then exit and let the process manager restart (state may be corrupt)
+  process.exit(1);
+});`
+        }
+      ]
+    },
+    {
+      id: 3,
+      title: "modules: CommonJS vs ES Modules, npm, package.json and project setup",
+      note: [
+        {
+          interview: `Node supports two module systems: <b>CommonJS (require / module.exports)</b>, loaded <b>synchronously</b> and cached, and <b>ES Modules (import / export)</b>, which are <b>static, asynchronous, and support top-level await</b>. ESM is enabled by <b>"type": "module"</b> in package.json or the <b>.mjs</b> extension. Modules are <b>cached after first load</b> (singleton behaviour), and <b>circular dependencies</b> return partially filled exports. Know <b>dependencies vs devDependencies</b>, <b>semver (^, ~)</b>, and <b>package-lock.json</b>.`,
+          definition: `A <b>module</b> is a file with its own scope. <b>require()</b> wraps the file in a function, runs it once, and caches <b>module.exports</b> in <b>require.cache</b>. <b>npm</b> is the package manager, <b>package.json</b> describes the project, and <b>package-lock.json</b> pins exact versions for <b>reproducible installs</b>.`,
+          text1: `<b>1) CommonJS vs ESM</b>
+<b>Loading</b> : CJS is sync and dynamic (require can be anywhere). ESM is static (imports are analyzed first), enabling <b>tree shaking</b>.
+<b>Values</b> : CJS exports a <b>copy</b> of the value. ESM exports <b>live bindings</b>.
+<b>this at top level</b> : CJS = module.exports. ESM = undefined.
+<b>__dirname</b> : only in CJS. In ESM use <b>import.meta.dirname</b> (Node 20.11+) or fileURLToPath(import.meta.url).
+<b>Top-level await</b> : only ESM.
+<b>JSON</b> : require('./a.json') works in CJS. In ESM use import with attributes or fs.readFile.
+<b>Interop</b> : ESM can import CJS. CJS cannot require ESM (use dynamic import()), though newer Node versions are relaxing this.
+
+<b>2) Module caching</b>
+The same file required twice returns the <b>same object</b>. This is why a module can act as a <b>singleton</b> (for example a DB connection or config object).
+
+<b>3) package.json fields to know</b>
+<b>name, version, main, type, exports, scripts, engines, dependencies, devDependencies</b>.
+<b>scripts</b> : start, dev, test, build, lint.
+<b>engines</b> : declare required Node version.
+<b>exports</b> : controls what consumers can import (public API).
+
+<b>4) Semantic versioning</b>
+<b>MAJOR.MINOR.PATCH</b>. <b>^1.4.2</b> allows 1.x.x (minor and patch updates). <b>~1.4.2</b> allows 1.4.x (patch only). Exact version has no prefix.
+<b>npm ci</b> installs exactly from the lock file (use in CI and Docker). <b>npm install</b> may update the lock file.
+
+<b>5) Dependency hygiene (senior)</b>
+Commit <b>package-lock.json</b>. Run <b>npm audit</b>. Keep dependencies <b>few and maintained</b>. Use <b>npm ci --omit=dev</b> in production images. Check <b>license</b> and maintenance status. Beware of <b>supply chain attacks</b> (typosquatting, malicious postinstall scripts, use --ignore-scripts when possible).
+
+<b>6) Environment configuration</b>
+Follow the <b>12-factor</b> rule: config comes from <b>environment variables</b>. Use <b>.env</b> only locally (node --env-file=.env or dotenv). Never commit secrets. <b>Validate env at startup</b> and fail fast.
+
+<b>7) Recommended folder structure</b>
+src/ (config, routes, controllers, services, repositories or models, middlewares, utils, validators), tests/, package.json, .env.example, Dockerfile.
+
+<b>8) Tooling</b>
+<b>nodemon or node --watch</b> (dev reload), <b>ESLint + Prettier</b>, <b>Husky</b> (git hooks), <b>TypeScript</b> (tsx, ts-node, tsc) for large codebases, <b>pnpm/yarn</b> as alternatives to npm.`,
+          code1: `// --------------- Ex1 : CommonJS ---------------
+// math.js
+function add(a, b) { return a + b; }
+module.exports = { add };
+
+// app.js
+const { add } = require('./math');
+console.log(add(2, 3));
+
+// --------------- Ex2 : ES Modules (package.json has "type": "module") ---------------
+// math.mjs or math.js
+export function add(a, b) { return a + b; }
+export default function multiply(a, b) { return a * b; }
+
+// app.js
+import multiply, { add } from './math.js';   // extension is REQUIRED in ESM
+import fs from 'node:fs/promises';
+
+const text = await fs.readFile('./notes.txt', 'utf8');   // top-level await
+
+// __dirname replacement in ESM
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+// --------------- Ex3 : Module cache gives a singleton ---------------
+// counter.js
+let count = 0;
+module.exports = { inc: () => ++count };
+
+// a.js and b.js both do require('./counter') and share the SAME count
+
+// --------------- Ex4 : Dynamic import from CommonJS ---------------
+async function loadEsm() {
+  const { default: chalk } = await import('chalk');
+  console.log(chalk.green('works'));
+}
+
+// --------------- Ex5 : package.json (typical API project) ---------------
+// {
+//   "name": "order-api",
+//   "version": "1.0.0",
+//   "type": "module",
+//   "main": "src/server.js",
+//   "engines": { "node": ">=20" },
+//   "scripts": {
+//     "start": "node src/server.js",
+//     "dev": "node --watch --env-file=.env src/server.js",
+//     "test": "node --test",
+//     "lint": "eslint ."
+//   },
+//   "dependencies": { "express": "^4.19.2", "mongoose": "^8.4.0", "zod": "^3.23.8" },
+//   "devDependencies": { "eslint": "^9.0.0", "supertest": "^7.0.0" }
+// }
+
+// --------------- Ex6 : Validate environment variables at startup (fail fast) ---------------
+import { z } from 'zod';
+
+const envSchema = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  PORT: z.coerce.number().default(3000),
+  MONGO_URI: z.string().min(1),
+  JWT_SECRET: z.string().min(32),
+});
+
+export const env = envSchema.parse(process.env);   // throws with a clear message if invalid
+
+// --------------- Ex7 : Handy npm commands ---------------
+// npm ci                       exact install from lock file (CI, Docker)
+// npm ci --omit=dev            production install
+// npm outdated                 see old packages
+// npm audit fix                fix known vulnerabilities
+// npx depcheck                 find unused dependencies`
+        }
+      ]
+    },
+    {
+      id: 4,
+      title: "asynchronous programming: callbacks, promises, async/await and error handling",
+      note: [
+        {
+          interview: `Node async code evolved from <b>callbacks</b> (error-first, leads to <b>callback hell</b>), to <b>Promises</b> (chainable, with then/catch/finally), to <b>async/await</b> (promise-based, reads like sync code). Use <b>Promise.all</b> to run independent tasks <b>in parallel</b>, <b>Promise.allSettled</b> when failures are acceptable, <b>Promise.race/any</b> for timeouts and fallbacks. <b>await inside a for loop runs sequentially</b>, which is a classic performance bug. Always handle rejections and propagate errors to a <b>central handler</b>.`,
+          definition: `A <b>Promise</b> is an object representing a future value with states <b>pending, fulfilled, rejected</b>. <b>async</b> functions always return a Promise. <b>await</b> unwraps a Promise, and a rejected Promise becomes a <b>thrown exception</b> that try/catch can handle.`,
+          text1: `<b>1) Error-first callbacks</b>
+Signature : <b>(err, result) => {}</b>. First argument is the error. Always check it first. Problem : nesting, repeated error handling, inversion of control.
+<b>util.promisify</b> converts callback APIs to promises. Modern core modules also have <b>promise versions</b> (node:fs/promises, node:timers/promises).
+
+<b>2) Promise combinators</b>
+<b>Promise.all</b> : all succeed, or <b>fails fast</b> on the first rejection.
+<b>Promise.allSettled</b> : waits for all, gives status of each.
+<b>Promise.race</b> : first to settle (success or failure). Good for <b>timeouts</b>.
+<b>Promise.any</b> : first to <b>succeed</b>. Fails only if all fail (AggregateError).
+
+<b>3) Sequential vs parallel</b>
+<b>await in a for...of</b> : sequential (use when order or rate limit matters).
+<b>Promise.all(items.map(...))</b> : parallel (use when tasks are independent).
+Unlimited parallelism on 10,000 items can <b>exhaust DB connections or memory</b>. Use a <b>concurrency limit</b> (p-limit, p-map, or chunking).
+<b>Never use forEach with async callbacks</b>. forEach does not wait, so errors are lost and the code continues early.
+
+<b>4) Error handling rules</b>
+Wrap awaits in <b>try/catch</b> only where you can <b>handle or add context</b>. Otherwise let it bubble up.
+Create <b>custom error classes</b> (AppError with statusCode and isOperational).
+<b>Operational errors</b> (bad input, DB down, timeout) : handle and respond. <b>Programmer errors</b> (undefined access, bug) : log and restart.
+In Express 4, async route errors are <b>not caught automatically</b>, wrap handlers or use a helper. Express 5 handles rejected promises automatically.
+
+<b>5) Timeouts and cancellation</b>
+Use <b>AbortController</b> and <b>AbortSignal.timeout(ms)</b> to cancel fetch, fs, timers and your own work. Always put <b>timeouts on outbound calls</b>.
+
+<b>6) Retry with backoff</b>
+For transient failures (network, 503) retry with <b>exponential backoff + jitter</b>, and only if the operation is <b>idempotent</b>.
+
+<b>7) EventEmitter and promises</b>
+<b>events.once(emitter, 'event')</b> returns a promise. <b>for await (const x of stream)</b> consumes streams with async iteration.
+
+<b>8) Common mistakes</b>
+Forgetting <b>await</b> (you get a Promise, not the value). Mixing callbacks and promises. <b>return await</b> vs <b>return</b> inside try/catch (you need return await to catch errors from that promise). Creating promises inside loops without limiting concurrency. Swallowing errors with empty catch.`,
+          code1: `// --------------- Ex1 : Callback hell vs async/await ---------------
+// callback style
+fs.readFile('a.txt', 'utf8', (e1, a) => {
+  if (e1) return cb(e1);
+  fs.readFile('b.txt', 'utf8', (e2, b) => {
+    if (e2) return cb(e2);
+    cb(null, a + b);
+  });
+});
+
+// async/await style
+const fsp = require('node:fs/promises');
+async function readBoth() {
+  const a = await fsp.readFile('a.txt', 'utf8');
+  const b = await fsp.readFile('b.txt', 'utf8');
+  return a + b;
+}
+
+// --------------- Ex2 : promisify a callback API ---------------
+const { promisify } = require('node:util');
+const crypto = require('node:crypto');
+const pbkdf2 = promisify(crypto.pbkdf2);
+const key = await pbkdf2('password', 'salt', 100000, 64, 'sha512');
+
+// --------------- Ex3 : parallel vs sequential ---------------
+// slow : 3 calls one after another
+const user = await getUser(id);
+const orders = await getOrders(id);
+const cart = await getCart(id);
+
+// fast : independent calls at the same time
+const [user2, orders2, cart2] = await Promise.all([getUser(id), getOrders(id), getCart(id)]);
+
+// partial failure allowed
+const results = await Promise.allSettled([getUser(id), getRecommendations(id)]);
+const recs = results[1].status === 'fulfilled' ? results[1].value : [];
+
+// --------------- Ex4 : forEach with async is a BUG ---------------
+items.forEach(async (item) => { await save(item); });   // does NOT wait, errors are lost
+// correct
+for (const item of items) { await save(item); }          // sequential
+await Promise.all(items.map((item) => save(item)));      // parallel (limit it for big lists)
+
+// --------------- Ex5 : concurrency limit without a library ---------------
+async function mapWithLimit(items, limit, fn) {
+  const results = new Array(items.length);
+  let next = 0;
+  async function worker() {
+    while (next < items.length) {
+      const i = next++;
+      results[i] = await fn(items[i], i);
+    }
+  }
+  await Promise.all(Array.from({ length: limit }, worker));
+  return results;
+}
+// await mapWithLimit(userIds, 5, sendEmail);
+
+// --------------- Ex6 : timeout with AbortSignal ---------------
+async function fetchWithTimeout(url, ms = 3000) {
+  try {
+    const res = await fetch(url, { signal: AbortSignal.timeout(ms) });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return await res.json();
+  } catch (err) {
+    if (err.name === 'TimeoutError') throw new AppError('Upstream timeout', 504);
+    throw err;
+  }
+}
+
+// --------------- Ex7 : retry with exponential backoff and jitter ---------------
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function retry(fn, { retries = 3, baseDelay = 200 } = {}) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await fn();
+    } catch (err) {
+      if (attempt >= retries) throw err;
+      const delay = baseDelay * 2 ** attempt + Math.random() * 100;
+      await sleep(delay);
+    }
+  }
+}
+
+// --------------- Ex8 : custom error class ---------------
+class AppError extends Error {
+  constructor(message, statusCode = 500, code = 'INTERNAL_ERROR') {
+    super(message);
+    this.name = 'AppError';
+    this.statusCode = statusCode;
+    this.code = code;
+    this.isOperational = true;
+    Error.captureStackTrace(this, this.constructor);
+  }
+}
+
+// --------------- Ex9 : return await matters inside try/catch ---------------
+async function a() { try { return riskyAsync(); } catch (e) { /* NOT reached on rejection */ } }
+async function b() { try { return await riskyAsync(); } catch (e) { /* reached */ } }`
+        }
+      ]
+    },
+    {
+      id: 5,
+      title: "core modules: fs, path, os, events (EventEmitter), url and crypto",
+      note: [
+        {
+          interview: `The most used core modules: <b>fs</b> (files, prefer <b>fs/promises</b>), <b>path</b> (cross-platform paths), <b>os</b> (system info), <b>events</b> (<b>EventEmitter</b>, the base of streams and http), <b>crypto</b> (hashing, HMAC, random, encryption), <b>url</b>, <b>util</b>, <b>http/https</b>, <b>child_process</b>, <b>worker_threads</b>. Always use <b>async APIs in servers</b>, build paths with <b>path.join/resolve</b>, and never trust user input in file paths (<b>path traversal</b>).`,
+          definition: `<b>EventEmitter</b> implements the <b>observer pattern</b>: objects <b>emit</b> named events and listeners registered with <b>on/once</b> are called <b>synchronously in registration order</b>. Many Node classes extend it (Server, Stream, Process).`,
+          text1: `<b>1) fs</b>
+<b>fs.promises</b> (or node:fs/promises) : readFile, writeFile, appendFile, mkdir, readdir, stat, rm, rename.
+<b>Sync methods</b> (readFileSync) are fine at <b>startup</b> (loading config), not inside request handlers.
+For <b>large files use streams</b>, not readFile (which loads the whole file into memory).
+Check existence with <b>try/catch around access</b> or stat. Avoid the check-then-use race (<b>TOCTOU</b>).
+
+<b>2) path</b>
+<b>path.join</b> (joins segments), <b>path.resolve</b> (absolute path), <b>basename, extname, dirname, parse</b>. Never build paths with string concatenation (Windows vs Linux separators).
+<b>Path traversal</b> : if a user sends ../../etc/passwd, resolve the path and check it <b>starts with the allowed base directory</b>.
+
+<b>3) os</b>
+<b>os.cpus().length</b> (for cluster size), <b>os.totalmem/freemem</b>, <b>os.hostname</b>, <b>os.tmpdir()</b>. In containers, CPU and memory limits (cgroups) may differ from what os reports, use <b>os.availableParallelism()</b>.
+
+<b>4) EventEmitter details</b>
+<b>on / addListener</b> : add. <b>once</b> : run one time. <b>off / removeListener</b> : remove. <b>emit</b> : trigger.
+The special <b>'error'</b> event : if emitted with <b>no listener</b>, Node <b>throws and may crash</b> the process.
+Default max listeners is <b>10</b>, a warning means a possible <b>memory leak</b> (listeners added repeatedly and never removed).
+Listeners run <b>synchronously</b>. Use setImmediate or queues inside if you need async behaviour.
+
+<b>5) crypto essentials</b>
+<b>Hashing files or data</b> : createHash('sha256').
+<b>HMAC</b> (signature with secret) : createHmac, used for webhooks. Compare signatures with <b>timingSafeEqual</b>.
+<b>Random values</b> : crypto.randomBytes, randomUUID. Never Math.random for tokens.
+<b>Passwords</b> : use <b>bcrypt or argon2</b> (or scrypt), never plain SHA256.
+<b>Encryption</b> : AES-256-GCM with a unique IV per message.
+
+<b>6) util</b>
+<b>promisify, inspect, format, types, TextEncoder/TextDecoder, parseArgs</b>.
+
+<b>7) URL and querystring</b>
+Use the <b>WHATWG URL</b> and <b>URLSearchParams</b>, not the legacy url.parse.
+
+<b>8) Timers module</b>
+<b>node:timers/promises</b> gives awaitable setTimeout and setImmediate.`,
+          code1: `// --------------- Ex1 : fs/promises basics ---------------
+const fs = require('node:fs/promises');
+const path = require('node:path');
+
+async function demo() {
+  const dir = path.join(__dirname, 'data');
+  await fs.mkdir(dir, { recursive: true });
+
+  const file = path.join(dir, 'orders.json');
+  await fs.writeFile(file, JSON.stringify([{ id: 1 }], null, 2));
+  const orders = JSON.parse(await fs.readFile(file, 'utf8'));
+  await fs.appendFile(path.join(dir, 'log.txt'), 'saved ' + orders.length + '\\n');
+
+  const files = await fs.readdir(dir, { withFileTypes: true });
+  for (const f of files) console.log(f.name, f.isDirectory() ? 'dir' : 'file');
+
+  await fs.rm(path.join(dir, 'log.txt'), { force: true });
+}
+
+// --------------- Ex2 : prevent path traversal ---------------
+function safeResolve(baseDir, userPath) {
+  const base = path.resolve(baseDir);
+  const full = path.resolve(base, userPath);
+  if (!full.startsWith(base + path.sep)) {
+    throw new AppError('Invalid path', 400);
+  }
+  return full;
+}
+// safeResolve('/app/uploads', '../../etc/passwd')  -> throws
+
+// --------------- Ex3 : EventEmitter (order domain events) ---------------
+const EventEmitter = require('node:events');
+
+class OrderEvents extends EventEmitter {}
+const orderEvents = new OrderEvents();
+
+orderEvents.on('order.created', (order) => console.log('send email for', order.id));
+orderEvents.on('order.created', (order) => console.log('update stats for', order.id));
+orderEvents.once('order.first', () => console.log('only once'));
+orderEvents.on('error', (err) => console.error('event error:', err.message));   // always add this
+
+orderEvents.emit('order.created', { id: 101 });
+orderEvents.emit('order.first');
+orderEvents.emit('order.first');   // ignored
+
+// await a single event
+const { once } = require('node:events');
+// const [data] = await once(orderEvents, 'order.created');
+
+// --------------- Ex4 : crypto (hash, HMAC, random, timing safe compare) ---------------
+const crypto = require('node:crypto');
+
+const sha = crypto.createHash('sha256').update('hello').digest('hex');
+const token = crypto.randomBytes(32).toString('hex');
+const id = crypto.randomUUID();
+
+function verifyWebhook(rawBody, signatureHex, secret) {
+  const expected = crypto.createHmac('sha256', secret).update(rawBody).digest();
+  const received = Buffer.from(signatureHex, 'hex');
+  return received.length === expected.length && crypto.timingSafeEqual(received, expected);
+}
+
+// --------------- Ex5 : AES-256-GCM encrypt and decrypt ---------------
+function encrypt(plainText, key32Bytes) {
+  const iv = crypto.randomBytes(12);                          // unique per message
+  const cipher = crypto.createCipheriv('aes-256-gcm', key32Bytes, iv);
+  const enc = Buffer.concat([cipher.update(plainText, 'utf8'), cipher.final()]);
+  const tag = cipher.getAuthTag();
+  return Buffer.concat([iv, tag, enc]).toString('base64');
+}
+
+function decrypt(payloadB64, key32Bytes) {
+  const buf = Buffer.from(payloadB64, 'base64');
+  const iv = buf.subarray(0, 12);
+  const tag = buf.subarray(12, 28);
+  const data = buf.subarray(28);
+  const decipher = crypto.createDecipheriv('aes-256-gcm', key32Bytes, iv);
+  decipher.setAuthTag(tag);
+  return Buffer.concat([decipher.update(data), decipher.final()]).toString('utf8');
+}
+
+// --------------- Ex6 : URL and query params ---------------
+const url = new URL('https://shop.com/api/orders?status=PAID&page=2');
+console.log(url.pathname, url.searchParams.get('status'), Number(url.searchParams.get('page')));
+
+// --------------- Ex7 : os info for sizing workers ---------------
+const os = require('node:os');
+console.log(os.availableParallelism(), os.totalmem() / 1024 / 1024, 'MB');`
+        }
+      ]
+    },
+    {
+      id: 6,
+      title: "buffers and streams (backpressure, pipeline, large file handling)",
+      note: [
+        {
+          interview: `A <b>Buffer</b> is a fixed-size chunk of <b>raw binary memory</b> outside the V8 heap. A <b>Stream</b> processes data <b>piece by piece</b> instead of loading everything into memory, so you can handle a <b>10 GB file with a few MB of RAM</b>. Four types: <b>Readable, Writable, Duplex, Transform</b>. Always use <b>stream.pipeline</b> (handles errors and cleanup) instead of manual pipe, and respect <b>backpressure</b> so a fast producer does not overwhelm a slow consumer.`,
+          definition: `<b>Backpressure</b> is the mechanism where a writable stream signals (<b>write() returns false</b>, then emits <b>'drain'</b>) that its internal buffer is full, and the readable must <b>pause</b>. <b>pipe/pipeline</b> manage this automatically. <b>highWaterMark</b> is the buffer size threshold (default 16 KB, 16 objects in object mode).`,
+          text1: `<b>1) Why streams</b>
+<b>fs.readFile</b> on a 2 GB file loads 2 GB into memory (and may crash). A stream reads <b>64 KB chunks</b>, so memory stays flat. Streams also give <b>lower latency</b> (start sending before the full file is read).
+
+<b>2) Stream types</b>
+<b>Readable</b> : source (fs.createReadStream, http request on server, process.stdin).
+<b>Writable</b> : destination (fs.createWriteStream, http response, process.stdout).
+<b>Duplex</b> : both (TCP socket).
+<b>Transform</b> : Duplex that modifies data (zlib gzip, crypto cipher, CSV parser).
+
+<b>3) Modes</b>
+<b>Flowing</b> (data events or pipe) and <b>paused</b>. Use <b>async iteration</b> (for await...of) for the simplest consumption.
+<b>Object mode</b> : chunks are JS objects (rows) instead of buffers.
+
+<b>4) pipe vs pipeline</b>
+<b>pipe</b> does not destroy other streams on error, which causes <b>leaks of file descriptors</b>. <b>stream.pipeline</b> (and the promise version in node:stream/promises) propagates errors and cleans up everything. Always use pipeline.
+
+<b>5) Real time uses</b>
+<b>File download API</b> : stream from disk or S3 to the response. <b>CSV import</b> : parse row by row and insert in batches. <b>Compression</b> : gzip on the fly. <b>Proxying</b> : pipe request to another service. <b>Log processing</b>.
+
+<b>6) Buffer facts</b>
+<b>Buffer.from(string, encoding)</b>, <b>buf.toString('utf8' | 'hex' | 'base64')</b>, <b>Buffer.alloc(n)</b> (zero-filled, safe) vs <b>allocUnsafe</b> (fast but may contain old data). <b>Buffer.concat</b>, <b>subarray</b> (shares memory). Buffers are <b>Uint8Array</b> subclasses.
+A multi-byte UTF-8 character can be split across chunks, so use <b>setEncoding('utf8')</b> or a StringDecoder when converting chunks to text.
+
+<b>7) Web Streams</b>
+Node also supports the WHATWG <b>ReadableStream</b> (used by fetch). Convert with Readable.fromWeb and Readable.toWeb when mixing.
+
+<b>8) Common mistakes</b>
+Reading whole uploads into memory. Ignoring the 'error' event. Not handling client disconnects (use pipeline so streams are destroyed). Building huge strings by concatenation in a loop. Forgetting to set <b>Content-Type</b> and <b>Content-Length / Content-Disposition</b> for downloads.`,
+          code1: `// --------------- Ex1 : BAD (loads whole file) vs GOOD (stream) in an HTTP download ---------------
+// BAD
+// app.get('/report', async (req, res) => res.send(await fs.promises.readFile('big.csv')));
+
+// GOOD
+const fs = require('node:fs');
+const { pipeline } = require('node:stream/promises');
+
+app.get('/report', async (req, res, next) => {
+  try {
+    res.setHeader('Content-Type', 'text/csv');
+    res.setHeader('Content-Disposition', 'attachment; filename="report.csv"');
+    await pipeline(fs.createReadStream('big.csv'), res);   // handles errors and client disconnect
+  } catch (err) {
+    next(err);
+  }
+});
+
+// --------------- Ex2 : gzip a file with pipeline ---------------
+const zlib = require('node:zlib');
+await pipeline(
+  fs.createReadStream('app.log'),
+  zlib.createGzip(),
+  fs.createWriteStream('app.log.gz')
+);
+
+// --------------- Ex3 : custom Transform stream (uppercase) ---------------
+const { Transform } = require('node:stream');
+
+const upper = new Transform({
+  transform(chunk, encoding, callback) {
+    callback(null, chunk.toString().toUpperCase());
+  },
+});
+// process.stdin.pipe(upper).pipe(process.stdout);
+
+// --------------- Ex4 : CSV import in batches (object mode, constant memory) ---------------
+const readline = require('node:readline');
+
+async function importCsv(filePath, saveBatch, batchSize = 1000) {
+  const rl = readline.createInterface({
+    input: fs.createReadStream(filePath),
+    crlfDelay: Infinity,
+  });
+
+  let batch = [];
+  let isHeader = true;
+  for await (const line of rl) {
+    if (isHeader) { isHeader = false; continue; }
+    const [sku, name, price] = line.split(',');
+    batch.push({ sku, name, price: Number(price) });
+    if (batch.length >= batchSize) {
+      await saveBatch(batch);          // awaiting here applies natural backpressure
+      batch = [];
+    }
+  }
+  if (batch.length) await saveBatch(batch);
+}
+
+// --------------- Ex5 : manual backpressure handling ---------------
+function writeMany(writable, items) {
+  let i = 0;
+  function write() {
+    let ok = true;
+    while (i < items.length && ok) {
+      ok = writable.write(items[i++] + '\\n');
+    }
+    if (i < items.length) writable.once('drain', write);   // wait until buffer is empty
+    else writable.end();
+  }
+  write();
+}
+
+// --------------- Ex6 : async iteration over a readable ---------------
+async function countBytes(path) {
+  let total = 0;
+  for await (const chunk of fs.createReadStream(path)) total += chunk.length;
+  return total;
+}
+
+// --------------- Ex7 : Buffer basics ---------------
+const buf = Buffer.from('Hello', 'utf8');
+console.log(buf, buf.toString('hex'), buf.toString('base64'));
+const joined = Buffer.concat([Buffer.from('A'), Buffer.from('B')]);
+const safe = Buffer.alloc(16);        // zero filled
+
+// --------------- Ex8 : proxy upload straight to another service without buffering ---------------
+// req (Readable) -> upstream request (Writable)
+const http = require('node:http');
+app.post('/proxy-upload', (req, res, next) => {
+  const upstream = http.request('http://storage:9000/upload', { method: 'POST', headers: req.headers });
+  pipeline(req, upstream).catch(next);
+  upstream.on('response', (r) => r.pipe(res));
+});`
+        }
+      ]
+    },
+    {
+      id: 7,
+      title: "scaling Node.js: cluster, worker threads, child processes and PM2",
+      note: [
+        {
+          interview: `One Node process uses <b>one CPU core</b> for JavaScript. To use all cores: <b>cluster</b> (multiple processes sharing one port), <b>PM2</b> (process manager with cluster mode), or simply run <b>many containers</b> behind a load balancer (preferred in Kubernetes). For CPU-heavy tasks inside one app use <b>worker threads</b> (shared memory possible, same process). Use <b>child_process</b> to run other programs or scripts. Keep services <b>stateless</b> so any instance can serve any request.`,
+          definition: `<b>Cluster</b> forks <b>worker processes</b> (each with its own V8 and event loop) that share the server port, the primary distributes connections (round-robin on Linux). <b>Worker threads</b> run JS in <b>separate threads</b> within one process, communicating by <b>message passing</b> or <b>SharedArrayBuffer</b>.`,
+          text1: `<b>1) Choosing the right tool</b>
+<b>Many requests, I/O bound</b> : run <b>multiple Node processes</b> (cluster, PM2, or containers).
+<b>CPU bound job inside a request</b> : <b>worker threads</b> (with a <b>thread pool</b> like piscina) or push the job to a <b>queue (BullMQ)</b> processed by separate worker services.
+<b>Run external tools (ffmpeg, git, python)</b> : <b>child_process</b> (spawn for streams, execFile for small outputs, avoid exec with user input).
+
+<b>2) Cluster details</b>
+Primary process forks <b>os.availableParallelism()</b> workers. If a worker dies, the primary can <b>fork a new one</b>. In-memory state (sessions, caches, counters) is <b>not shared</b>, so use <b>Redis</b> or a database.
+In Kubernetes prefer <b>1 process per container</b> and scale replicas with <b>HPA</b>. Cluster inside a container is only useful if you give it several CPUs.
+
+<b>3) PM2 (VM based deployments)</b>
+<b>pm2 start app.js -i max</b> (cluster mode), auto restart on crash, <b>pm2 reload</b> (zero downtime), logs, memory limit restart (<b>max_memory_restart</b>), ecosystem file. On containers use the <b>pm2-runtime</b> or skip PM2 entirely.
+
+<b>4) Worker threads</b>
+Good for hashing, image resize, parsing big files, encryption, math. Data between threads is <b>copied</b> (structured clone) unless you transfer <b>ArrayBuffers</b> or share <b>SharedArrayBuffer</b>. Creating a thread per request is expensive, so use a <b>pool</b>.
+
+<b>5) Child processes</b>
+<b>spawn</b> : streams output, best for long running or big output. <b>exec</b> : runs in a shell and buffers output (<b>shell injection risk</b> with user input). <b>execFile</b> : no shell, safer. <b>fork</b> : spawn a Node script with an IPC channel.
+
+<b>6) Statelessness checklist</b>
+No in-memory sessions (use JWT or Redis). No local file storage for uploads (use S3/object storage). No in-memory rate limit counters (use Redis). Scheduled jobs must run <b>once</b> across instances (use a lock or a queue).
+
+<b>7) Graceful shutdown</b>
+On <b>SIGTERM</b> stop accepting new connections, finish in-flight requests, close DB and queues, then exit. Kubernetes sends SIGTERM before killing the pod.
+
+<b>8) Load balancing</b>
+Nginx, cloud load balancers or Kubernetes services in front. Enable <b>keep-alive</b>, health checks, and sticky sessions only if truly needed (WebSockets with Socket.IO long polling).`,
+          code1: `// --------------- Ex1 : Cluster ---------------
+const cluster = require('node:cluster');
+const os = require('node:os');
+
+if (cluster.isPrimary) {
+  const workers = os.availableParallelism();
+  console.log('Primary', process.pid, 'starting', workers, 'workers');
+  for (let i = 0; i < workers; i++) cluster.fork();
+
+  cluster.on('exit', (worker, code, signal) => {
+    console.error('Worker', worker.process.pid, 'died. Restarting...');
+    cluster.fork();                                   // self healing
+  });
+} else {
+  require('./server');                                // each worker starts the HTTP server on the same port
+}
+
+// --------------- Ex2 : Worker thread for CPU work (single file) ---------------
+const { Worker, isMainThread, parentPort, workerData } = require('node:worker_threads');
+
+if (isMainThread) {
+  function runInWorker(n) {
+    return new Promise((resolve, reject) => {
+      const worker = new Worker(__filename, { workerData: n });
+      worker.once('message', resolve);
+      worker.once('error', reject);
+      worker.once('exit', (code) => { if (code !== 0) reject(new Error('Worker exit ' + code)); });
+    });
+  }
+
+  app.get('/fib/:n', async (req, res, next) => {
+    try { res.json({ result: await runInWorker(Number(req.params.n)) }); }
+    catch (e) { next(e); }                            // event loop stays free while worker computes
+  });
+} else {
+  function fib(n) { return n < 2 ? n : fib(n - 1) + fib(n - 2); }
+  parentPort.postMessage(fib(workerData));
+}
+
+// --------------- Ex3 : Worker pool with piscina (recommended in real projects) ---------------
+// npm i piscina
+const Piscina = require('piscina');
+const pool = new Piscina({ filename: require.resolve('./resize-worker.js'), maxThreads: 4 });
+// const result = await pool.run({ path: 'photo.jpg', width: 300 });
+
+// resize-worker.js
+// module.exports = async ({ path, width }) => { /* CPU heavy work */ return 'done'; };
+
+// --------------- Ex4 : child_process (safe usage) ---------------
+const { execFile, spawn } = require('node:child_process');
+const { promisify } = require('node:util');
+const execFileP = promisify(execFile);
+
+const { stdout } = await execFileP('git', ['rev-parse', 'HEAD']);   // no shell, args as array
+console.log(stdout.trim());
+
+// BAD : shell injection if fileName comes from a user
+// exec('convert ' + fileName + ' out.png');
+
+// stream a long running process
+const ff = spawn('ffmpeg', ['-i', 'in.mp4', '-vn', 'out.mp3']);
+ff.stderr.on('data', (d) => process.stderr.write(d));
+ff.on('close', (code) => console.log('ffmpeg exited with', code));
+
+// --------------- Ex5 : PM2 ecosystem.config.js ---------------
+// module.exports = {
+//   apps: [{
+//     name: 'order-api',
+//     script: 'src/server.js',
+//     instances: 'max',
+//     exec_mode: 'cluster',
+//     max_memory_restart: '500M',
+//     env: { NODE_ENV: 'production', PORT: 3000 }
+//   }]
+// };
+// pm2 start ecosystem.config.js
+// pm2 reload order-api        (zero downtime restart)
+
+// --------------- Ex6 : Graceful shutdown ---------------
+const server = app.listen(process.env.PORT || 3000);
+
+async function shutdown(signal) {
+  console.log(signal, 'received, shutting down gracefully');
+  server.close(async () => {                          // stop new connections, wait for in-flight
+    try {
+      await mongoose.connection.close();
+      await redis.quit();
+      process.exit(0);
+    } catch (e) {
+      process.exit(1);
+    }
+  });
+  setTimeout(() => process.exit(1), 10000).unref();   // force exit if stuck
+}
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+process.on('SIGINT', () => shutdown('SIGINT'));`
+        }
+      ]
+    },
+    {
+      id: 8,
+      title: "Node.js performance, memory leaks, debugging, logging and production best practices",
+      note: [
+        {
+          interview: `Production Node.js needs: <b>never block the event loop</b>, <b>caching</b> (Redis), <b>connection pooling</b>, <b>compression</b>, <b>keep-alive</b>, <b>structured logging (pino)</b>, <b>metrics (Prometheus/prom-client)</b>, <b>health checks</b>, <b>graceful shutdown</b>, <b>heap/CPU profiling</b>, and <b>fail-fast configuration</b>. For memory leaks: take <b>heap snapshots</b>, compare them, and look for growing arrays/maps, unremoved listeners, global caches, and closures holding big objects.`,
+          definition: `A <b>memory leak</b> is memory that is <b>still referenced but no longer needed</b>, so the garbage collector cannot free it. V8 heap is limited (default roughly 2 to 4 GB depending on version/system), configurable with <b>--max-old-space-size</b>. <b>Process managers must restart</b> a crashed process because Node state after an uncaught exception is unreliable.`,
+          text1: `<b>1) Performance checklist</b>
+<b>Avoid sync APIs</b> in request paths. <b>Paginate</b> all lists. <b>Use indexes</b> in the database. <b>Cache</b> hot data (Redis, in-memory LRU with TTL).
+<b>Reuse connections</b> : one Mongo client per process, <b>http keep-alive agents</b>.
+<b>Compress</b> responses (gzip/brotli) at the proxy or with middleware.
+<b>Select only needed fields</b> from the database (projection, lean).
+<b>Parallelize</b> independent calls with Promise.all (with limits).
+<b>Offload</b> heavy work to queues (BullMQ + Redis) and workers.
+<b>Use a CDN</b> for static files, do not serve big static assets from Node.
+
+<b>2) Common memory leak sources</b>
+<b>Global arrays/objects/Maps</b> that only grow (caches without limit or TTL).
+<b>Event listeners</b> added per request and never removed.
+<b>Timers</b> (setInterval) never cleared.
+<b>Closures</b> capturing large objects.
+<b>Unclosed resources</b> : streams, DB cursors, sockets.
+<b>Request-scoped data stored in module-level variables.</b>
+
+<b>3) Finding leaks and slowness</b>
+<b>process.memoryUsage()</b> (watch heapUsed trend). <b>node --inspect</b> + Chrome DevTools : heap snapshot, allocation timeline, CPU profile. <b>clinic.js</b> (doctor, flame, bubbleprof). <b>0x</b> flamegraphs. <b>--heap-prof</b>. Compare 2 snapshots and look at objects that grow.
+Monitor <b>event loop lag, heap used, GC pause, active handles, p95/p99 latency, error rate</b>.
+
+<b>4) Logging</b>
+Use <b>pino</b> (fast, JSON) or winston. Log <b>structured JSON</b> with <b>requestId/correlationId, userId, route, latency, status</b>. Levels : error, warn, info, debug. <b>Never log passwords, tokens, card data</b> (use redaction). Log to <b>stdout</b>, let the platform ship it (ELK, Loki, CloudWatch). Do not use console.log in production code paths.
+
+<b>5) Health checks</b>
+<b>/health/live</b> (process is up) and <b>/health/ready</b> (DB and dependencies reachable) for Kubernetes probes.
+
+<b>6) Error and crash policy</b>
+Handle <b>unhandledRejection</b> and <b>uncaughtException</b> by logging and <b>exiting</b> so the orchestrator restarts a clean process. Do not try to continue running.
+
+<b>7) Production configuration</b>
+<b>NODE_ENV=production</b> (Express optimizations, less verbose errors). Run as <b>non-root</b>. Use <b>npm ci --omit=dev</b>. Pin the Node version (LTS). Use a <b>multi-stage Docker build</b> and a small base image (alpine or slim, check native module compatibility). Set <b>--max-old-space-size</b> below the container memory limit.
+
+<b>8) Observability stack</b>
+Logs (pino + ELK/Loki), metrics (<b>prom-client</b> + Prometheus + Grafana), traces (<b>OpenTelemetry</b> to Jaeger/Tempo), errors (Sentry), uptime checks.
+
+<b>9) Security basics at runtime</b>
+Keep dependencies patched. Do not run with root. Limit body size. Use <b>helmet, rate limiting, input validation</b> (covered in Express notes). Disable <b>x-powered-by</b>.`,
+          code1: `// --------------- Ex1 : Memory leak (BAD) ---------------
+const cache = {};                                  // grows forever
+app.get('/user/:id', async (req, res) => {
+  if (!cache[req.params.id]) cache[req.params.id] = await loadUser(req.params.id);
+  res.json(cache[req.params.id]);
+});
+
+// --------------- Ex2 : Bounded cache with TTL (GOOD) ---------------
+// npm i lru-cache
+const { LRUCache } = require('lru-cache');
+const userCache = new LRUCache({ max: 1000, ttl: 60 * 1000 });
+
+app.get('/user/:id', async (req, res) => {
+  let user = userCache.get(req.params.id);
+  if (!user) {
+    user = await loadUser(req.params.id);
+    userCache.set(req.params.id, user);
+  }
+  res.json(user);
+});
+
+// --------------- Ex3 : Listener leak (BAD) and fix ---------------
+app.get('/stream', (req, res) => {
+  const handler = (msg) => res.write('data: ' + msg + '\\n\\n');
+  bus.on('message', handler);
+  req.on('close', () => bus.off('message', handler));   // REMOVE it, otherwise leak grows per request
+});
+
+// --------------- Ex4 : pino logger with redaction and request id ---------------
+// npm i pino pino-http
+const pino = require('pino');
+const pinoHttp = require('pino-http');
+const crypto = require('node:crypto');
+
+const logger = pino({
+  level: process.env.LOG_LEVEL || 'info',
+  redact: ['req.headers.authorization', 'req.headers.cookie', 'password', '*.token'],
+});
+
+app.use(pinoHttp({
+  logger,
+  genReqId: (req) => req.headers['x-request-id'] || crypto.randomUUID(),
+}));
+
+app.get('/orders', (req, res) => {
+  req.log.info({ userId: req.user?.id }, 'listing orders');   // includes reqId automatically
+  res.json([]);
+});
+
+// --------------- Ex5 : Health endpoints ---------------
+app.get('/health/live', (req, res) => res.json({ status: 'UP' }));
+
+app.get('/health/ready', async (req, res) => {
+  const mongoOk = mongoose.connection.readyState === 1;
+  let redisOk = true;
+  try { await redis.ping(); } catch { redisOk = false; }
+  const ready = mongoOk && redisOk;
+  res.status(ready ? 200 : 503).json({ status: ready ? 'UP' : 'DOWN', mongoOk, redisOk });
+});
+
+// --------------- Ex6 : Prometheus metrics ---------------
+// npm i prom-client
+const client = require('prom-client');
+client.collectDefaultMetrics();                      // heap, event loop lag, GC, CPU
+
+const httpDuration = new client.Histogram({
+  name: 'http_request_duration_seconds',
+  help: 'Request duration',
+  labelNames: ['method', 'route', 'status'],
+  buckets: [0.05, 0.1, 0.3, 0.5, 1, 2, 5],
+});
+
+app.use((req, res, next) => {
+  const end = httpDuration.startTimer();
+  res.on('finish', () => end({ method: req.method, route: req.route?.path || req.path, status: res.statusCode }));
+  next();
+});
+
+app.get('/metrics', async (req, res) => {
+  res.set('Content-Type', client.register.contentType);
+  res.end(await client.register.metrics());
+});
+
+// --------------- Ex7 : Crash policy ---------------
+process.on('uncaughtException', (err) => {
+  logger.fatal(err, 'uncaught exception');
+  process.exit(1);                                   // let Docker/Kubernetes/PM2 restart
+});
+
+// --------------- Ex8 : Debug and profile commands ---------------
+// node --inspect src/server.js                       then open chrome://inspect
+// node --heap-prof src/server.js                     writes a .heapprofile
+// node --max-old-space-size=768 src/server.js        keep below container memory limit
+// npx clinic doctor -- node src/server.js
+
+// --------------- Ex9 : Dockerfile (multi-stage, non-root) ---------------
+// FROM node:20-alpine AS deps
+// WORKDIR /app
+// COPY package*.json ./
+// RUN npm ci --omit=dev
+//
+// FROM node:20-alpine
+// WORKDIR /app
+// ENV NODE_ENV=production
+// COPY --from=deps /app/node_modules ./node_modules
+// COPY src ./src
+// COPY package.json ./
+// USER node
+// EXPOSE 3000
+// CMD ["node", "src/server.js"]`
+        }
+      ]
+    },
+    {
+      id: 9,
+      title: "Express.js basics: app, routing, request/response and middleware",
+      note: [
+        {
+          interview: `<b>Express</b> is a minimal, unopinionated web framework on top of Node's http module. Its core idea is the <b>middleware pipeline</b>: every request flows through functions <b>(req, res, next)</b> in the order they are registered. A middleware either <b>ends the response</b> or calls <b>next()</b>. <b>Error-handling middleware</b> has <b>4 arguments (err, req, res, next)</b> and is registered <b>last</b>. <b>Order matters</b> for everything (body parser before routes, error handler at the end).`,
+          definition: `<b>Middleware</b> is a function with access to <b>req, res and next</b>. Types: <b>application-level</b> (app.use), <b>router-level</b> (router.use), <b>error-handling</b>, <b>built-in</b> (express.json, express.static), and <b>third-party</b> (helmet, cors, morgan). A <b>Router</b> is a mini app used to modularize routes.`,
+          text1: `<b>1) Request flow</b>
+Request -> <b>logging</b> -> <b>security headers (helmet)</b> -> <b>CORS</b> -> <b>body parser</b> -> <b>auth</b> -> <b>validation</b> -> <b>route handler (controller)</b> -> response
+If anything throws or calls <b>next(err)</b>, Express skips to the <b>error-handling middleware</b>.
+
+<b>2) Routing</b>
+<b>app.get/post/put/patch/delete(path, ...handlers)</b>. Route params <b>/users/:id</b> (req.params), query string <b>?page=2</b> (req.query), body (req.body), headers (req.headers), cookies (req.cookies with cookie-parser).
+<b>express.Router()</b> groups routes by feature and is mounted with <b>app.use('/api/orders', orderRouter)</b>.
+<b>Route order</b> : first match wins, so put specific routes before generic ones (/users/me before /users/:id).
+
+<b>3) Request and response essentials</b>
+<b>res.status(201).json(obj)</b>, <b>res.send</b>, <b>res.redirect</b>, <b>res.sendFile</b>, <b>res.download</b>, <b>res.cookie</b>, <b>res.set</b>.
+<b>You can send only one response</b>. Calling res.json after the response is sent gives "Cannot set headers after they are sent". Always <b>return</b> after sending in early exits.
+
+<b>4) Built-in middleware</b>
+<b>express.json({ limit: '1mb' })</b> : parse JSON (always set a limit). <b>express.urlencoded</b> : forms. <b>express.static</b> : serve files (better served by Nginx/CDN in production).
+
+<b>5) Writing middleware</b>
+Authentication, request id, timing, validation, authorization (role check), rate limiting. Factory pattern lets you pass options: <b>requireRole('ADMIN')</b> returns the middleware.
+
+<b>6) Async handlers</b>
+In <b>Express 4</b> a rejected promise in an async handler is <b>not</b> passed to the error handler (the request hangs). Wrap handlers with an <b>asyncHandler</b> helper or use the <b>express-async-errors</b> package. <b>Express 5</b> forwards rejected promises automatically.
+
+<b>7) Status codes (REST)</b>
+200 OK, <b>201 Created</b>, <b>204 No Content</b>, 400 Bad Request, 401 Unauthorized (not logged in), 403 Forbidden (no permission), 404, 409 Conflict, 422 Validation, 429 Too Many Requests, 500, 503.
+
+<b>8) app settings</b>
+<b>app.set('trust proxy', 1)</b> when behind Nginx or a load balancer (needed for correct req.ip, secure cookies and rate limiting). <b>app.disable('x-powered-by')</b>.
+
+<b>9) Express vs alternatives</b>
+<b>Fastify</b> (faster, schema based), <b>NestJS</b> (Angular-like structure on Express/Fastify, popular for large teams), <b>Koa</b>, <b>Hono</b>.`,
+          code1: `// --------------- Ex1 : Minimal app (server.js and app.js separated for testing) ---------------
+// app.js
+const express = require('express');
+const app = express();
+
+app.disable('x-powered-by');
+app.set('trust proxy', 1);
+
+app.use(express.json({ limit: '1mb' }));
+app.use(express.urlencoded({ extended: true }));
+
+app.get('/health', (req, res) => res.json({ status: 'UP' }));
+
+module.exports = app;
+
+// server.js
+const app = require('./app');
+app.listen(process.env.PORT || 3000, () => console.log('API started'));
+
+// --------------- Ex2 : Router per feature ---------------
+// routes/order.routes.js
+const router = require('express').Router();
+
+router.get('/', orderController.list);                 // GET /api/orders?page=1
+router.get('/:id', orderController.getById);           // GET /api/orders/10
+router.post('/', orderController.create);              // POST /api/orders
+router.patch('/:id/cancel', orderController.cancel);   // PATCH /api/orders/10/cancel
+module.exports = router;
+
+// app.js
+app.use('/api/orders', require('./routes/order.routes'));
+
+// --------------- Ex3 : Custom middlewares ---------------
+// request id and timing
+app.use((req, res, next) => {
+  req.id = req.headers['x-request-id'] || crypto.randomUUID();
+  res.setHeader('X-Request-Id', req.id);
+  const start = process.hrtime.bigint();
+  res.on('finish', () => {
+    const ms = Number(process.hrtime.bigint() - start) / 1e6;
+    console.log(req.id, req.method, req.originalUrl, res.statusCode, ms.toFixed(1) + 'ms');
+  });
+  next();
+});
+
+// middleware factory (role check)
+const requireRole = (...roles) => (req, res, next) => {
+  if (!req.user) return res.status(401).json({ message: 'Unauthenticated' });
+  if (!roles.includes(req.user.role)) return res.status(403).json({ message: 'Forbidden' });
+  next();
+};
+router.delete('/:id', requireRole('ADMIN'), orderController.remove);
+
+// --------------- Ex4 : asyncHandler for Express 4 ---------------
+const asyncHandler = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
+
+router.get('/:id', asyncHandler(async (req, res) => {
+  const order = await orderService.getById(req.params.id, req.user.id);
+  res.json(order);
+}));
+
+// --------------- Ex5 : 404 and centralized error handler (must be LAST) ---------------
+app.use((req, res) => {
+  res.status(404).json({ message: 'Route not found: ' + req.method + ' ' + req.originalUrl });
+});
+
+app.use((err, req, res, next) => {
+  if (res.headersSent) return next(err);
+  const status = err.statusCode || 500;
+  if (status >= 500) console.error(req.id, err);          // log full details server side
+  res.status(status).json({
+    code: err.code || 'INTERNAL_ERROR',
+    message: status >= 500 ? 'Something went wrong' : err.message,   // never leak internals
+    requestId: req.id,
+  });
+});
+
+// --------------- Ex6 : params, query, body, headers ---------------
+router.get('/search', (req, res) => {
+  const page = Number(req.query.page) || 1;
+  const size = Math.min(Number(req.query.size) || 10, 50);
+  res.json({ page, size, q: req.query.q });
+});
+
+router.put('/:id', (req, res) => {
+  const { id } = req.params;
+  const { name, price } = req.body;
+  const auth = req.get('Authorization');
+  res.status(200).json({ id, name, price, hasAuth: Boolean(auth) });
+});
+
+// --------------- Ex7 : Cookies ---------------
+// npm i cookie-parser
+const cookieParser = require('cookie-parser');
+app.use(cookieParser());
+res.cookie('refreshToken', token, { httpOnly: true, secure: true, sameSite: 'strict', maxAge: 7 * 24 * 3600 * 1000 });`
+        }
+      ]
+    },
+    {
+      id: 10,
+      title: "Express project architecture: layers, validation, error handling and API design",
+      note: [
+        {
+          interview: `A clean Express API uses <b>layers</b>: <b>routes</b> (URL mapping) -> <b>controllers</b> (HTTP in/out only) -> <b>services</b> (business logic) -> <b>repositories/models</b> (database). Validate input with <b>Zod/Joi</b> in a middleware, throw <b>custom AppErrors</b>, and handle everything in <b>one central error middleware</b> that returns a consistent error format. Return <b>DTO-like shaped responses</b> (never raw DB documents with internal fields), version the API (<b>/api/v1</b>), and document it with <b>OpenAPI/Swagger</b>.`,
+          definition: `<b>Separation of concerns</b> : controllers know about <b>req/res</b>, services know about <b>business rules</b> and not about Express, repositories know about <b>the database</b>. This makes the business logic <b>unit testable without HTTP</b> and lets you change the database or framework with less impact.`,
+          text1: `<b>1) Folder structure (feature based for bigger apps)</b>
+src/
+  config/ (env, db, redis)
+  modules/
+    order/ (order.routes.js, order.controller.js, order.service.js, order.repository.js, order.model.js, order.validation.js)
+    user/
+    product/
+  middlewares/ (auth, validate, errorHandler, rateLimit, requestId)
+  utils/ (AppError, asyncHandler, logger)
+  app.js, server.js
+Feature folders keep related code together and scale better than one big controllers folder.
+
+<b>2) Responsibilities</b>
+<b>Route</b> : path, middleware chain (auth, validate), controller method.
+<b>Controller</b> : read input, call service, choose status code, return JSON. No business logic.
+<b>Service</b> : rules, transactions, calling other services, throwing AppError.
+<b>Repository</b> : queries only. Optional but useful for testing and swapping databases.
+
+<b>3) Validation</b>
+Validate <b>body, params and query</b> before the controller. <b>Zod</b> (TypeScript friendly), <b>Joi</b>, or <b>express-validator</b>. <b>Whitelist fields</b> (strip unknown keys) to prevent <b>mass assignment</b> (user sending role: ADMIN). Return <b>400/422</b> with a list of field errors.
+Never trust the client for <b>userId, price, role</b>. Take userId from the token and prices from the database.
+
+<b>4) Error handling design</b>
+<b>AppError(message, statusCode, code)</b> for expected errors. Translate known library errors (Mongoose ValidationError, CastError, duplicate key 11000, JWT errors) into proper HTTP errors in <b>one place</b>. Unknown errors become <b>500 with a generic message</b> and are logged with the request id.
+
+<b>5) Consistent response shape</b>
+Success : <b>{ data, meta }</b> (meta for pagination). Error : <b>{ code, message, details, requestId }</b>. Consistency helps frontend and API clients (React) a lot.
+
+<b>6) REST design rules</b>
+Nouns not verbs (/orders, not /getOrders). Plural collections. Correct verbs and status codes. <b>Idempotent</b> PUT/DELETE. <b>PATCH</b> for partial updates. <b>Pagination</b> (page/size or cursor), <b>filtering and sorting</b> with whitelisted fields. <b>Idempotency-Key</b> for payments or order creation. <b>ETag/Cache-Control</b> where useful. Version in the URL or header.
+
+<b>7) Dependency injection in Node</b>
+No container needed. Pass dependencies through <b>constructor/factory functions</b> (createOrderService({ orderRepo, productClient })). It makes testing with fakes simple. NestJS provides a full DI container if you want Spring-like structure.
+
+<b>8) Config and secrets</b>
+Central <b>config module</b> validated at startup. No process.env scattered in the code.
+
+<b>9) API documentation</b>
+<b>swagger-jsdoc + swagger-ui-express</b> or generate OpenAPI from Zod schemas. Keep it in sync, it is the contract for the React team.`,
+          code1: `// --------------- Ex1 : AppError and error mapping ---------------
+// utils/AppError.js
+class AppError extends Error {
+  constructor(message, statusCode = 500, code = 'INTERNAL_ERROR', details) {
+    super(message);
+    this.statusCode = statusCode;
+    this.code = code;
+    this.details = details;
+    this.isOperational = true;
+  }
+}
+module.exports = AppError;
+
+// middlewares/errorHandler.js
+const mongoose = require('mongoose');
+const AppError = require('../utils/AppError');
+
+function normalizeError(err) {
+  if (err instanceof AppError) return err;
+  if (err instanceof mongoose.Error.ValidationError) {
+    const details = Object.values(err.errors).map((e) => ({ field: e.path, message: e.message }));
+    return new AppError('Validation failed', 422, 'VALIDATION_ERROR', details);
+  }
+  if (err instanceof mongoose.Error.CastError) {
+    return new AppError('Invalid ' + err.path, 400, 'INVALID_ID');
+  }
+  if (err.code === 11000) {                                   // duplicate key
+    const field = Object.keys(err.keyPattern || {})[0];
+    return new AppError(field + ' already exists', 409, 'DUPLICATE_KEY');
+  }
+  if (err.name === 'JsonWebTokenError' || err.name === 'TokenExpiredError') {
+    return new AppError('Invalid or expired token', 401, 'INVALID_TOKEN');
+  }
+  if (err.type === 'entity.too.large') return new AppError('Payload too large', 413, 'PAYLOAD_TOO_LARGE');
+  return err;
+}
+
+module.exports = (err, req, res, next) => {
+  if (res.headersSent) return next(err);
+  const e = normalizeError(err);
+  const status = e.statusCode || 500;
+  if (status >= 500) req.log?.error({ err }, 'unhandled error');
+  res.status(status).json({
+    code: e.code || 'INTERNAL_ERROR',
+    message: status >= 500 ? 'Something went wrong' : e.message,
+    details: e.details,
+    requestId: req.id,
+  });
+};
+
+// --------------- Ex2 : Zod validation middleware (body, params, query) ---------------
+// npm i zod
+const { z } = require('zod');
+
+const validate = (schema) => (req, res, next) => {
+  const result = schema.safeParse({ body: req.body, params: req.params, query: req.query });
+  if (!result.success) {
+    const details = result.error.issues.map((i) => ({ field: i.path.join('.'), message: i.message }));
+    return next(new AppError('Validation failed', 422, 'VALIDATION_ERROR', details));
+  }
+  req.body = result.data.body;          // sanitized data, unknown keys removed (use .strict() to reject)
+  req.query = result.data.query;
+  next();
+};
+
+// modules/order/order.validation.js
+const createOrderSchema = z.object({
+  body: z.object({
+    items: z.array(z.object({
+      productId: z.string().length(24),
+      quantity: z.number().int().min(1).max(10),
+    })).min(1),
+    address: z.object({ street: z.string().min(3), city: z.string().min(2), pincode: z.string().length(6) }),
+  }).strict(),
+  params: z.object({}),
+  query: z.object({}),
+});
+
+// --------------- Ex3 : Layers (route -> controller -> service -> repository) ---------------
+// order.routes.js
+router.post('/', authenticate, validate(createOrderSchema), orderController.create);
+
+// order.controller.js
+exports.create = asyncHandler(async (req, res) => {
+  const order = await orderService.createOrder(req.user.id, req.body, req.get('Idempotency-Key'));
+  res.status(201).json({ data: order });
+});
+
+// order.service.js (no req/res here)
+exports.createOrder = async (userId, input, idempotencyKey) => {
+  const existing = await orderRepository.findByIdempotencyKey(userId, idempotencyKey);
+  if (existing) return existing;                                   // duplicate click, same result
+
+  const products = await productRepository.findByIds(input.items.map((i) => i.productId));
+  if (products.length !== input.items.length) throw new AppError('Product not found', 404, 'PRODUCT_NOT_FOUND');
+
+  const items = input.items.map((i) => {
+    const p = products.find((x) => x.id === i.productId);
+    if (p.stock < i.quantity) throw new AppError(p.name + ' is out of stock', 409, 'OUT_OF_STOCK');
+    return { productId: p.id, name: p.name, price: p.price, quantity: i.quantity };   // price from DB, not client
+  });
+  const total = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
+  return orderRepository.create({ userId, items, total, status: 'PENDING', idempotencyKey });
+};
+
+// --------------- Ex4 : Factory based dependency injection (easy to test) ---------------
+function createOrderService({ orderRepository, productRepository, paymentClient }) {
+  return {
+    async createOrder(userId, input) { /* uses injected dependencies */ },
+  };
+}
+// in tests : createOrderService({ orderRepository: fakeRepo, ... })
+
+// --------------- Ex5 : Paginated and filtered list endpoint ---------------
+exports.list = asyncHandler(async (req, res) => {
+  const page = Math.max(Number(req.query.page) || 1, 1);
+  const size = Math.min(Number(req.query.size) || 10, 50);
+  const allowedSort = ['createdAt', 'total'];
+  const sortField = allowedSort.includes(req.query.sort) ? req.query.sort : 'createdAt';
+
+  const { items, total } = await orderService.list(req.user.id, { page, size, sortField, status: req.query.status });
+  res.json({ data: items, meta: { page, size, total, totalPages: Math.ceil(total / size) } });
+});
+
+// --------------- Ex6 : Swagger UI ---------------
+// npm i swagger-ui-express yamljs
+// const swaggerUi = require('swagger-ui-express');
+// app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(openApiDocument));`
+        }
+      ]
+    },
+    {
+      id: 11,
+      title: "authentication and authorization in Express (JWT, bcrypt, refresh tokens, cookies, RBAC)",
+      note: [
+        {
+          interview: `Hash passwords with <b>bcrypt (or argon2)</b>, issue a <b>short-lived JWT access token (15 min)</b> and a <b>long-lived refresh token (7 days, stored hashed in the DB, rotated on use)</b>. Send the refresh token in an <b>httpOnly, secure, sameSite cookie</b> and keep the access token <b>in memory</b> on the React side to reduce XSS risk. Authenticate with a <b>middleware that verifies the token</b>, authorize with <b>role/permission middleware</b>, and always take <b>userId from the token, never from the request body</b> (prevents IDOR).`,
+          definition: `<b>Authentication</b> proves identity (login). <b>Authorization</b> decides access (roles, ownership). A <b>JWT</b> is <b>header.payload.signature</b>, stateless and verifiable without a DB call. It is <b>signed, not encrypted</b>, so never put secrets in the payload. <b>Refresh token rotation</b> issues a new refresh token on each refresh and invalidates the old one, detecting theft.`,
+          text1: `<b>1) Login flow</b>
+1. Client sends email and password to <b>POST /api/auth/login</b> (over HTTPS).
+2. Server finds the user, compares with <b>bcrypt.compare</b>. Same error for wrong email or password (prevents <b>user enumeration</b>).
+3. Server creates <b>access token</b> (15 min) and <b>refresh token</b> (random string, store its <b>hash</b> in DB with expiry and userId).
+4. Refresh token goes in an <b>httpOnly cookie</b>, access token in the JSON response.
+5. React sends <b>Authorization: Bearer accessToken</b>. On 401 it calls <b>POST /api/auth/refresh</b>, gets a new access token, retries.
+6. Logout deletes the refresh token from the DB and clears the cookie.
+
+<b>2) Where to store tokens in the browser</b>
+<b>localStorage</b> : easy but readable by any XSS script. <b>httpOnly cookie</b> : not readable by JS, but needs <b>CSRF protection</b> (sameSite=strict/lax, CSRF token for cross-site setups). Common compromise : access token in memory, refresh token in httpOnly cookie.
+
+<b>3) bcrypt rules</b>
+Use cost factor <b>10 to 12</b>. bcrypt is <b>intentionally slow</b>, use the <b>async</b> API (it runs in the thread pool), never the sync one. Max input is 72 bytes. Argon2id is the modern recommendation.
+
+<b>4) JWT best practices</b>
+Strong secret (32+ random bytes) from env, or <b>RS256</b> key pair for multi-service setups. Set <b>expiresIn</b>, <b>issuer</b>, <b>audience</b>. Specify <b>algorithms: ['HS256']</b> when verifying (prevents algorithm confusion). Keep payload small: sub (userId), role. Revoke access tokens by <b>short expiry</b> (or a Redis blacklist for instant logout).
+
+<b>5) Authorization patterns</b>
+<b>RBAC</b> : roles (USER, ADMIN) via requireRole middleware. <b>Ownership checks</b> : order.userId must equal token userId (service layer). <b>Permissions/ABAC</b> for finer control (CASL library).
+Return <b>404 instead of 403</b> for other users' resources if you want to hide existence.
+
+<b>6) CSRF and CORS</b>
+CSRF matters when cookies are used for auth. Use <b>sameSite</b> cookies, check <b>Origin</b>, or use a CSRF token. CORS must allow the React origin with <b>credentials: true</b> and an explicit origin (not *).
+
+<b>7) Other security features</b>
+<b>Rate limit login</b> and add <b>account lockout</b> or progressive delay. <b>Email verification</b> and <b>password reset</b> with one-time, expiring, hashed tokens. <b>2FA (TOTP)</b>. <b>OAuth2 / social login</b> with Passport.js or Auth0/Keycloak/Firebase/Clerk. Many teams use a managed identity provider instead of writing auth.
+
+<b>8) Common mistakes</b>
+Storing plain passwords, long-lived access tokens, secrets in code, trusting a role sent by the client, not verifying the algorithm, returning password hashes in responses (use <b>select: false</b> in the schema), comparing tokens without constant time, putting JWT in the URL.`,
+          code1: `// --------------- Ex1 : Token helpers ---------------
+// npm i jsonwebtoken bcrypt
+const jwt = require('jsonwebtoken');
+const crypto = require('node:crypto');
+
+const signAccessToken = (user) =>
+  jwt.sign({ sub: user.id, role: user.role }, process.env.JWT_SECRET, {
+    expiresIn: '15m',
+    issuer: 'shop-api',
+    audience: 'shop-web',
+    algorithm: 'HS256',
+  });
+
+const newRefreshToken = () => crypto.randomBytes(48).toString('hex');
+const hashToken = (t) => crypto.createHash('sha256').update(t).digest('hex');
+
+// --------------- Ex2 : Auth service ---------------
+const bcrypt = require('bcrypt');
+
+exports.register = async ({ name, email, password }) => {
+  if (await User.exists({ email })) throw new AppError('Email already registered', 409, 'EMAIL_EXISTS');
+  const passwordHash = await bcrypt.hash(password, 12);
+  const user = await User.create({ name, email, passwordHash });
+  return { id: user.id, name: user.name, email: user.email };
+};
+
+exports.login = async ({ email, password }, meta) => {
+  const user = await User.findOne({ email }).select('+passwordHash');   // hash is select:false in schema
+  const ok = user && (await bcrypt.compare(password, user.passwordHash));
+  if (!ok) throw new AppError('Invalid credentials', 401, 'INVALID_CREDENTIALS');   // same message always
+
+  const accessToken = signAccessToken(user);
+  const refreshToken = newRefreshToken();
+  await RefreshToken.create({
+    userId: user.id,
+    tokenHash: hashToken(refreshToken),
+    expiresAt: new Date(Date.now() + 7 * 24 * 3600 * 1000),
+    userAgent: meta.userAgent,
+  });
+  return { accessToken, refreshToken, user: { id: user.id, name: user.name, role: user.role } };
+};
+
+exports.refresh = async (rawToken) => {
+  const stored = await RefreshToken.findOne({ tokenHash: hashToken(rawToken) });
+  if (!stored || stored.revoked || stored.expiresAt < new Date()) {
+    // reuse of an old token may mean theft, revoke the whole family
+    if (stored) await RefreshToken.updateMany({ userId: stored.userId }, { revoked: true });
+    throw new AppError('Invalid refresh token', 401, 'INVALID_REFRESH');
+  }
+  stored.revoked = true;                                       // rotation : old token is single use
+  await stored.save();
+
+  const user = await User.findById(stored.userId);
+  const newToken = newRefreshToken();
+  await RefreshToken.create({ userId: user.id, tokenHash: hashToken(newToken),
+                              expiresAt: new Date(Date.now() + 7 * 24 * 3600 * 1000) });
+  return { accessToken: signAccessToken(user), refreshToken: newToken };
+};
+
+// --------------- Ex3 : Controller sets the cookie ---------------
+const cookieOptions = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === 'production',
+  sameSite: 'strict',
+  path: '/api/auth',
+  maxAge: 7 * 24 * 3600 * 1000,
+};
+
+exports.login = asyncHandler(async (req, res) => {
+  const { accessToken, refreshToken, user } = await authService.login(req.body, { userAgent: req.get('user-agent') });
+  res.cookie('refreshToken', refreshToken, cookieOptions);
+  res.json({ accessToken, user });
+});
+
+exports.logout = asyncHandler(async (req, res) => {
+  await authService.logout(req.cookies.refreshToken);
+  res.clearCookie('refreshToken', { path: '/api/auth' });
+  res.status(204).end();
+});
+
+// --------------- Ex4 : authenticate and authorize middleware ---------------
+const authenticate = (req, res, next) => {
+  const header = req.get('Authorization') || '';
+  const token = header.startsWith('Bearer ') ? header.slice(7) : null;
+  if (!token) return next(new AppError('Authentication required', 401, 'NO_TOKEN'));
+  try {
+    const payload = jwt.verify(token, process.env.JWT_SECRET, {
+      algorithms: ['HS256'], issuer: 'shop-api', audience: 'shop-web',
+    });
+    req.user = { id: payload.sub, role: payload.role };
+    next();
+  } catch (e) {
+    next(new AppError('Invalid or expired token', 401, 'INVALID_TOKEN'));
+  }
+};
+
+const requireRole = (...roles) => (req, res, next) =>
+  roles.includes(req.user?.role) ? next() : next(new AppError('Forbidden', 403, 'FORBIDDEN'));
+
+// --------------- Ex5 : Ownership check (prevents IDOR) ---------------
+exports.getOrder = async (orderId, user) => {
+  const order = await Order.findById(orderId).lean();
+  if (!order || (order.userId.toString() !== user.id && user.role !== 'ADMIN')) {
+    throw new AppError('Order not found', 404, 'ORDER_NOT_FOUND');     // hide existence
+  }
+  return order;
+};
+
+// --------------- Ex6 : React side idea (axios interceptor refreshes on 401) ---------------
+// api.interceptors.response.use(r => r, async (error) => {
+//   if (error.response?.status === 401 && !error.config._retry) {
+//     error.config._retry = true;
+//     const { data } = await axios.post('/api/auth/refresh', {}, { withCredentials: true });
+//     setAccessToken(data.accessToken);
+//     error.config.headers.Authorization = 'Bearer ' + data.accessToken;
+//     return api(error.config);
+//   }
+//   return Promise.reject(error);
+// });`
+        }
+      ]
+    },
+    {
+      id: 12,
+      title: "Express security: helmet, CORS, rate limiting, injection protection and secure uploads",
+      note: [
+        {
+          interview: `Secure an Express API with: <b>helmet</b> (security headers), <b>CORS with an allow-list</b>, <b>rate limiting</b> (Redis store for multiple instances), <b>body size limits</b>, <b>input validation</b>, <b>NoSQL injection protection</b> (reject operators like $gt in user input), <b>XSS output safety</b>, <b>HTTPS + secure cookies</b>, <b>dependency audits</b>, <b>secrets in env/secret manager</b>, and <b>safe file uploads</b> (type, size, random names, not served from the app folder). Follow the <b>OWASP Top 10</b>.`,
+          definition: `<b>NoSQL injection</b> : an attacker sends JSON like <b>{ "email": { "$ne": null }, "password": { "$ne": null } }</b> and the query matches any user. <b>ReDoS</b> : a crafted string makes a regex take exponential time and blocks the event loop. <b>CORS</b> is a <b>browser</b> rule, it does not protect your API from curl or servers.`,
+          text1: `<b>1) Helmet</b>
+Sets headers such as <b>Content-Security-Policy, X-Content-Type-Options, Strict-Transport-Security, X-Frame-Options</b>, and removes X-Powered-By. One line, big win.
+
+<b>2) CORS</b>
+Allow only <b>known origins</b> (your React app). With cookies use <b>credentials: true</b> and a specific origin. Handle <b>preflight (OPTIONS)</b>. Do not use origin '*' together with credentials.
+
+<b>3) Rate limiting and brute force</b>
+<b>express-rate-limit</b> with a <b>Redis store</b> (rate-limit-redis) so limits work across instances. Stricter limits for <b>/login, /register, /forgot-password</b>. Also use slow-down, captcha for abuse, and WAF/CDN limits at the edge.
+
+<b>4) Injection protection</b>
+<b>NoSQL</b> : validate types with Zod (a string stays a string), use <b>express-mongo-sanitize</b> or Mongoose <b>sanitizeFilter</b>, never pass req.body directly into a query.
+<b>Command injection</b> : never build shell commands from input (use execFile with an args array).
+<b>Path traversal</b> : validate file paths.
+<b>ReDoS</b> : avoid user-controlled regex, escape input with an escapeRegex helper, use safe regex.
+<b>SSRF</b> : validate URLs before fetching them server side and block internal IPs.
+<b>Prototype pollution</b> : be careful merging user objects (lodash merge, Object.assign with __proto__). Validation with strict schemas helps.
+
+<b>5) XSS</b>
+The API returns JSON, so React escapes output by default. Risk appears when you render HTML from user content (dangerouslySetInnerHTML). Sanitize with <b>DOMPurify</b> on the client or <b>sanitize-html</b> on the server for rich text. Set a strict <b>CSP</b>.
+
+<b>6) CSRF</b>
+Needed when auth uses cookies. Use <b>sameSite</b> and CSRF tokens or double submit cookie. Bearer tokens in the Authorization header are not sent automatically by browsers, so they are not vulnerable to classic CSRF.
+
+<b>7) File upload security</b>
+Use <b>multer</b> with <b>size limits</b>, <b>file count limits</b>, <b>allowed MIME types and magic number check</b> (file-type library, MIME header can be faked). Generate <b>random file names</b>, never trust the original name. Store in <b>S3/object storage</b>, not the app disk. Scan for malware if needed. Serve with correct headers and from a <b>separate domain/CDN</b>. Use <b>pre-signed URLs</b> to let the browser upload directly to S3, so big files never go through Node.
+
+<b>8) Secrets and config</b>
+No secrets in Git. Use <b>environment variables, Docker/K8s secrets, Vault, AWS Secrets Manager</b>. Rotate keys. Different secrets per environment.
+
+<b>9) HTTP and transport</b>
+Terminate <b>HTTPS</b> at the proxy, set <b>trust proxy</b>, use HSTS, secure cookies. Limit <b>request body size</b> (express.json limit), set <b>server timeouts</b> (headersTimeout, requestTimeout) against slowloris.
+
+<b>10) Dependency and supply chain</b>
+<b>npm audit</b>, Dependabot/Renovate, lock files, avoid abandoned packages, review postinstall scripts.
+
+<b>11) Security logging</b>
+Log auth failures, permission denials and rate limit hits, without logging secrets. Alert on spikes.
+
+<b>12) Checklist before go-live</b>
+HTTPS, helmet, CORS allow-list, rate limits, validation everywhere, hashed passwords, short JWT, no sensitive data in logs, audit passed, least privilege DB user, backups, error messages without stack traces, monitoring.`,
+          code1: `// --------------- Ex1 : Security middleware stack (order matters) ---------------
+// npm i helmet cors express-rate-limit rate-limit-redis express-mongo-sanitize hpp compression
+const helmet = require('helmet');
+const cors = require('cors');
+const compression = require('compression');
+const hpp = require('hpp');
+const mongoSanitize = require('express-mongo-sanitize');
+
+app.set('trust proxy', 1);
+app.use(helmet());
+
+const allowedOrigins = (process.env.CORS_ORIGINS || 'http://localhost:5173').split(',');
+app.use(cors({
+  origin: (origin, cb) => (!origin || allowedOrigins.includes(origin) ? cb(null, true) : cb(new Error('CORS blocked'))),
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'Idempotency-Key'],
+  maxAge: 600,
+}));
+
+app.use(compression());
+app.use(express.json({ limit: '100kb' }));
+app.use(mongoSanitize());          // strips keys starting with $ or containing .
+app.use(hpp());                    // prevents HTTP parameter pollution (?a=1&a=2)
+
+// --------------- Ex2 : Rate limiting with Redis (works across many instances) ---------------
+const { rateLimit } = require('express-rate-limit');
+const { RedisStore } = require('rate-limit-redis');
+
+const apiLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 100,
+  standardHeaders: true,
+  legacyHeaders: false,
+  store: new RedisStore({ sendCommand: (...args) => redis.sendCommand(args) }),
+});
+
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,                                   // 5 attempts per 15 minutes per IP
+  skipSuccessfulRequests: true,
+  message: { code: 'TOO_MANY_ATTEMPTS', message: 'Try again later' },
+});
+
+app.use('/api', apiLimiter);
+app.use('/api/auth/login', loginLimiter);
+
+// --------------- Ex3 : NoSQL injection example and fix ---------------
+// attacker body : { "email": { "$ne": null }, "password": "x" }
+// BAD
+// const user = await User.findOne({ email: req.body.email });     // email is an object, query matches anyone
+
+// GOOD : validate types
+const loginSchema = z.object({ email: z.string().email(), password: z.string().min(8).max(72) }).strict();
+
+// also Mongoose option
+mongoose.set('sanitizeFilter', true);        // wraps $ operators from user input in $eq
+
+// --------------- Ex4 : Escape user input before using it in a regex ---------------
+const escapeRegex = (s) => s.replace(/[.*+?^$()|[\\]\\\\{}]/g, '\\\\$&');
+const nameRegex = new RegExp(escapeRegex(req.query.q), 'i');
+// better : use a text index or Atlas Search for searching
+
+// --------------- Ex5 : Secure upload with multer (memory, then send to S3) ---------------
+// npm i multer file-type
+const multer = require('multer');
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 2 * 1024 * 1024, files: 1 },           // 2 MB
+  fileFilter: (req, file, cb) => {
+    const ok = ['image/jpeg', 'image/png', 'image/webp'].includes(file.mimetype);
+    cb(ok ? null : new AppError('Only JPG, PNG or WEBP allowed', 415, 'UNSUPPORTED_MEDIA'), ok);
+  },
+});
+
+router.post('/avatar', authenticate, upload.single('avatar'), asyncHandler(async (req, res) => {
+  const { fileTypeFromBuffer } = await import('file-type');
+  const real = await fileTypeFromBuffer(req.file.buffer);   // check real content, not just the header
+  if (!real || !['image/jpeg', 'image/png', 'image/webp'].includes(real.mime)) {
+    throw new AppError('Invalid image', 415, 'UNSUPPORTED_MEDIA');
+  }
+  const key = 'avatars/' + req.user.id + '/' + crypto.randomUUID() + '.' + real.ext;   // never use original name
+  await s3.send(new PutObjectCommand({ Bucket: process.env.S3_BUCKET, Key: key, Body: req.file.buffer, ContentType: real.mime }));
+  res.status(201).json({ key });
+}));
+
+// --------------- Ex6 : Pre-signed upload URL (browser uploads straight to S3) ---------------
+// const { getSignedUrl } = require('@aws-sdk/s3-request-presigner');
+// const url = await getSignedUrl(s3, new PutObjectCommand({ Bucket, Key, ContentType }), { expiresIn: 300 });
+// res.json({ uploadUrl: url, key });
+
+// --------------- Ex7 : Server timeouts against slow clients ---------------
+const server = app.listen(3000);
+server.headersTimeout = 20000;
+server.requestTimeout = 30000;
+server.keepAliveTimeout = 65000;     // greater than the load balancer idle timeout (often 60s)
+
+// --------------- Ex8 : Webhook signature (raw body needed) ---------------
+app.post('/api/payments/webhook', express.raw({ type: 'application/json' }), (req, res) => {
+  const signature = req.get('X-Signature') || '';
+  if (!verifyWebhook(req.body, signature, process.env.WEBHOOK_SECRET)) return res.sendStatus(401);
+  const event = JSON.parse(req.body.toString('utf8'));
+  // handle event idempotently
+  res.sendStatus(200);
+});`
+        }
+      ]
+    },
+    {
+      id: 13,
+      title: "Express with Redis: caching, sessions, queues (BullMQ), email and background jobs",
+      note: [
+        {
+          interview: `Use <b>Redis</b> in a Node/Express system for <b>caching</b> (cache-aside with TTL), <b>rate limiting</b>, <b>session or token blacklist</b>, <b>distributed locks</b>, <b>pub/sub</b>, and as the broker for <b>BullMQ job queues</b>. Slow or unreliable work (emails, PDFs, image processing, third-party calls, report generation) must be done <b>in background workers</b>, not inside the request. Jobs need <b>retries, backoff, idempotency and a dead-letter strategy</b>.`,
+          definition: `<b>Cache-aside</b> : read from cache, on a miss load from the DB, store in cache with a TTL. <b>Write path</b> : update the DB, then <b>invalidate</b> the cache key. A <b>queue</b> decouples the producer (API) from the consumer (worker), giving <b>resilience, smoothing of load spikes and retries</b>.`,
+          text1: `<b>1) Cache-aside steps</b>
+1. Build a <b>key</b> (product:123).
+2. <b>GET</b> from Redis. If found, return it.
+3. If missing, query MongoDB, <b>SET with EX (TTL)</b>, return it.
+4. On update or delete, <b>DEL</b> the key (or publish an invalidation event).
+Use <b>short TTLs</b> and <b>jitter</b> (random extra seconds) so many keys do not expire at once.
+
+<b>2) Cache problems and answers</b>
+<b>Cache stampede</b> (hot key expires, 1000 requests hit the DB) : use a <b>lock</b> or request coalescing, refresh ahead, jitter.
+<b>Cache penetration</b> (requests for non-existing keys) : cache <b>null results</b> for a short time, or a bloom filter.
+<b>Stale data</b> : acceptable for catalog data with short TTL, not for balances and stock.
+<b>Memory</b> : set <b>maxmemory</b> and an eviction policy (allkeys-lru).
+
+<b>3) What not to cache</b>
+Highly personalized data, rapidly changing numbers needing accuracy, large objects that are cheap to compute.
+
+<b>4) Redis data types</b>
+<b>String</b> (cache, counters INCR), <b>Hash</b> (objects, cart), <b>List</b> (simple queues), <b>Set</b>, <b>Sorted Set</b> (leaderboards, delayed jobs, rate limiting windows), <b>Stream</b> (event log), <b>Pub/Sub</b>, <b>Geo</b>, <b>HyperLogLog</b>.
+
+<b>5) Background jobs with BullMQ</b>
+<b>Queue</b> (producer adds jobs), <b>Worker</b> (separate process, consumes with concurrency), <b>retries with exponential backoff</b>, <b>delayed jobs</b>, <b>repeatable (cron) jobs</b>, <b>priorities</b>, <b>rate limits</b>, failed job inspection (Bull Board dashboard).
+Job handlers must be <b>idempotent</b>, because a job can be delivered more than once. Use a <b>jobId</b> to deduplicate.
+Run workers as <b>separate deployments</b> so they scale independently from the API.
+
+<b>6) Typical flow : order placed</b>
+API saves the order, adds jobs <b>send-confirmation-email</b> and <b>generate-invoice-pdf</b> to the queue, and returns 201 immediately. Workers send the email and create the PDF. If the email provider is down, the job <b>retries with backoff</b>.
+
+<b>7) Scheduled tasks</b>
+<b>node-cron</b> runs in every instance (duplicates when you scale). Prefer <b>BullMQ repeatable jobs</b>, a distributed lock, or Kubernetes CronJobs so each run happens <b>once</b>.
+
+<b>8) Sessions</b>
+If you use cookie sessions (express-session) store them in <b>Redis (connect-redis)</b> so any instance can read them. With JWT you mostly do not need server sessions.
+
+<b>9) Pub/Sub and real time</b>
+Redis pub/sub connects multiple Socket.IO instances (Redis adapter). Pub/sub messages are <b>not persisted</b>. Use <b>Streams or Kafka</b> if you need durability.
+
+<b>10) Redis client</b>
+<b>ioredis</b> (common, great with BullMQ) or the official <b>node-redis</b>. One shared connection per process, handle the error event, and set reconnect strategy.`,
+          code1: `// --------------- Ex1 : Redis connection (ioredis) ---------------
+// npm i ioredis bullmq
+const Redis = require('ioredis');
+const redis = new Redis(process.env.REDIS_URL, { maxRetriesPerRequest: null });   // null is required by BullMQ workers
+redis.on('error', (e) => console.error('Redis error', e.message));
+
+// --------------- Ex2 : Cache-aside helper ---------------
+async function cached(key, ttlSeconds, loader) {
+  const hit = await redis.get(key);
+  if (hit) return JSON.parse(hit);
+
+  const value = await loader();
+  if (value !== null && value !== undefined) {
+    const jitter = Math.floor(Math.random() * 30);                       // avoid mass expiry
+    await redis.set(key, JSON.stringify(value), 'EX', ttlSeconds + jitter);
+  } else {
+    await redis.set(key, 'null', 'EX', 30);                              // short negative cache
+  }
+  return value;
+}
+
+exports.getProduct = (id) =>
+  cached('product:' + id, 300, () => Product.findById(id).lean());
+
+exports.updateProduct = async (id, data) => {
+  const updated = await Product.findByIdAndUpdate(id, data, { new: true, runValidators: true }).lean();
+  await redis.del('product:' + id);                                      // invalidate after write
+  return updated;
+};
+
+// --------------- Ex3 : Stampede protection with a short lock ---------------
+async function cachedWithLock(key, ttl, loader) {
+  const hit = await redis.get(key);
+  if (hit) return JSON.parse(hit);
+
+  const lockKey = 'lock:' + key;
+  const gotLock = await redis.set(lockKey, '1', 'EX', 10, 'NX');         // only one request rebuilds
+  if (!gotLock) {
+    await new Promise((r) => setTimeout(r, 100));
+    return cachedWithLock(key, ttl, loader);                             // retry reading cache
+  }
+  try {
+    const value = await loader();
+    await redis.set(key, JSON.stringify(value), 'EX', ttl);
+    return value;
+  } finally {
+    await redis.del(lockKey);
+  }
+}
+
+// --------------- Ex4 : Atomic counter for rate limit or stock-like counters ---------------
+const count = await redis.incr('rl:' + req.ip);
+if (count === 1) await redis.expire('rl:' + req.ip, 60);
+if (count > 100) throw new AppError('Too many requests', 429, 'RATE_LIMIT');
+
+// --------------- Ex5 : BullMQ queue (producer in the API) ---------------
+const { Queue, Worker, QueueEvents } = require('bullmq');
+const connection = redis;
+
+const emailQueue = new Queue('emails', {
+  connection,
+  defaultJobOptions: {
+    attempts: 5,
+    backoff: { type: 'exponential', delay: 2000 },
+    removeOnComplete: 1000,
+    removeOnFail: 5000,
+  },
+});
+
+// after saving the order
+await emailQueue.add('order-confirmation',
+  { orderId: order.id, to: user.email },
+  { jobId: 'order-confirmation-' + order.id });            // same id = no duplicate job
+
+// --------------- Ex6 : Worker (separate process: node worker.js) ---------------
+const worker = new Worker('emails', async (job) => {
+  if (job.name === 'order-confirmation') {
+    const order = await Order.findById(job.data.orderId).lean();
+    await mailer.send({ to: job.data.to, subject: 'Order ' + order._id + ' confirmed', html: renderEmail(order) });
+  }
+}, { connection, concurrency: 10 });
+
+worker.on('failed', (job, err) => console.error('Job failed', job?.id, err.message));
+worker.on('completed', (job) => console.log('Job done', job.id));
+
+// --------------- Ex7 : Repeatable (scheduled) job, runs once across all instances ---------------
+await emailQueue.add('daily-report', {}, { repeat: { pattern: '0 8 * * *' }, jobId: 'daily-report' });   // 8 AM
+
+// --------------- Ex8 : Email with Nodemailer ---------------
+// npm i nodemailer
+const nodemailer = require('nodemailer');
+const transporter = nodemailer.createTransport({
+  host: process.env.SMTP_HOST, port: 587, secure: false,
+  auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+});
+// await transporter.sendMail({ from: 'shop@example.com', to, subject, html });
+
+// --------------- Ex9 : Sessions in Redis (only if you use cookie sessions) ---------------
+// const session = require('express-session');
+// const { RedisStore } = require('connect-redis');
+// app.use(session({ store: new RedisStore({ client: redis }), secret: process.env.SESSION_SECRET,
+//   resave: false, saveUninitialized: false, cookie: { httpOnly: true, secure: true, sameSite: 'lax', maxAge: 86400000 } }));`
+        }
+      ]
+    },
+    {
+      id: 14,
+      title: "testing Node and Express APIs (Jest/node:test, Supertest, mocking, in-memory MongoDB)",
+      note: [
+        {
+          interview: `Test pyramid: many <b>unit tests</b> (services, utils with mocked dependencies), fewer <b>integration tests</b> (routes with <b>Supertest</b> and a real or in-memory <b>MongoDB</b>), and few <b>end-to-end tests</b>. Export the <b>Express app separately from app.listen</b> so Supertest can start it. Use <b>mongodb-memory-server</b> or <b>Testcontainers</b> for DB tests, mock <b>external HTTP</b> (nock/msw), and keep tests <b>independent, deterministic and fast</b>. Measure <b>coverage</b>, but focus on behaviour.`,
+          definition: `A <b>unit test</b> checks one piece in isolation (dependencies faked). An <b>integration test</b> checks components working together (route + service + DB). A <b>mock</b> replaces a dependency and records calls, a <b>stub</b> returns canned data, a <b>fake</b> is a simple working implementation (in-memory repo).`,
+          text1: `<b>1) Tools</b>
+<b>Jest</b> (most common, built-in mocking and coverage), <b>Vitest</b> (fast, Jest-compatible), <b>node:test</b> (built-in runner, no dependency), <b>Mocha + Chai</b> (older style). <b>Supertest</b> for HTTP assertions. <b>nock</b> or <b>msw</b> to mock outgoing HTTP. <b>mongodb-memory-server</b> for a throwaway MongoDB.
+
+<b>2) What to test</b>
+<b>Services</b> : business rules, edge cases, error paths (out of stock, duplicate, unauthorized).
+<b>Routes</b> : status codes, validation errors (422), auth (401/403), response shape, pagination.
+<b>Middleware</b> : auth, validation, error handler.
+<b>Repository/model queries</b> : integration with a real database (important for indexes, aggregation pipelines, transactions which need a replica set).
+
+<b>3) Good practices</b>
+Arrange, Act, Assert. One behaviour per test. Names that describe behaviour ("returns 409 when stock is insufficient"). <b>Reset DB state</b> between tests. Avoid sharing state. <b>No real network, no real time</b> (use fake timers). Do not test implementation details or libraries.
+
+<b>4) Test data</b>
+<b>Factories/builders</b> (createUser(overrides)) instead of giant fixtures. Seed only what the test needs.
+
+<b>5) Testing auth</b>
+Create a helper that registers or directly signs a JWT for a test user, then sends <b>Authorization: Bearer</b> in Supertest requests.
+
+<b>6) Mocking in Jest</b>
+<b>jest.fn()</b>, <b>jest.mock('module')</b>, <b>jest.spyOn</b>, <b>jest.useFakeTimers()</b>. Mock at the boundary (HTTP clients, payment gateway, email), not everything.
+
+<b>7) CI</b>
+Run <b>lint, unit tests, integration tests, security audit</b> on every pull request. Use <b>docker services</b> (mongo, redis) in CI. Fail the build on coverage drop if your team agrees on thresholds.
+
+<b>8) Contract and E2E</b>
+<b>Contract tests (Pact)</b> between React and API or between microservices. <b>E2E</b> with <b>Playwright or Cypress</b> for a few critical flows (login, checkout).
+
+<b>9) Load testing</b>
+<b>k6, autocannon, Artillery</b> to find limits and regressions before production.`,
+          code1: `// --------------- Ex1 : Jest config and scripts ---------------
+// package.json
+// "scripts": { "test": "jest --runInBand", "test:cov": "jest --coverage" }
+// "jest": { "testEnvironment": "node", "setupFilesAfterEach": [], "coverageThreshold": { "global": { "lines": 70 } } }
+
+// --------------- Ex2 : Unit test of a service with mocked repository ---------------
+// order.service.test.js
+const orderService = require('./order.service');
+jest.mock('./order.repository');
+jest.mock('../product/product.repository');
+const orderRepository = require('./order.repository');
+const productRepository = require('../product/product.repository');
+
+describe('orderService.createOrder', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  it('creates an order with prices taken from the database', async () => {
+    orderRepository.findByIdempotencyKey.mockResolvedValue(null);
+    productRepository.findByIds.mockResolvedValue([{ id: 'p1', name: 'Phone', price: 100, stock: 5 }]);
+    orderRepository.create.mockImplementation(async (o) => ({ id: 'o1', ...o }));
+
+    const order = await orderService.createOrder('u1', { items: [{ productId: 'p1', quantity: 2, price: 1 }] }, 'key-1');
+
+    expect(order.total).toBe(200);                         // client price (1) ignored
+    expect(order.status).toBe('PENDING');
+  });
+
+  it('throws 409 when stock is not enough', async () => {
+    orderRepository.findByIdempotencyKey.mockResolvedValue(null);
+    productRepository.findByIds.mockResolvedValue([{ id: 'p1', name: 'Phone', price: 100, stock: 1 }]);
+
+    await expect(orderService.createOrder('u1', { items: [{ productId: 'p1', quantity: 2 }] }, 'k2'))
+      .rejects.toMatchObject({ statusCode: 409, code: 'OUT_OF_STOCK' });
+  });
+
+  it('returns the earlier order for a repeated idempotency key', async () => {
+    orderRepository.findByIdempotencyKey.mockResolvedValue({ id: 'old' });
+    const order = await orderService.createOrder('u1', { items: [] }, 'same');
+    expect(order.id).toBe('old');
+    expect(orderRepository.create).not.toHaveBeenCalled();
+  });
+});
+
+// --------------- Ex3 : Integration test with Supertest and in-memory MongoDB ---------------
+// npm i -D jest supertest mongodb-memory-server
+const request = require('supertest');
+const mongoose = require('mongoose');
+const { MongoMemoryServer } = require('mongodb-memory-server');
+const app = require('../src/app');                       // app WITHOUT listen()
+
+let mongod;
+beforeAll(async () => {
+  mongod = await MongoMemoryServer.create();
+  await mongoose.connect(mongod.getUri());
+});
+afterEach(async () => {
+  const collections = await mongoose.connection.db.collections();
+  for (const c of collections) await c.deleteMany({});   // clean state per test
+});
+afterAll(async () => {
+  await mongoose.disconnect();
+  await mongod.stop();
+});
+
+describe('POST /api/auth/register and login', () => {
+  it('registers then logs in', async () => {
+    await request(app).post('/api/auth/register')
+      .send({ name: 'Anand', email: 'a@test.com', password: 'Password@123' })
+      .expect(201);
+
+    const res = await request(app).post('/api/auth/login')
+      .send({ email: 'a@test.com', password: 'Password@123' })
+      .expect(200);
+
+    expect(res.body.accessToken).toBeDefined();
+    expect(res.headers['set-cookie'][0]).toContain('HttpOnly');
+  });
+
+  it('returns 422 for invalid email', async () => {
+    const res = await request(app).post('/api/auth/register')
+      .send({ name: 'A', email: 'bad', password: 'x' })
+      .expect(422);
+    expect(res.body.code).toBe('VALIDATION_ERROR');
+  });
+});
+
+// --------------- Ex4 : Authenticated request helper ---------------
+const jwt = require('jsonwebtoken');
+const tokenFor = (user) => jwt.sign({ sub: user.id, role: user.role }, process.env.JWT_SECRET,
+  { expiresIn: '15m', issuer: 'shop-api', audience: 'shop-web' });
+
+it('returns 401 without token and 200 with token', async () => {
+  await request(app).get('/api/orders').expect(401);
+  await request(app).get('/api/orders').set('Authorization', 'Bearer ' + tokenFor(user)).expect(200);
+});
+
+// --------------- Ex5 : Mock an external HTTP call with nock ---------------
+const nock = require('nock');
+nock('https://api.payment-provider.example.com').post('/v1/charges').reply(200, { transactionId: 't1', status: 'SUCCESS' });
+
+// --------------- Ex6 : Fake timers (retry or expiry logic) ---------------
+jest.useFakeTimers();
+const p = retry(failingThenSucceeding, { retries: 2, baseDelay: 100 });
+await jest.advanceTimersByTimeAsync(1000);
+await expect(p).resolves.toBe('ok');
+jest.useRealTimers();
+
+// --------------- Ex7 : node:test (no dependencies) ---------------
+const test = require('node:test');
+const assert = require('node:assert/strict');
+test('adds numbers', () => { assert.equal(add(2, 3), 5); });
+// run with : node --test
+
+// --------------- Ex8 : Load test quickly with autocannon ---------------
+// npx autocannon -c 100 -d 20 http://localhost:3000/api/products`
+        }
+      ]
+    },
+    {
+      id: 15,
+      title: "real time with WebSockets and Socket.IO (rooms, auth, scaling with Redis)",
+      note: [
+        {
+          interview: `<b>WebSocket</b> gives a <b>persistent, full-duplex</b> connection between browser and server, ideal for chat, live order tracking, notifications and dashboards. <b>Socket.IO</b> adds <b>auto reconnect, rooms, namespaces, acknowledgements, fallback to polling</b>. Authenticate during the <b>handshake</b> (JWT), join users to <b>rooms</b> (user:123, order:55), and scale to many instances with the <b>Redis adapter</b>. Alternatives: <b>Server-Sent Events (SSE)</b> for one-way server to client updates, and <b>polling</b> for simple cases.`,
+          definition: `A WebSocket starts as an HTTP request with an <b>Upgrade</b> header and then becomes a long-lived TCP connection. A <b>room</b> is a named group of sockets, emitting to a room delivers the message to all its members. With multiple servers, a <b>pub/sub adapter</b> forwards emits so users on other instances also receive them.`,
+          text1: `<b>1) When to use what</b>
+<b>WebSocket/Socket.IO</b> : two-way, low latency (chat, collaboration, games).
+<b>SSE</b> : one-way server push over plain HTTP, simple, auto reconnect (notifications, live feed).
+<b>Long/short polling</b> : easiest, higher load, fine for slow updates.
+<b>Webhooks</b> : server to server events.
+
+<b>2) Real time example in our shop</b>
+User places an order, then the React page subscribes to <b>order:ID</b>. When payment-service or an admin updates the status, the API emits <b>order:status</b> to that room, and the UI updates without refresh.
+
+<b>3) Authentication</b>
+Verify the <b>JWT in the handshake</b> (io.use middleware, token sent in auth option, not in the URL). Reject unauthenticated sockets. Join the user's private room <b>user:ID</b>. Check authorization before joining sensitive rooms (the user must own the order).
+
+<b>4) Events and acknowledgements</b>
+Define a clear <b>event naming and payload contract</b>. Use <b>ack callbacks</b> for request/response style. Validate every incoming payload, sockets are an attack surface too. Add <b>rate limiting per socket</b>.
+
+<b>5) Scaling</b>
+Each connection holds memory and a file descriptor. Raise OS limits. Use <b>@socket.io/redis-adapter</b> so emits reach all instances. If you allow long polling fallback, you need <b>sticky sessions</b>, or force <b>transports: ['websocket']</b> to avoid that. Put Nginx/ALB with <b>WebSocket support and long timeouts</b> in front. Send <b>heartbeats</b> (Socket.IO does ping/pong).
+
+<b>6) Delivery guarantees</b>
+Socket.IO is <b>at-most-once</b> by default, messages can be lost during a disconnect. For important data, persist it (DB) and let the client <b>fetch missed items on reconnect</b>, or use connection state recovery. Never treat the socket as the source of truth.
+
+<b>7) Common issues</b>
+Memory leaks from listeners, missing cleanup on disconnect, CORS settings for sockets, proxies without upgrade headers, broadcasting large payloads to huge rooms.
+
+<b>8) Emitting from REST or workers</b>
+Business code (service layer or a Kafka/Redis consumer) calls an <b>emitter</b> abstraction. With the Redis adapter or @socket.io/redis-emitter even a separate worker process can emit.`,
+          code1: `// --------------- Ex1 : Socket.IO server with JWT auth and rooms ---------------
+// npm i socket.io @socket.io/redis-adapter
+const http = require('node:http');
+const { Server } = require('socket.io');
+const jwt = require('jsonwebtoken');
+
+const httpServer = http.createServer(app);
+const io = new Server(httpServer, {
+  cors: { origin: allowedOrigins, credentials: true },
+  transports: ['websocket'],                       // avoids sticky sessions requirement
+  maxHttpBufferSize: 1e5,                          // 100 KB message limit
+});
+
+// authentication during handshake
+io.use((socket, next) => {
+  try {
+    const token = socket.handshake.auth?.token;
+    const payload = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'] });
+    socket.user = { id: payload.sub, role: payload.role };
+    next();
+  } catch (e) {
+    next(new Error('unauthorized'));
+  }
+});
+
+io.on('connection', (socket) => {
+  socket.join('user:' + socket.user.id);           // private room for notifications
+
+  socket.on('order:subscribe', async (orderId, ack) => {
+    const order = await Order.findById(orderId).select('userId').lean();
+    if (!order || order.userId.toString() !== socket.user.id) return ack?.({ ok: false });   // ownership check
+    socket.join('order:' + orderId);
+    ack?.({ ok: true });
+  });
+
+  socket.on('disconnect', (reason) => console.log('socket closed', socket.id, reason));
+});
+
+httpServer.listen(3000);
+
+// --------------- Ex2 : Emit from business code (service layer) ---------------
+// realtime.js
+let ioInstance;
+exports.init = (io) => { ioInstance = io; };
+exports.orderStatusChanged = (order) => {
+  ioInstance?.to('order:' + order.id).emit('order:status', { orderId: order.id, status: order.status });
+  ioInstance?.to('user:' + order.userId).emit('notification', { type: 'ORDER_UPDATE', orderId: order.id });
+};
+
+// order.service.js
+await order.save();
+realtime.orderStatusChanged(order);                // after the DB write succeeded
+
+// --------------- Ex3 : Scale across instances with the Redis adapter ---------------
+const { createAdapter } = require('@socket.io/redis-adapter');
+const pubClient = new Redis(process.env.REDIS_URL);
+const subClient = pubClient.duplicate();
+io.adapter(createAdapter(pubClient, subClient));
+
+// --------------- Ex4 : React client ---------------
+// import { io } from 'socket.io-client';
+// const socket = io('https://api.shop.com', { auth: { token: accessToken }, transports: ['websocket'] });
+// socket.emit('order:subscribe', orderId, (res) => console.log(res.ok));
+// socket.on('order:status', (data) => setStatus(data.status));
+// return () => { socket.off('order:status'); socket.disconnect(); };   // cleanup in useEffect
+
+// --------------- Ex5 : Server-Sent Events (simple one-way push) ---------------
+app.get('/api/stream/orders', authenticate, (req, res) => {
+  res.set({ 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive' });
+  res.flushHeaders();
+
+  const send = (data) => res.write('data: ' + JSON.stringify(data) + '\\n\\n');
+  const heartbeat = setInterval(() => res.write(': ping\\n\\n'), 25000);
+  bus.on('order:update:' + req.user.id, send);
+
+  req.on('close', () => {                            // always clean up
+    clearInterval(heartbeat);
+    bus.off('order:update:' + req.user.id, send);
+  });
+});
+// client : const es = new EventSource('/api/stream/orders');
+
+// --------------- Ex6 : Nginx snippet for WebSocket proxying ---------------
+// location /socket.io/ {
+//   proxy_pass http://node_backend;
+//   proxy_http_version 1.1;
+//   proxy_set_header Upgrade $http_upgrade;
+//   proxy_set_header Connection "upgrade";
+//   proxy_read_timeout 3600s;
+// }`
+        }
+      ]
+    },
+    {
+      id: 16,
+      title: "MongoDB fundamentals: documents, BSON, CRUD and query operators",
+      note: [
+        {
+          interview: `<b>MongoDB</b> is a <b>document-oriented NoSQL database</b> that stores <b>JSON-like BSON documents</b> in <b>collections</b>, with a <b>flexible schema</b>, <b>rich query language</b>, <b>secondary indexes</b>, <b>aggregation framework</b>, <b>replication</b> and <b>sharding</b>. Every document has a unique <b>_id</b> (ObjectId by default). It is strong for <b>hierarchical, evolving data</b> and high write/read throughput, and weaker for <b>complex multi-table joins</b> and heavy multi-document transactions (though transactions are supported).`,
+          definition: `<b>BSON</b> is Binary JSON, with extra types (<b>ObjectId, Date, Decimal128, Int32/Int64, BinData</b>). An <b>ObjectId</b> is 12 bytes: <b>timestamp (4) + random (5) + counter (3)</b>, so it is roughly time-ordered and unique without a central counter. Max document size is <b>16 MB</b>.`,
+          text1: `<b>1) SQL to MongoDB terms</b>
+Database = database, <b>Table = collection</b>, <b>Row = document</b>, <b>Column = field</b>, <b>Join = $lookup / embedding</b>, <b>Primary key = _id</b>, <b>Index = index</b>, <b>GROUP BY = $group</b>.
+
+<b>2) CRUD methods</b>
+<b>Create</b> : insertOne, insertMany. <b>Read</b> : find, findOne, countDocuments, distinct. <b>Update</b> : updateOne, updateMany, replaceOne, findOneAndUpdate (atomic, returns doc). <b>Delete</b> : deleteOne, deleteMany.
+Single-document operations are <b>atomic</b>, even when they modify nested fields and arrays. This is why embedding is powerful.
+
+<b>3) Query operators</b>
+<b>Comparison</b> : $eq, $ne, $gt, $gte, $lt, $lte, $in, $nin.
+<b>Logical</b> : $and, $or, $not, $nor.
+<b>Element</b> : $exists, $type.
+<b>Array</b> : $all, $elemMatch, $size.
+<b>Evaluation</b> : $regex, $expr, $text.
+Dot notation for nested fields : "address.city". Projection chooses returned fields. <b>sort, limit, skip</b> for paging (skip is slow for large offsets, use range queries on an indexed field).
+
+<b>4) Update operators</b>
+<b>$set, $unset, $inc, $mul, $min, $max, $rename, $currentDate</b>. Arrays : <b>$push, $addToSet, $pull, $pop</b>, with modifiers <b>$each, $slice, $sort</b>. Positional : <b>$ (first match), $[] (all), $[identifier] with arrayFilters</b>.
+<b>Upsert</b> : update with upsert: true inserts if no match. Use a <b>unique index</b> to make upserts safe under concurrency.
+Never replace a whole document if you only need to change one field (lost update risk). Use update operators.
+
+<b>5) Atomic patterns</b>
+Stock deduction : updateOne({ _id, stock: { $gte: qty } }, { $inc: { stock: -qty } }). If modifiedCount is 0, there was not enough stock. This is <b>atomic and race free</b> without transactions.
+
+<b>6) Data types to remember</b>
+Money : <b>Decimal128</b> or integers in the smallest unit (paise/cents). Never floating point doubles for exact money. Dates are stored in <b>UTC</b>. Use ObjectId for references.
+
+<b>7) Write concern and read concern (short)</b>
+<b>w: 1</b> (primary acknowledged), <b>w: 'majority'</b> (replicated to most nodes, safe against failover). <b>j: true</b> journal. Read preference <b>primary, secondary, nearest</b> trades freshness for load distribution.
+
+<b>8) Tools</b>
+<b>mongosh</b> (shell), <b>MongoDB Compass</b> (GUI), <b>Atlas</b> (managed cloud), <b>mongodump/mongorestore</b>, <b>mongoimport/export</b>.
+
+<b>9) When MongoDB is a good fit</b>
+Content/catalog, user profiles, event logs, IoT, real-time analytics, rapidly changing schemas. <b>Consider SQL</b> for strongly relational data with many cross-entity transactions (accounting, banking).`,
+          code1: `// --------------- Ex1 : mongosh CRUD ---------------
+use shop
+
+db.products.insertOne({
+  sku: 'SKU-1', name: 'Phone', price: NumberDecimal('19999.00'),
+  stock: 10, tags: ['mobile', '5g'], specs: { ram: 8, storage: 128 }, createdAt: new Date()
+})
+
+db.products.insertMany([
+  { sku: 'SKU-2', name: 'Laptop', price: 55000, stock: 4, tags: ['computer'] },
+  { sku: 'SKU-3', name: 'Mouse', price: 499, stock: 100, tags: ['accessory'] }
+])
+
+// --------------- Ex2 : Queries ---------------
+db.products.find({ price: { $gte: 500, $lte: 60000 }, tags: 'mobile' })
+db.products.find({ $or: [{ stock: 0 }, { active: false }] }, { name: 1, price: 1, _id: 0 })
+db.products.find({ 'specs.ram': { $gte: 8 } }).sort({ price: -1 }).limit(5)
+db.products.find({ tags: { $all: ['mobile', '5g'] } })
+db.orders.find({ items: { $elemMatch: { productId: ObjectId('...'), quantity: { $gt: 2 } } } })
+db.products.countDocuments({ stock: { $gt: 0 } })
+
+// --------------- Ex3 : Updates ---------------
+db.products.updateOne({ sku: 'SKU-1' }, { $set: { price: 18999 }, $currentDate: { updatedAt: true } })
+db.products.updateMany({ stock: 0 }, { $set: { active: false } })
+db.products.updateOne({ sku: 'SKU-1' }, { $push: { tags: { $each: ['new', 'sale'] } } })
+db.products.updateOne({ sku: 'SKU-1' }, { $addToSet: { tags: 'sale' } })      // no duplicates
+db.products.updateOne({ sku: 'SKU-1' }, { $pull: { tags: 'sale' } })
+
+// update one element of an array with arrayFilters
+db.orders.updateOne(
+  { _id: orderId },
+  { $set: { 'items.$[it].status': 'SHIPPED' } },
+  { arrayFilters: [{ 'it.productId': productId }] }
+)
+
+// --------------- Ex4 : Atomic stock deduction (no race condition) ---------------
+const res = db.products.updateOne(
+  { _id: productId, stock: { $gte: qty } },       // condition and update are one atomic operation
+  { $inc: { stock: -qty } }
+)
+if (res.modifiedCount === 0) { /* out of stock */ }
+
+// findOneAndUpdate returns the document
+db.counters.findOneAndUpdate({ _id: 'invoice' }, { $inc: { seq: 1 } }, { upsert: true, returnDocument: 'after' })
+
+// --------------- Ex5 : Upsert with unique index ---------------
+db.carts.createIndex({ userId: 1 }, { unique: true })
+db.carts.updateOne({ userId }, { $setOnInsert: { createdAt: new Date() }, $inc: { itemCount: 1 } }, { upsert: true })
+
+// --------------- Ex6 : Delete ---------------
+db.sessions.deleteMany({ expiresAt: { $lt: new Date() } })
+
+// --------------- Ex7 : Using the Node.js native driver ---------------
+const { MongoClient, ObjectId } = require('mongodb');
+const client = new MongoClient(process.env.MONGO_URI, { maxPoolSize: 50, serverSelectionTimeoutMS: 5000 });
+await client.connect();                              // create ONE client per process and reuse it
+const products = client.db('shop').collection('products');
+
+const list = await products.find({ stock: { $gt: 0 } }).project({ name: 1, price: 1 }).sort({ price: 1 }).limit(10).toArray();
+const one = await products.findOne({ _id: new ObjectId(id) });
+const r = await products.updateOne({ _id: new ObjectId(id), stock: { $gte: 1 } }, { $inc: { stock: -1 } });`
+        }
+      ]
+    },
+    {
+      id: 17,
+      title: "MongoDB data modeling: embedding vs referencing and schema design patterns",
+      note: [
+        {
+          interview: `In MongoDB you model for your <b>queries</b>, not for normalization. <b>Embed</b> data that is <b>read together, has a one-to-few relationship, and is owned by the parent</b> (order items, addresses). <b>Reference</b> data that is <b>shared, large, unbounded or changes independently</b> (user to orders, product catalog). Avoid <b>unbounded arrays</b> (16 MB limit, slow updates). Use patterns: <b>subset, bucket, computed, extended reference, outlier, schema versioning, polymorphic</b>.`,
+          definition: `<b>Embedding</b> stores related data <b>inside one document</b> (fast single read, atomic update, possible duplication). <b>Referencing</b> stores the <b>_id</b> of another document and uses a second query or <b>$lookup</b> to join (normalized, more reads). The right choice depends on <b>access patterns, cardinality, and update frequency</b>.`,
+          text1: `<b>1) Decision guide</b>
+<b>Embed when</b> : 1-to-1 or 1-to-few, data always read together, child has no life without the parent, child data rarely changes on its own.
+<b>Reference when</b> : 1-to-many with large or growing children, many-to-many, data accessed independently, high write rate on the child, size can exceed 16 MB.
+<b>Hybrid</b> : embed a <b>snapshot</b> of fields you need for display and keep the reference id (extended reference pattern).
+
+<b>2) Examples in our shop</b>
+<b>Order</b> : embed <b>items</b> (with product name and price snapshot) and shipping address. Reference <b>userId</b>. (Order history must not change when the catalog changes.)
+<b>Product reviews</b> : thousands per product, so <b>reference</b> (separate reviews collection) and keep <b>avgRating and reviewCount</b> inside product (computed pattern).
+<b>Cart</b> : embed items in one cart document per user.
+<b>User addresses</b> : embed (a few per user).
+<b>Blog comments</b> : if few, embed. If thousands, reference.
+
+<b>3) Anti-patterns</b>
+<b>Unbounded arrays</b> (push forever), <b>massive documents</b> read but mostly unused, <b>too many collections</b> or deep joins by $lookup (means you modeled like SQL), <b>storing everything in one collection with no type or index plan</b>, <b>large $in lists</b>, using <b>skip</b> for deep pagination, relying on transactions for everyday operations (a sign of poor modeling).
+
+<b>4) Key schema design patterns</b>
+<b>Subset pattern</b> : keep only the most used part in the main doc (last 10 reviews embedded, the rest in another collection).
+<b>Extended reference</b> : copy a few fields of the referenced doc (userName, productName) to avoid joins.
+<b>Computed pattern</b> : precompute totals, counts, averages on write (or periodically) instead of calculating on every read.
+<b>Bucket pattern</b> : group time-series or high-volume events into <b>buckets</b> (one document per device per hour). Or use native <b>time series collections</b>.
+<b>Outlier pattern</b> : handle the few huge documents (a celebrity with 10 million followers) with an overflow flag and separate storage.
+<b>Schema versioning</b> : <b>schemaVersion</b> field so old and new document shapes coexist during migrations.
+<b>Polymorphic pattern</b> : different shapes in one collection (payment methods: card, UPI) with a <b>type</b> field.
+<b>Attribute pattern</b> : store varying attributes as an array of key/value pairs so they can share one index.
+
+<b>5) Duplication and consistency</b>
+Duplicated fields can become stale. Accept it for <b>immutable snapshots</b> (order price). For mutable data, update copies using background jobs or change streams, or reference instead.
+
+<b>6) Identifiers</b>
+ObjectId for most cases, <b>UUID</b> when ids are generated across systems. Keep references as the same type everywhere.
+
+<b>7) Design process</b>
+List <b>use cases and queries with frequencies</b> -> decide embed/reference per relationship -> add indexes for the queries -> test with realistic data volume -> revisit as access patterns change.
+
+<b>8) Validation</b>
+Even though schema is flexible, use <b>$jsonSchema validation</b> at the collection level (and Mongoose schemas in the app) so bad data cannot enter.`,
+          code1: `// --------------- Ex1 : Order document (embedded items with snapshots, referenced user) ---------------
+{
+  _id: ObjectId('...'),
+  userId: ObjectId('...'),                    // reference
+  status: 'CONFIRMED',
+  items: [                                    // embedded, bounded (max 50 items per order)
+    { productId: ObjectId('...'), name: 'Phone', unitPrice: NumberDecimal('19999.00'), quantity: 1 }
+  ],
+  shippingAddress: { street: '12 MG Road', city: 'Hyderabad', pincode: '500001' },
+  totalAmount: NumberDecimal('19999.00'),
+  idempotencyKey: 'c0a8-...',
+  createdAt: ISODate('2026-12-22T10:00:00Z'),
+  schemaVersion: 2
+}
+
+// --------------- Ex2 : Product with computed rating and subset of reviews ---------------
+{
+  _id: ObjectId('...'),
+  sku: 'SKU-1',
+  name: 'Phone',
+  price: NumberDecimal('19999.00'),
+  rating: { avg: 4.4, count: 1280 },          // computed pattern, updated on each new review
+  recentReviews: [                            // subset pattern (last 5 only)
+    { reviewId: ObjectId('...'), userName: 'Ravi', stars: 5, text: 'Great', at: ISODate('...') }
+  ]
+}
+// reviews collection holds ALL reviews (reference by productId)
+// { _id, productId, userId, userName, stars, text, createdAt }   index : { productId: 1, createdAt: -1 }
+
+// --------------- Ex3 : Update computed rating atomically when a review is added ---------------
+db.products.updateOne(
+  { _id: productId },
+  [
+    { $set: {
+        'rating.count': { $add: ['$rating.count', 1] },
+        'rating.avg': {
+          $divide: [
+            { $add: [{ $multiply: ['$rating.avg', '$rating.count'] }, newStars] },
+            { $add: ['$rating.count', 1] }
+          ]
+        }
+    } }
+  ]
+)
+
+// --------------- Ex4 : Bucket pattern for IoT or tracking data ---------------
+{
+  deviceId: 'd-1',
+  hour: ISODate('2026-12-22T10:00:00Z'),
+  count: 3,
+  readings: [{ t: 0, temp: 31.2 }, { t: 60, temp: 31.4 }, { t: 120, temp: 31.1 }],
+  avgTemp: 31.23
+}
+db.readings.updateOne(
+  { deviceId: 'd-1', hour: hourStart, count: { $lt: 200 } },       // bucket size limit
+  { $push: { readings: { t: sec, temp } }, $inc: { count: 1, sum: temp } },
+  { upsert: true }
+)
+
+// --------------- Ex5 : Polymorphic payment methods in one collection ---------------
+{ userId, type: 'CARD', last4: '4242', gatewayToken: 'tok_1' }
+{ userId, type: 'UPI', upiHandle: 'anand@bank' }
+
+// --------------- Ex6 : Collection level validation with $jsonSchema ---------------
+db.createCollection('products', {
+  validator: {
+    $jsonSchema: {
+      bsonType: 'object',
+      required: ['sku', 'name', 'price', 'stock'],
+      properties: {
+        sku: { bsonType: 'string', minLength: 3 },
+        name: { bsonType: 'string' },
+        price: { bsonType: ['decimal', 'double', 'int', 'long'], minimum: 0 },
+        stock: { bsonType: 'int', minimum: 0 }
+      }
+    }
+  },
+  validationLevel: 'strict',
+  validationAction: 'error'
+})
+
+// --------------- Ex7 : Time series collection (native) ---------------
+db.createCollection('sensor_data', {
+  timeseries: { timeField: 'ts', metaField: 'deviceId', granularity: 'minutes' },
+  expireAfterSeconds: 60 * 60 * 24 * 90         // auto delete after 90 days
+})
+
+// --------------- Ex8 : Schema versioning migration (lazy upgrade on read or script) ---------------
+db.orders.updateMany(
+  { schemaVersion: { $lt: 2 } },
+  [{ $set: { schemaVersion: 2, shippingAddress: { street: '$address', city: '$city', pincode: '$pincode' } } },
+   { $unset: ['address', 'city', 'pincode'] }]
+)`
+        }
+      ]
+    },
+    {
+      id: 18,
+      title: "MongoDB indexes, query performance and explain()",
+      note: [
+        {
+          interview: `Without an index MongoDB does a <b>COLLSCAN</b> (reads every document). An <b>index</b> (B-tree) lets it do an <b>IXSCAN</b>. Key concepts: <b>single field, compound (order follows the ESR rule: Equality, Sort, Range), multikey (arrays), text, geospatial (2dsphere), hashed, TTL, partial, sparse, unique, wildcard</b>. Use <b>explain('executionStats')</b> to check <b>totalDocsExamined vs nReturned</b>. A <b>covered query</b> reads only the index. Every index <b>slows writes and uses RAM</b>, so index for real queries only.`,
+          definition: `A <b>compound index</b> {userId:1, createdAt:-1} supports queries on <b>userId</b> and on <b>userId + createdAt</b>, but not on createdAt alone (the <b>prefix rule</b>). The <b>query planner</b> picks a winning plan by trial and caches it. A <b>covered query</b> is satisfied entirely by the index, with <b>no document fetch</b>.`,
+          text1: `<b>1) Index types</b>
+<b>Single field</b> : { email: 1 }.
+<b>Compound</b> : multiple fields, order matters.
+<b>Multikey</b> : created automatically on array fields (one entry per element). A compound index can have only <b>one array field</b>.
+<b>Text</b> : basic full text search. For serious search use <b>Atlas Search</b> or Elasticsearch.
+<b>2dsphere</b> : geospatial (near me queries, $geoWithin, $nearSphere).
+<b>Hashed</b> : for hashed shard keys and equality only.
+<b>TTL</b> : auto deletes documents after a time (sessions, OTPs, logs) using expireAfterSeconds on a Date field.
+<b>Unique</b> : enforces uniqueness (email, orderId in payments).
+<b>Partial</b> : index only documents matching a filter (smaller, faster). <b>Sparse</b> : skips documents without the field.
+<b>Wildcard</b> : for dynamic attribute names.
+
+<b>2) The ESR rule for compound indexes</b>
+Order fields as <b>Equality first, then Sort, then Range</b>. Example query : find orders of a user with status, sorted by createdAt, with createdAt range -> index { userId:1, status:1, createdAt:-1 }.
+
+<b>3) Reading explain output</b>
+<b>stage</b> : IXSCAN (good), COLLSCAN (bad on large collections), FETCH, SORT (in-memory sort, limited to 100 MB, bad), PROJECTION_COVERED.
+<b>nReturned, totalKeysExamined, totalDocsExamined, executionTimeMillis</b>. Healthy ratio : docsExamined close to nReturned.
+<b>rejectedPlans</b> shows alternatives.
+A <b>SORT stage</b> means the index did not provide the order, so fix the index.
+
+<b>4) Practical rules</b>
+Index fields used in <b>filters, sorts and joins ($lookup foreignField)</b>. Prefer compound indexes over many single ones. Remove <b>unused and redundant</b> indexes (<b>$indexStats</b>). A prefix of a compound index makes a separate index on that prefix redundant.
+Build indexes on large collections in <b>rolling fashion</b> (Atlas does this) because builds consume resources.
+Keep the <b>working set (hot data and indexes) in RAM</b>.
+<b>Regex</b> : only anchored prefix regex (^abc) with a case-sensitive index can use an index efficiently. Contains-regex scans.
+<b>$or</b> : each clause should have its own index. <b>$ne, $nin, $not</b> are weakly selective.
+<b>skip(100000)</b> is slow because it walks index entries, use range pagination (createdAt/ _id less than last seen).
+Use <b>projection</b> and <b>lean</b> to reduce data transfer.
+
+<b>5) Profiling and monitoring</b>
+<b>Database profiler</b> (slowms), Atlas Performance Advisor, <b>mongostat</b>, <b>mongotop</b>, <b>currentOp</b>, serverStatus, connection counts, replication lag, cache eviction.
+
+<b>6) Collation and case insensitive search</b>
+Use a <b>collation</b> index (locale en, strength 2) or store a normalized lowercase field.
+
+<b>7) Unique index gotchas</b>
+Documents missing the field are treated as <b>null</b>, so only one missing allowed. Use a <b>partial unique index</b> for optional fields. Multi-tenant uniqueness : include tenantId in a compound unique index.
+
+<b>8) Index key size</b>
+Keys must be reasonably small, do not index huge strings.`,
+          code1: `// --------------- Ex1 : Create indexes ---------------
+db.users.createIndex({ email: 1 }, { unique: true })
+db.orders.createIndex({ userId: 1, createdAt: -1 })                          // my orders, newest first
+db.orders.createIndex({ userId: 1, status: 1, createdAt: -1 })               // ESR : equality, equality, sort/range
+db.orders.createIndex({ userId: 1, idempotencyKey: 1 }, { unique: true })
+db.payments.createIndex({ orderId: 1 }, { unique: true })                    // no double charge
+
+db.sessions.createIndex({ createdAt: 1 }, { expireAfterSeconds: 3600 })      // TTL
+db.coupons.createIndex({ code: 1 }, { unique: true, partialFilterExpression: { active: true } })
+
+db.products.createIndex({ name: 'text', description: 'text' })               // text search
+db.stores.createIndex({ location: '2dsphere' })                              // geo
+
+// --------------- Ex2 : explain to verify index use ---------------
+db.orders.find({ userId: uid, status: 'PAID' }).sort({ createdAt: -1 }).limit(10).explain('executionStats')
+// look for : winningPlan.stage = LIMIT -> FETCH -> IXSCAN
+//            totalDocsExamined close to nReturned
+//            NO "SORT" stage (the index provided the order)
+
+// --------------- Ex3 : BAD vs GOOD examples ---------------
+db.orders.find({ status: 'PAID' }).sort({ createdAt: -1 })      // needs index { status:1, createdAt:-1 }, else COLLSCAN + in-memory sort
+db.products.find({ name: /phone/i })                            // contains regex = COLLSCAN
+db.products.find({ name: /^phone/ })                            // anchored, can use index (case sensitive)
+
+// --------------- Ex4 : Covered query (index only, fastest) ---------------
+db.users.createIndex({ email: 1, name: 1 })
+db.users.find({ email: 'a@test.com' }, { _id: 0, email: 1, name: 1 })   // projection limited to indexed fields
+
+// --------------- Ex5 : Range based pagination instead of skip ---------------
+// page 1
+db.orders.find({ userId: uid }).sort({ createdAt: -1, _id: -1 }).limit(20)
+// next page, using the last item seen
+db.orders.find({
+  userId: uid,
+  $or: [{ createdAt: { $lt: lastCreatedAt } }, { createdAt: lastCreatedAt, _id: { $lt: lastId } }]
+}).sort({ createdAt: -1, _id: -1 }).limit(20)
+// needs index { userId:1, createdAt:-1, _id:-1 }
+
+// --------------- Ex6 : Find unused and duplicate indexes ---------------
+db.orders.aggregate([{ $indexStats: {} }])          // accesses.ops = 0 means never used since restart
+db.orders.getIndexes()
+db.orders.dropIndex('idx_name')
+
+// --------------- Ex7 : Profiler for slow queries ---------------
+db.setProfilingLevel(1, { slowms: 100 })            // log operations slower than 100 ms
+db.system.profile.find().sort({ ts: -1 }).limit(5)
+
+// --------------- Ex8 : Partial unique index for optional field ---------------
+db.users.createIndex(
+  { phone: 1 },
+  { unique: true, partialFilterExpression: { phone: { $type: 'string' } } }
+)
+
+// --------------- Ex9 : Case insensitive unique email with collation ---------------
+db.users.createIndex({ email: 1 }, { unique: true, collation: { locale: 'en', strength: 2 } })
+
+// --------------- Ex10 : Mongoose index definitions and production note ---------------
+// orderSchema.index({ userId: 1, createdAt: -1 });
+// mongoose autoIndex builds indexes at startup (convenient in dev).
+// In production set autoIndex: false and create indexes through migrations/scripts, to avoid heavy builds on app restart.`
+        }
+      ]
+    },
+    {
+      id: 19,
+      title: "MongoDB aggregation framework (pipeline stages, $lookup, $group, facets)",
+      note: [
+        {
+          interview: `The <b>aggregation pipeline</b> processes documents through ordered <b>stages</b>, each transforming the stream: <b>$match, $project, $group, $sort, $limit, $skip, $unwind, $lookup, $addFields, $facet, $bucket, $count, $merge, $out</b>. Put <b>$match and $sort first</b> so indexes are used and data shrinks early. <b>$lookup</b> is a left outer join, useful but costly, so do not model like SQL. Use <b>$facet</b> for results + counts in one call, and <b>allowDiskUse</b> for big sorts/groups (100 MB per-stage memory limit).`,
+          definition: `A <b>pipeline</b> is an array of stages. <b>$group</b> aggregates by an <b>_id key</b> with accumulators (<b>$sum, $avg, $min, $max, $push, $addToSet, $first, $last</b>). <b>$unwind</b> deconstructs an array into one document per element. <b>$lookup</b> joins another collection (same database, unsharded foreign collection in older versions).`,
+          text1: `<b>1) Order and optimization</b>
+<b>$match early</b> (uses indexes), <b>$project/$unset early</b> to drop unneeded fields, <b>$sort + $limit together</b> (top-k optimization), avoid <b>$unwind</b> of huge arrays when you can use array operators ($filter, $map, $reduce, $size). MongoDB reorders some stages automatically, but do not rely on it.
+Run <b>explain</b> on aggregations too.
+
+<b>2) Common stages explained</b>
+<b>$match</b> : filter (like WHERE).
+<b>$group</b> : GROUP BY with accumulators.
+<b>$project / $addFields / $set</b> : shape and compute fields.
+<b>$unwind</b> : flatten arrays.
+<b>$lookup</b> : join. Two forms : simple (localField/foreignField) and pipeline form (let + pipeline, allows conditions).
+<b>$facet</b> : run several sub-pipelines on the same input (data + totalCount, or multiple dashboards numbers).
+<b>$bucket / $bucketAuto</b> : histogram style grouping.
+<b>$setWindowFields</b> : window functions (running totals, rank, moving average).
+<b>$merge / $out</b> : write results to a collection (materialized views, reports).
+<b>$sample, $count, $sortByCount, $replaceRoot, $graphLookup, $unionWith, $densify</b>.
+
+<b>3) Real time analytics examples (our shop)</b>
+Revenue per day, top 10 selling products, orders per status, average order value per city, customer lifetime value, products low in stock, monthly sales report with running total.
+
+<b>4) $lookup guidance</b>
+Index the <b>foreignField</b>. Reduce rows before $lookup ($match first). For read-heavy screens, prefer <b>embedding or the extended reference pattern</b> instead of joining on every request. In sharded setups $lookup can be expensive.
+
+<b>5) Memory and limits</b>
+Each stage can use <b>100 MB RAM</b>, beyond that use <b>allowDiskUse: true</b>. Output document max 16 MB (for $group with $push of huge arrays this can fail). <b>$facet</b> outputs one document, so it must fit 16 MB, and facet sub-pipelines cannot use indexes after the first stage.
+
+<b>6) Precomputing</b>
+For heavy dashboards compute aggregates <b>periodically</b> with $merge into a summary collection, or maintain counters on write (computed pattern). Do not run huge aggregations on the primary during peak time (use a secondary or analytics node).
+
+<b>7) Aggregation vs Mongoose</b>
+Aggregation pipelines <b>bypass Mongoose casting</b>, so convert string ids to <b>ObjectId manually</b> (new mongoose.Types.ObjectId(id)). Results are plain objects.
+
+<b>8) Atlas Search / Vector search</b>
+Atlas offers <b>$search</b> (Lucene based full-text) and <b>$vectorSearch</b> for AI embeddings, as pipeline stages.`,
+          code1: `// --------------- Ex1 : Revenue per day for confirmed orders ---------------
+db.orders.aggregate([
+  { $match: { status: 'CONFIRMED', createdAt: { $gte: ISODate('2026-12-01'), $lt: ISODate('2027-01-01') } } },
+  { $group: {
+      _id: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt', timezone: 'Asia/Kolkata' } },
+      orders: { $sum: 1 },
+      revenue: { $sum: '$totalAmount' },
+      avgOrderValue: { $avg: '$totalAmount' }
+  } },
+  { $sort: { _id: 1 } }
+])
+
+// --------------- Ex2 : Top 10 selling products (unwind embedded items) ---------------
+db.orders.aggregate([
+  { $match: { status: 'CONFIRMED' } },
+  { $unwind: '$items' },
+  { $group: {
+      _id: '$items.productId',
+      name: { $first: '$items.name' },
+      unitsSold: { $sum: '$items.quantity' },
+      revenue: { $sum: { $multiply: ['$items.unitPrice', '$items.quantity'] } }
+  } },
+  { $sort: { unitsSold: -1 } },
+  { $limit: 10 }
+])
+
+// --------------- Ex3 : $lookup (join orders with users) and reshape ---------------
+db.orders.aggregate([
+  { $match: { status: 'PENDING' } },
+  { $lookup: { from: 'users', localField: 'userId', foreignField: '_id', as: 'user' } },
+  { $unwind: '$user' },
+  { $project: { totalAmount: 1, createdAt: 1, 'user.name': 1, 'user.email': 1 } }
+])
+
+// --------------- Ex4 : $lookup with pipeline (filter and project inside the join) ---------------
+db.users.aggregate([
+  { $match: { _id: userId } },
+  { $lookup: {
+      from: 'orders',
+      let: { uid: '$_id' },
+      pipeline: [
+        { $match: { $expr: { $eq: ['$userId', '$$uid'] }, status: 'CONFIRMED' } },
+        { $sort: { createdAt: -1 } },
+        { $limit: 5 },
+        { $project: { totalAmount: 1, createdAt: 1 } }
+      ],
+      as: 'recentOrders'
+  } }
+])
+
+// --------------- Ex5 : $facet for page data + total count in one query ---------------
+db.products.aggregate([
+  { $match: { active: true, category: 'ELECTRONICS' } },
+  { $facet: {
+      items: [{ $sort: { price: 1 } }, { $skip: 0 }, { $limit: 20 }, { $project: { name: 1, price: 1 } }],
+      total: [{ $count: 'count' }],
+      priceRanges: [{ $bucket: { groupBy: '$price', boundaries: [0, 1000, 10000, 50000, 1000000], default: 'Other',
+                                  output: { count: { $sum: 1 } } } }]
+  } }
+])
+
+// --------------- Ex6 : Running total with window functions ---------------
+db.dailySales.aggregate([
+  { $setWindowFields: {
+      sortBy: { day: 1 },
+      output: { runningRevenue: { $sum: '$revenue', window: { documents: ['unbounded', 'current'] } } }
+  } }
+])
+
+// --------------- Ex7 : Materialized summary with $merge (run by a scheduled job) ---------------
+db.orders.aggregate([
+  { $match: { status: 'CONFIRMED', createdAt: { $gte: startOfDay } } },
+  { $group: { _id: '$userId', spent: { $sum: '$totalAmount' }, orders: { $sum: 1 } } },
+  { $merge: { into: 'customer_daily_summary', whenMatched: 'replace', whenNotMatched: 'insert' } }
+])
+
+// --------------- Ex8 : Mongoose aggregate (cast ids manually) ---------------
+const mongoose = require('mongoose');
+const stats = await Order.aggregate([
+  { $match: { userId: new mongoose.Types.ObjectId(userId), status: 'CONFIRMED' } },
+  { $group: { _id: null, spent: { $sum: '$totalAmount' }, count: { $sum: 1 } } }
+]).allowDiskUse(true);
+
+// --------------- Ex9 : Array operators instead of unwind ---------------
+db.orders.aggregate([
+  { $project: {
+      itemCount: { $size: '$items' },
+      expensiveItems: { $filter: { input: '$items', as: 'i', cond: { $gte: ['$$i.unitPrice', 10000] } } },
+      computedTotal: { $reduce: { input: '$items', initialValue: 0,
+                         in: { $add: ['$$value', { $multiply: ['$$this.unitPrice', '$$this.quantity'] }] } } }
+  } }
+])`
+        }
+      ]
+    },
+    {
+      id: 20,
+      title: "MongoDB transactions, replication, sharding, consistency and backup",
+      note: [
+        {
+          interview: `Single-document writes are <b>atomic</b>. <b>Multi-document ACID transactions</b> are supported on <b>replica sets (4.0+) and sharded clusters (4.2+)</b>, but they are slower and should be the <b>exception</b>. A <b>replica set</b> (1 primary + secondaries) gives <b>high availability and automatic failover</b> via elections. <b>Sharding</b> splits data across shards by a <b>shard key</b> for horizontal scale (choose a key with <b>high cardinality, even distribution, and query isolation</b>). Control durability with <b>write concern</b>, freshness with <b>read concern / read preference</b>.`,
+          definition: `<b>Replica set</b> : group of mongod nodes with the same data, <b>oplog</b> (operation log) replicates writes. An <b>election</b> picks a new primary if the primary fails (majority needed, so use <b>3 or 5 voting members</b>). A <b>shard</b> is a replica set holding part of the data, <b>mongos</b> routes queries, <b>config servers</b> store metadata.`,
+          text1: `<b>1) Transactions</b>
+Needed when several documents must change <b>together or not at all</b> (transfer money, create order + reduce stock in different collections). Use <b>session.withTransaction()</b>, which <b>retries on transient errors</b>.
+Cost : more latency, locks, memory, and a <b>60 second default max duration</b>. Keep them <b>short</b>, touch few documents, avoid long reads inside.
+First try to <b>remodel</b> (embed) or use <b>atomic operators</b> so a transaction is not required.
+Transactions in <b>Mongoose</b> : start a session (connection.startSession()) and pass { session } to every operation. Works only against a replica set (even a single-node replica set in dev).
+<b>Write conflicts</b> throw TransientTransactionError, retry.
+In <b>microservices</b> you cannot span services, use <b>saga/outbox</b> with eventual consistency (as in your Spring notes).
+
+<b>2) Write concern</b>
+<b>w:1</b> primary only. <b>w:'majority'</b> data is on most nodes and survives failover (recommended for important writes, default in newer versions). <b>j:true</b> waits for journal. <b>wtimeout</b> avoids waiting forever.
+
+<b>3) Read concern and preference</b>
+<b>readConcern 'local'</b> (default), <b>'majority'</b> (only data acknowledged by majority), <b>'snapshot'</b> (inside transactions). <b>readPreference</b> : primary (default, consistent), primaryPreferred, secondary (may be stale, offloads reads), nearest (lowest latency).
+Reading from secondaries after a write can show <b>old data</b> (replication lag), use it for reports and analytics only.
+
+<b>4) Replica set failover</b>
+If the primary dies, secondaries elect a new one in seconds. The driver retries writes once (<b>retryWrites=true</b>) and reconnects automatically. Application must handle brief errors. Use a <b>connection string with all members or SRV</b> (mongodb+srv) so the driver discovers the topology.
+<b>Rollback</b> can occur for writes acknowledged only by the old primary (w:1), another reason to use majority.
+
+<b>5) Sharding</b>
+Use only when <b>one replica set can no longer handle the data size or throughput</b>. Do the simple things first (indexes, modeling, caching, bigger instance).
+<b>Shard key</b> decision is critical and hard to change (reshardCollection exists but is heavy).
+<b>Good key</b> : high cardinality, even writes, appears in most queries. <b>Bad key</b> : monotonically increasing (_id, timestamp) as a range key causes a <b>hot shard</b>. Use <b>hashed</b> key or compound key (tenantId + _id).
+<b>Targeted queries</b> include the shard key, <b>scatter-gather</b> queries hit all shards and are slow.
+<b>Zones</b> for geo/data locality.
+
+<b>6) Change streams</b>
+Real-time stream of data changes (insert/update/delete) built on the oplog, requires a replica set. Use for <b>cache invalidation, search index sync, notifications, event publishing</b>. Store the <b>resume token</b> to continue after restart. Limited ordering and at-least-once, make consumers idempotent.
+
+<b>7) Backup and restore</b>
+<b>mongodump/mongorestore</b> (logical, small data), <b>filesystem/cloud snapshots + oplog</b> (large data), <b>Atlas continuous backup with point-in-time restore</b>. <b>Test restores regularly</b>. Replication is <b>not</b> a backup (accidental deletes replicate).
+
+<b>8) Security</b>
+Enable <b>authentication and RBAC</b> (least privilege users per application), <b>TLS</b>, <b>network restrictions/IP allow-list/VPC peering</b>, encryption at rest, auditing, <b>never expose port 27017 publicly</b> (a classic cause of data breaches), keep MongoDB patched, store the URI in secrets.
+
+<b>9) Capacity and operations</b>
+Monitor <b>connections, opcounters, replication lag, cache hit/evictions, page faults, disk, slow queries, locks/queued ops</b>. Size connection pools (maxPoolSize) across all app instances so total connections stay within limits.
+
+<b>10) Atlas and managed services</b>
+Atlas gives managed replica sets, backups, monitoring, autoscaling, search, vector search, serverless. Self-hosting needs you to handle upgrades, backups, monitoring, security.
+
+<b>11) CAP view</b>
+With replica sets and majority concerns MongoDB leans <b>CP</b> (consistency over availability during partitions, the minority side cannot accept writes).`,
+          code1: `// --------------- Ex1 : Transaction with the native driver (withTransaction retries transient errors) ---------------
+const session = client.startSession();
+try {
+  await session.withTransaction(async () => {
+    const productRes = await products.updateOne(
+      { _id: productId, stock: { $gte: qty } },
+      { $inc: { stock: -qty } },
+      { session }
+    );
+    if (productRes.modifiedCount === 0) throw new Error('OUT_OF_STOCK');   // aborts the transaction
+
+    await orders.insertOne({ userId, items, totalAmount, status: 'CONFIRMED', createdAt: new Date() }, { session });
+  }, {
+    readConcern: { level: 'snapshot' },
+    writeConcern: { w: 'majority' },
+    maxCommitTimeMS: 5000,
+  });
+} finally {
+  await session.endSession();
+}
+
+// --------------- Ex2 : Mongoose transaction ---------------
+const mongoose = require('mongoose');
+
+async function placeOrder(userId, items) {
+  const session = await mongoose.startSession();
+  try {
+    let created;
+    await session.withTransaction(async () => {
+      for (const i of items) {
+        const r = await Product.updateOne(
+          { _id: i.productId, stock: { $gte: i.quantity } },
+          { $inc: { stock: -i.quantity } },
+          { session }
+        );
+        if (r.modifiedCount === 0) throw new AppError('Out of stock', 409, 'OUT_OF_STOCK');
+      }
+      [created] = await Order.create([{ userId, items, status: 'PENDING' }], { session });   // array form needed with session
+    });
+    return created;
+  } finally {
+    session.endSession();
+  }
+}
+
+// --------------- Ex3 : Connection string (Atlas / replica set) ---------------
+// mongodb+srv://appUser:secret@cluster0.abcde.mongodb.net/shop?retryWrites=true&w=majority&maxPoolSize=50
+// self hosted replica set :
+// mongodb://m1:27017,m2:27017,m3:27017/shop?replicaSet=rs0&retryWrites=true&w=majority
+
+// --------------- Ex4 : Write and read concerns per operation ---------------
+await Payment.create([{ orderId, amount }], { session });
+const stale = await Order.find({}).read('secondaryPreferred').lean();      // reporting only
+await collection.insertOne(doc, { writeConcern: { w: 'majority', j: true, wtimeout: 5000 } });
+
+// --------------- Ex5 : Local single node replica set for development (needed for transactions/change streams) ---------------
+// docker run -d --name mongo -p 27017:27017 mongo:7 --replSet rs0
+// docker exec mongo mongosh --eval "rs.initiate()"
+
+// --------------- Ex6 : Change stream (invalidate cache / publish events) ---------------
+const changeStream = Product.watch([{ $match: { operationType: { $in: ['update', 'delete', 'replace'] } } }],
+                                   { fullDocument: 'updateLookup' });
+changeStream.on('change', async (change) => {
+  await redis.del('product:' + change.documentKey._id);
+  // save change._id (resume token) to resume after a restart : Product.watch([], { resumeAfter: token })
+});
+changeStream.on('error', (err) => console.error('change stream error', err));
+
+// --------------- Ex7 : Shard key commands (admin only) ---------------
+sh.enableSharding('shop')
+db.orders.createIndex({ userId: 'hashed' })
+sh.shardCollection('shop.orders', { userId: 'hashed' })        // even distribution, queries by userId are targeted
+// compound alternative : { tenantId: 1, _id: 1 }
+
+// --------------- Ex8 : Replica set status and lag ---------------
+rs.status()
+rs.printSecondaryReplicationInfo()
+
+// --------------- Ex9 : Backup and restore ---------------
+// mongodump --uri="$MONGO_URI" --archive=backup.gz --gzip
+// mongorestore --uri="$MONGO_URI" --archive=backup.gz --gzip --drop
+
+// --------------- Ex10 : Least privilege database user ---------------
+db.createUser({
+  user: 'shopApp',
+  pwd: passwordPrompt(),
+  roles: [{ role: 'readWrite', db: 'shop' }]       // not root, not admin
+})`
+        }
+      ]
+    },
+    {
+      id: 21,
+      title: "Mongoose ODM: connection, schemas, models, validation, middleware and virtuals",
+      note: [
+        {
+          interview: `<b>Mongoose</b> is the most popular <b>ODM (Object Data Modeling)</b> library for MongoDB in Node. It gives <b>schemas with types, validation, defaults, casting, middleware (hooks), virtuals, instance/static methods, population (joins), and query helpers</b>. Create <b>one connection per process</b>, define <b>indexes in schemas</b>, use <b>lean()</b> for read-only queries, <b>select</b> only needed fields, set <b>select: false</b> for sensitive fields, and use <b>timestamps</b>. Remember that <b>update queries skip document validators unless runValidators is set</b>.`,
+          definition: `A <b>Schema</b> defines the shape and rules of documents. A <b>Model</b> is a compiled schema bound to a collection and offers CRUD methods. A <b>Document</b> is an instance of a Model with change tracking and methods like save(). <b>lean()</b> returns <b>plain JS objects</b> instead of full Mongoose documents (much faster and lighter).`,
+          text1: `<b>1) Connection</b>
+<b>mongoose.connect(uri, options)</b> once at startup. Configure <b>maxPoolSize, serverSelectionTimeoutMS, socketTimeoutMS</b>. Handle <b>connection events</b> and <b>fail fast</b> if the DB is unreachable. Close the connection on shutdown. Mongoose buffers commands until connected (bufferCommands), which can hide connection problems, consider disabling in production and failing clearly.
+
+<b>2) Schema types and options</b>
+Types : String, Number, Boolean, Date, <b>ObjectId (with ref)</b>, Array, <b>Decimal128</b>, Map, Mixed, Buffer, subdocuments, UUID.
+Options : <b>required, default, enum, min/max, minlength/maxlength, match, unique (creates an index, not a validator), trim, lowercase, select: false, immutable, validate (custom)</b>.
+Schema options : <b>timestamps: true</b> (createdAt, updatedAt), <b>versionKey</b> (__v), <b>strict</b> (ignore unknown fields), <b>toJSON/toObject transforms</b> (hide __v, rename _id to id, remove password).
+
+<b>3) Validation</b>
+Runs on <b>save() and create()</b>. For <b>updateOne/findOneAndUpdate</b> pass <b>runValidators: true</b> (and note that validators in update context have limitations, e.g. this refers to the query). Keep <b>request validation (Zod/Joi)</b> at the API layer and <b>schema validation as a safety net</b>.
+<b>unique is not validation</b> : duplicates raise an <b>E11000</b> error that you must translate to 409.
+
+<b>4) Middleware (hooks)</b>
+<b>pre('save')</b> (hash password, set slug, only if isModified), <b>post('save')</b>, <b>pre('find')</b> (soft delete filter), <b>pre('deleteOne')</b>, <b>pre('aggregate')</b>. Arrow functions break <b>this</b> binding, use <b>function</b> in hooks. Hooks do <b>not</b> run for bulk operations such as insertMany (pre-save), updateMany, bulkWrite (unless using the right hook type and options).
+
+<b>5) Virtuals, methods and statics</b>
+<b>Virtuals</b> : computed fields not stored (fullName, itemCount). <b>Instance methods</b> : on a document (user.comparePassword). <b>Statics</b> : on the model (User.findByEmail). <b>Query helpers</b>.
+
+<b>6) Subdocuments and arrays</b>
+Nested schemas get their own <b>_id</b> by default (disable with _id: false for small value objects). Array subdocument updates : use <b>positional operators</b> or load, modify, save.
+
+<b>7) populate()</b>
+Replaces ObjectIds with documents by running <b>additional queries</b> (not a database join). Use <b>select</b>, <b>match</b>, <b>options (limit)</b>, and populate only when needed. For reporting or heavy joins use <b>aggregation $lookup</b>. Populating inside large lists can become N+1 like, so check the query count.
+
+<b>8) Performance tips</b>
+<b>lean()</b> for reads, <b>select()</b> projection, <b>indexes</b> declared with schema.index, <b>bulkWrite</b> for batch operations, <b>cursor()</b> for large result sets (streams documents), avoid loading huge arrays, <b>disable autoIndex in production</b>, <b>don't spread req.body into models</b> (mass assignment).
+
+<b>9) Soft delete</b>
+isDeleted + deletedAt and a pre('find') hook to filter by default. Remember unique indexes must include the flag (partial index).
+
+<b>10) Plugins</b>
+Reusable behaviours (timestamps, pagination with mongoose-paginate-v2, soft delete, audit logs, toJSON cleaning).
+
+<b>11) TypeScript</b>
+Define interfaces for documents and use <b>InferSchemaType</b> or Typegoose. Mongoose 8 has good built-in typing.
+
+<b>12) Mongoose vs native driver vs Prisma</b>
+<b>Mongoose</b> : schema and validation in app, richer features, some overhead. <b>Native driver</b> : fastest, less structure. <b>Prisma</b> supports MongoDB but fewer Mongo-specific features (replica set required). Choose Mongoose for typical MERN apps.`,
+          code1: `// --------------- Ex1 : Connection with sensible options and events ---------------
+// db.js
+const mongoose = require('mongoose');
+
+mongoose.set('strictQuery', true);
+mongoose.set('sanitizeFilter', true);                 // blocks operator injection from user input
+if (process.env.NODE_ENV === 'production') mongoose.set('autoIndex', false);
+
+async function connectDb(uri) {
+  mongoose.connection.on('error', (e) => console.error('Mongo error', e.message));
+  mongoose.connection.on('disconnected', () => console.warn('Mongo disconnected'));
+
+  await mongoose.connect(uri, {
+    maxPoolSize: 20,
+    minPoolSize: 2,
+    serverSelectionTimeoutMS: 5000,
+    socketTimeoutMS: 45000,
+  });
+  console.log('MongoDB connected');
+}
+module.exports = { connectDb };
+
+// --------------- Ex2 : User schema with hooks, methods, hidden fields ---------------
+const { Schema, model } = mongoose;
+const bcrypt = require('bcrypt');
+
+const userSchema = new Schema({
+  name: { type: String, required: [true, 'Name is required'], trim: true, minlength: 2, maxlength: 100 },
+  email: { type: String, required: true, unique: true, lowercase: true, trim: true,
+           match: [/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/, 'Invalid email'] },
+  passwordHash: { type: String, required: true, select: false },        // not returned by default
+  role: { type: String, enum: ['USER', 'ADMIN'], default: 'USER', immutable: false },
+  addresses: [{ _id: false, street: String, city: String, pincode: { type: String, match: /^[0-9]{6}$/ } }],
+  isActive: { type: Boolean, default: true },
+}, {
+  timestamps: true,
+  toJSON: {
+    virtuals: true,
+    transform: (doc, ret) => { ret.id = ret._id; delete ret._id; delete ret.__v; delete ret.passwordHash; return ret; },
+  },
+});
+
+userSchema.virtual('displayName').get(function () { return this.name.toUpperCase(); });
+
+userSchema.methods.comparePassword = function (plain) {
+  return bcrypt.compare(plain, this.passwordHash);
+};
+
+userSchema.statics.findByEmail = function (email) {
+  return this.findOne({ email: email.toLowerCase() });
+};
+
+module.exports = model('User', userSchema);
+
+// --------------- Ex3 : Product schema with Decimal128, indexes and validation ---------------
+const productSchema = new Schema({
+  sku: { type: String, required: true, unique: true, uppercase: true, trim: true },
+  name: { type: String, required: true, trim: true, maxlength: 150 },
+  price: { type: Schema.Types.Decimal128, required: true, min: 0 },
+  stock: { type: Number, required: true, min: [0, 'Stock cannot be negative'], default: 0 },
+  category: { type: String, enum: ['ELECTRONICS', 'FASHION', 'GROCERY', 'BOOKS'], required: true },
+  tags: [String],
+  active: { type: Boolean, default: true },
+  rating: { avg: { type: Number, default: 0 }, count: { type: Number, default: 0 } },
+}, { timestamps: true });
+
+productSchema.index({ category: 1, active: 1, price: 1 });
+productSchema.index({ name: 'text', tags: 'text' });
+
+// --------------- Ex4 : Order schema (embedded items with snapshots, ref to user) ---------------
+const orderItemSchema = new Schema({
+  productId: { type: Schema.Types.ObjectId, ref: 'Product', required: true },
+  name: String,
+  unitPrice: { type: Number, required: true, min: 0 },
+  quantity: { type: Number, required: true, min: 1, max: 10 },
+}, { _id: false });
+
+const orderSchema = new Schema({
+  userId: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+  items: { type: [orderItemSchema], validate: [(v) => v.length > 0 && v.length <= 50, 'Order must have 1 to 50 items'] },
+  status: { type: String, enum: ['PENDING', 'CONFIRMED', 'SHIPPED', 'DELIVERED', 'CANCELLED'], default: 'PENDING' },
+  totalAmount: { type: Number, required: true, min: 0 },
+  idempotencyKey: { type: String },
+}, { timestamps: true });
+
+orderSchema.index({ userId: 1, createdAt: -1 });
+orderSchema.index({ userId: 1, idempotencyKey: 1 }, { unique: true, sparse: true });
+
+// calculate total before validation
+orderSchema.pre('validate', function (next) {
+  this.totalAmount = this.items.reduce((s, i) => s + i.unitPrice * i.quantity, 0);
+  next();
+});
+
+// pre-save hook example : hash password only when modified
+userSchema.pre('save', async function (next) {
+  if (!this.isModified('passwordHash')) return next();
+  this.passwordHash = await bcrypt.hash(this.passwordHash, 12);
+  next();
+});
+
+// --------------- Ex5 : Queries with lean, select, populate, pagination ---------------
+const orders = await Order.find({ userId, status: 'CONFIRMED' })
+  .select('status totalAmount createdAt')
+  .sort({ createdAt: -1 })
+  .skip((page - 1) * size)
+  .limit(size)
+  .lean();                                                 // plain objects, much faster
+
+const order = await Order.findOne({ _id: id, userId })
+  .populate({ path: 'userId', select: 'name email' })       // second query, only needed fields
+  .lean();
+
+// --------------- Ex6 : Updates (use operators, run validators, return new doc) ---------------
+const updated = await Product.findByIdAndUpdate(
+  id,
+  { $set: { price: 18999 }, $inc: { stock: -1 } },
+  { new: true, runValidators: true }                        // without runValidators, schema rules are skipped
+);
+
+// --------------- Ex7 : bulkWrite for batch operations ---------------
+await Product.bulkWrite(rows.map((r) => ({
+  updateOne: { filter: { sku: r.sku }, update: { $set: { price: r.price }, $setOnInsert: { name: r.name } }, upsert: true },
+})), { ordered: false });                                   // unordered continues after an error
+
+// --------------- Ex8 : Cursor for huge collections (low memory) ---------------
+for await (const p of Product.find({ active: true }).lean().cursor()) {
+  await reindex(p);
+}
+
+// --------------- Ex9 : Soft delete hook ---------------
+const baseSchema = new Schema({ deletedAt: { type: Date, default: null } });
+orderSchema.pre(/^find/, function (next) {
+  if (!this.getOptions().withDeleted) this.where({ deletedAt: null });
+  next();
+});
+
+// --------------- Ex10 : Translating duplicate key error ---------------
+try { await User.create(data); }
+catch (e) {
+  if (e.code === 11000) throw new AppError('Email already registered', 409, 'EMAIL_EXISTS');
+  throw e;
+}`
+        }
+      ]
+    },
+    {
+      id: 22,
+      title: "repository pattern with Mongoose, pagination, search and concurrency-safe operations",
+      note: [
+        {
+          interview: `A <b>repository layer</b> wraps Mongoose queries so services stay independent of the database and are easy to test. Real APIs need <b>safe pagination (page/size with total, or cursor based)</b>, <b>whitelisted filters and sorting</b>, <b>text or regex search with escaping</b>, <b>atomic updates for counters and stock</b>, <b>optimistic concurrency</b> (versionKey or a custom version field), <b>idempotent create using a unique index</b>, and <b>soft delete</b>. Use <b>$inc with a condition</b> instead of read-modify-write.`,
+          definition: `<b>Optimistic concurrency</b> in Mongoose : a document has <b>__v</b>, and with <b>optimisticConcurrency: true</b> on the schema, save() fails with VersionError if another writer changed the document. <b>Atomic update</b> : one update with a condition (stock >= qty) so no two requests can both succeed for the last item.`,
+          text1: `<b>1) Why a repository</b>
+Keeps queries in one place, hides Mongoose details, lets you <b>mock the repository in service tests</b>, and centralizes projections, indexes assumptions and soft-delete rules.
+
+<b>2) Pagination types</b>
+<b>Offset (page, size)</b> : easy, supports jumping to page N, but slow on deep pages and unstable when data changes. Always run <b>countDocuments</b> with the same filter (use Promise.all).
+<b>Cursor (keyset)</b> : "after this createdAt/_id", fast and stable, ideal for infinite scroll and feeds. Needs a matching index and a deterministic sort (add _id as tie-breaker).
+
+<b>3) Filtering and sorting safely</b>
+Build the filter from a <b>whitelist</b> of allowed fields, convert types (Number, Date), never pass req.query straight in. Whitelist sort fields. Cap page size.
+
+<b>4) Searching</b>
+<b>Text index</b> ($text) for simple word search with score sorting. <b>Prefix regex</b> with an index for autocomplete. <b>Atlas Search</b> or Elasticsearch for typo tolerance, facets, highlighting. Always <b>escape</b> user supplied regex.
+
+<b>5) Concurrency-safe patterns</b>
+<b>Stock decrement</b> : updateOne with { stock: { $gte: qty } } and $inc.
+<b>Order status change</b> : findOneAndUpdate({ _id, status: 'PENDING' }, { status: 'CONFIRMED' }), if null then someone already changed it (state machine safe).
+<b>Idempotent create</b> : unique index on (userId, idempotencyKey), catch E11000 and return the existing record.
+<b>Counters</b> : $inc on a counter document or use Redis INCR.
+<b>Avoid</b> : find then modify then save for hot fields (lost updates).
+
+<b>6) Transactions only when needed</b>
+Multi-document consistency inside a single service. Otherwise design so one document holds the atomic unit.
+
+<b>7) Bulk and batch</b>
+insertMany with ordered: false for imports, bulkWrite for mixed operations, process in batches of 500 to 1000, report failures per row.
+
+<b>8) Data returned to the API</b>
+Map to DTOs (id instead of _id, no internal fields). Use lean and a mapper function so Mongoose documents never leak to controllers.
+
+<b>9) Error mapping</b>
+Repository throws Mongo errors, the central error handler (earlier note) maps CastError, ValidationError, E11000, VersionError (409) to HTTP responses.
+
+<b>10) Soft delete and archiving</b>
+Soft delete for records needing audit. For big historical data, archive old documents to cheaper storage (another collection, S3, Atlas Online Archive).
+
+<b>11) Multi-tenancy</b>
+Add <b>tenantId</b> to every document and compound indexes starting with tenantId, enforce it in the repository (never trust the client), or use separate databases for strict isolation.`,
+          code1: `// --------------- Ex1 : Repository for orders ---------------
+// modules/order/order.repository.js
+const Order = require('./order.model');
+const mongoose = require('mongoose');
+
+const toDto = (o) => o && ({
+  id: o._id.toString(), userId: o.userId.toString(), status: o.status,
+  items: o.items, totalAmount: o.totalAmount, createdAt: o.createdAt,
+});
+
+exports.create = async (data) => {
+  try {
+    const doc = await Order.create(data);
+    return toDto(doc.toObject());
+  } catch (e) {
+    if (e.code === 11000 && e.keyPattern?.idempotencyKey) {          // duplicate click, return the existing order
+      const existing = await Order.findOne({ userId: data.userId, idempotencyKey: data.idempotencyKey }).lean();
+      return toDto(existing);
+    }
+    throw e;
+  }
+};
+
+exports.findByIdForUser = async (id, userId) =>
+  toDto(await Order.findOne({ _id: id, userId }).lean());
+
+// --------------- Ex2 : Offset pagination with count (whitelisted filters and sort) ---------------
+exports.listForUser = async (userId, { page, size, status, sortField = 'createdAt', sortDir = -1 }) => {
+  const filter = { userId: new mongoose.Types.ObjectId(userId) };
+  if (['PENDING', 'CONFIRMED', 'SHIPPED', 'DELIVERED', 'CANCELLED'].includes(status)) filter.status = status;
+
+  const [items, total] = await Promise.all([
+    Order.find(filter).select('status totalAmount createdAt')
+      .sort({ [sortField]: sortDir, _id: sortDir })
+      .skip((page - 1) * size).limit(size).lean(),
+    Order.countDocuments(filter),
+  ]);
+  return { items: items.map(toDto), total };
+};
+
+// --------------- Ex3 : Cursor (keyset) pagination ---------------
+exports.listCursor = async (userId, { limit = 20, cursor }) => {
+  const filter = { userId };
+  if (cursor) {
+    const [createdAt, id] = Buffer.from(cursor, 'base64').toString().split('|');
+    filter.$or = [
+      { createdAt: { $lt: new Date(createdAt) } },
+      { createdAt: new Date(createdAt), _id: { $lt: new mongoose.Types.ObjectId(id) } },
+    ];
+  }
+  const rows = await Order.find(filter).sort({ createdAt: -1, _id: -1 }).limit(limit + 1).lean();   // +1 to detect next page
+  const hasMore = rows.length > limit;
+  const page = hasMore ? rows.slice(0, limit) : rows;
+  const last = page[page.length - 1];
+  const nextCursor = hasMore ? Buffer.from(last.createdAt.toISOString() + '|' + last._id).toString('base64') : null;
+  return { items: page.map(toDto), nextCursor };
+};
+
+// --------------- Ex4 : Atomic stock reservation (no lost update) ---------------
+exports.reserveStock = async (productId, qty) => {
+  const res = await Product.updateOne(
+    { _id: productId, active: true, stock: { $gte: qty } },
+    { $inc: { stock: -qty } }
+  );
+  if (res.modifiedCount === 0) throw new AppError('Insufficient stock', 409, 'OUT_OF_STOCK');
+};
+
+exports.releaseStock = (productId, qty) => Product.updateOne({ _id: productId }, { $inc: { stock: qty } });
+
+// --------------- Ex5 : Safe state transition (compare and set) ---------------
+exports.confirmIfPending = async (orderId) => {
+  const order = await Order.findOneAndUpdate(
+    { _id: orderId, status: 'PENDING' },                 // only moves from PENDING
+    { $set: { status: 'CONFIRMED' } },
+    { new: true }
+  ).lean();
+  if (!order) throw new AppError('Order is not pending', 409, 'INVALID_STATE');
+  return toDto(order);
+};
+
+// --------------- Ex6 : Optimistic concurrency with Mongoose ---------------
+const settingsSchema = new Schema({ theme: String, limits: Object }, { optimisticConcurrency: true });
+// two parallel save() calls on the same loaded version : the second gets VersionError -> return 409 or retry
+
+// --------------- Ex7 : Search with text index and score, and escaped regex autocomplete ---------------
+exports.search = (q, limit = 10) =>
+  Product.find({ $text: { $search: q }, active: true }, { score: { $meta: 'textScore' } })
+    .sort({ score: { $meta: 'textScore' } }).limit(limit).lean();
+
+exports.autocomplete = (prefix) => {
+  const safe = prefix.replace(/[.*+?^$()|[\\]\\\\{}]/g, '\\\\$&');
+  return Product.find({ name: new RegExp('^' + safe, 'i'), active: true }).select('name').limit(8).lean();
+};
+
+// --------------- Ex8 : Bulk import in batches with partial failure report ---------------
+exports.importProducts = async (rows) => {
+  const errors = [];
+  for (let i = 0; i < rows.length; i += 500) {
+    const batch = rows.slice(i, i + 500);
+    try {
+      await Product.insertMany(batch, { ordered: false });
+    } catch (e) {
+      (e.writeErrors || []).forEach((we) => errors.push({ row: i + we.index, reason: we.errmsg }));
+    }
+  }
+  return { total: rows.length, failed: errors.length, errors };
+};
+
+// --------------- Ex9 : Tenant aware query (enforced in the repository, never from the client) ---------------
+exports.findProducts = (tenantId, filter) => Product.find({ ...filter, tenantId }).lean();
+// index : { tenantId: 1, category: 1, price: 1 }`
+        }
+      ]
+    },
+    {
+      id: 23,
+      title: "complete MERN architecture: how React, Express, Node and MongoDB work together",
+      note: [
+        {
+          interview: `<b>MERN</b> = <b>MongoDB</b> (database) + <b>Express</b> (web framework) + <b>React</b> (UI) + <b>Node.js</b> (runtime). The React SPA calls a <b>REST/JSON API</b> built with Express, which uses <b>Mongoose</b> to talk to MongoDB. Auth uses <b>JWT access token + httpOnly refresh cookie</b>. In production serve React as <b>static files from a CDN / Nginx</b>, run the API <b>stateless behind a load balancer</b>, keep config in <b>env variables</b>, store files in <b>S3</b>, use <b>Redis</b> for cache/queues/rate-limit, and add <b>logging, metrics, CI/CD and Docker</b>.`,
+          definition: `A <b>SPA (Single Page Application)</b> loads once and fetches JSON from the API. <b>CORS</b> is required when the React origin (app.shop.com) differs from the API origin (api.shop.com). A <b>reverse proxy</b> (Nginx) terminates TLS, serves static assets, and forwards /api to Node, which can also remove CORS problems by using the same origin.`,
+          text1: `<b>1) Request flow</b>
+Browser (React) -> <b>CDN/Nginx</b> (static files) ...
+React action (fetch/axios) -> <b>HTTPS</b> -> <b>Nginx/Load balancer</b> -> <b>Express (several instances)</b> -> <b>Mongoose</b> -> <b>MongoDB replica set</b>
+Side systems : <b>Redis</b> (cache, queue, rate limit), <b>S3</b> (files), <b>Email/SMS provider</b>, <b>payment gateway</b>, <b>Socket.IO</b> (real time).
+
+<b>2) Mapping to our e-commerce domain</b>
+React pages : Login, Product list, Cart, Checkout, My Orders, Admin.
+API modules : auth, users, products, cart, orders, payments, admin.
+MongoDB collections : users, refreshtokens, products, carts, orders, payments, reviews.
+
+<b>3) Development setup</b>
+Monorepo or two repos : <b>/client (Vite + React)</b>, <b>/server (Express)</b>. In dev use the <b>Vite proxy</b> (/api -> http://localhost:3000) to avoid CORS. Use <b>.env files</b> per app. <b>docker-compose</b> for mongo (replica set), redis. ESLint/Prettier, Husky hooks.
+
+<b>4) API contract with React</b>
+Consistent JSON shapes and error codes. Pagination meta. <b>OpenAPI</b> spec, optionally generate a typed client. Use <b>axios interceptors</b> for token refresh. React Query / RTK Query for caching and loading state. Do not duplicate business rules in React that must be enforced on the server (the server is the authority).
+
+<b>5) Deployment options</b>
+<b>Option A (simple)</b> : one VM, Nginx serving React build + proxy to PM2 managed Node, MongoDB Atlas.
+<b>Option B (containers)</b> : Docker images for API, Kubernetes/ECS, React on S3 + CloudFront, MongoDB Atlas, managed Redis.
+<b>Option C (PaaS)</b> : Render/Railway/Heroku for API, Vercel/Netlify for React, Atlas for DB.
+Use <b>CI/CD</b> (GitHub Actions) : lint -> test -> build -> push image -> deploy -> smoke test.
+
+<b>6) Environments and config</b>
+dev, staging, production with separate databases and secrets. Never point dev at production data. <b>Feature flags</b> for gradual releases.
+
+<b>7) Performance end to end</b>
+React : code splitting, lazy routes, memoization, image optimization. Network : gzip/brotli, HTTP/2, CDN, caching headers (ETag, Cache-Control). API : pagination, projections, indexes, Redis cache. DB : indexes, connection pool, replica reads for reports.
+
+<b>8) Security end to end</b>
+HTTPS everywhere, helmet, CORS allow-list, input validation, hashed passwords, short-lived JWTs, rate limits, no secrets in React (anything in the bundle is public), dependency audits on both client and server, least privilege DB user, backups.
+
+<b>9) Observability end to end</b>
+Request id generated at Nginx or API and returned to React (show it in error screens). Structured logs, metrics, tracing (OpenTelemetry), error tracking with <b>Sentry</b> on both React and Node, uptime monitoring.
+
+<b>10) Scaling story (interview answer)</b>
+Start with one API instance + Atlas. Add <b>horizontal scaling</b> (stateless API), <b>Redis caching</b>, <b>CDN</b>, <b>read replicas / secondary reads for reports</b>, <b>queues</b> for slow jobs, then <b>split into services</b> only if team/domain boundaries require it, and <b>shard MongoDB</b> as a late step.
+
+<b>11) MERN vs your Spring Boot stack</b>
+Same architecture ideas, different tools : Spring MVC = Express, Spring Data JPA = Mongoose, Spring Security JWT = jsonwebtoken + middleware, @ControllerAdvice = error middleware, Bean Validation = Zod/Joi, Kafka consumer = BullMQ/Kafka client, Eureka/Gateway = Kubernetes + Nginx/API gateway. Many companies use <b>Node as a BFF</b> in front of Java microservices.`,
+          code1: `// --------------- Ex1 : Folder layout ---------------
+// shop/
+//   client/                 (React + Vite)
+//   server/
+//     src/
+//       config/ env.js db.js redis.js
+//       modules/ auth user product cart order payment
+//       middlewares/ authenticate.js validate.js errorHandler.js rateLimit.js
+//       utils/ AppError.js asyncHandler.js logger.js
+//       jobs/ email.worker.js
+//       app.js server.js
+//     tests/
+//     Dockerfile
+//   docker-compose.yml
+//   .github/workflows/ci.yml
+
+// --------------- Ex2 : Express app assembly (final order of middleware) ---------------
+// app.js
+const express = require('express');
+const app = express();
+
+app.set('trust proxy', 1);
+app.use(requestId);
+app.use(pinoHttp({ logger }));
+app.use(helmet());
+app.use(cors(corsOptions));
+app.use(compression());
+app.use(express.json({ limit: '100kb' }));
+app.use(cookieParser());
+app.use(mongoSanitize());
+app.use('/api', apiLimiter);
+
+app.get('/health/live', (req, res) => res.json({ status: 'UP' }));
+app.use('/api/v1/auth', require('./modules/auth/auth.routes'));
+app.use('/api/v1/products', require('./modules/product/product.routes'));
+app.use('/api/v1/cart', authenticate, require('./modules/cart/cart.routes'));
+app.use('/api/v1/orders', authenticate, require('./modules/order/order.routes'));
+app.use('/api/v1/payments', require('./modules/payment/payment.routes'));
+
+app.use(notFound);
+app.use(errorHandler);                                   // always last
+module.exports = app;
+
+// --------------- Ex3 : server.js (start order : config -> db -> redis -> listen -> graceful shutdown) ---------------
+const { env } = require('./config/env');                 // validated env, fails fast
+const app = require('./app');
+const { connectDb } = require('./config/db');
+
+async function main() {
+  await connectDb(env.MONGO_URI);
+  const server = app.listen(env.PORT, () => logger.info('API listening on ' + env.PORT));
+
+  const shutdown = (signal) => {
+    logger.info(signal + ' received');
+    server.close(async () => { await mongoose.connection.close(); await redis.quit(); process.exit(0); });
+    setTimeout(() => process.exit(1), 10000).unref();
+  };
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+  process.on('SIGINT', () => shutdown('SIGINT'));
+}
+main().catch((e) => { console.error('Startup failed', e); process.exit(1); });
+
+// --------------- Ex4 : Vite dev proxy (no CORS in development) ---------------
+// vite.config.js
+// export default { server: { proxy: { '/api': { target: 'http://localhost:3000', changeOrigin: true } } } };
+
+// --------------- Ex5 : docker-compose for development ---------------
+// services:
+//   mongo:
+//     image: mongo:7
+//     command: ["--replSet", "rs0", "--bind_ip_all"]
+//     ports: ["27017:27017"]
+//     healthcheck:
+//       test: ["CMD", "mongosh", "--quiet", "--eval", "try { rs.status().ok } catch (e) { rs.initiate().ok }"]
+//       interval: 10s
+//   redis:
+//     image: redis:7
+//     ports: ["6379:6379"]
+//   api:
+//     build: ./server
+//     env_file: ./server/.env
+//     environment:
+//       MONGO_URI: mongodb://mongo:27017/shop?replicaSet=rs0
+//       REDIS_URL: redis://redis:6379
+//     depends_on: [mongo, redis]
+//     ports: ["3000:3000"]
+
+// --------------- Ex6 : Nginx (static React + API proxy + WebSocket) ---------------
+// server {
+//   listen 443 ssl http2;
+//   server_name shop.com;
+//   root /var/www/shop/client/dist;
+//   location / { try_files $uri /index.html; }                 # SPA fallback for React Router
+//   location /assets/ { expires 1y; add_header Cache-Control "public, immutable"; }
+//   location /api/ {
+//     proxy_pass http://api_upstream;
+//     proxy_set_header Host $host;
+//     proxy_set_header X-Real-IP $remote_addr;
+//     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+//     proxy_set_header X-Forwarded-Proto $scheme;
+//   }
+//   location /socket.io/ { proxy_pass http://api_upstream; proxy_http_version 1.1;
+//                          proxy_set_header Upgrade $http_upgrade; proxy_set_header Connection "upgrade"; }
+// }
+
+// --------------- Ex7 : GitHub Actions CI ---------------
+// name: ci
+// on: [push, pull_request]
+// jobs:
+//   test:
+//     runs-on: ubuntu-latest
+//     services:
+//       redis: { image: redis:7, ports: ["6379:6379"] }
+//     steps:
+//       - uses: actions/checkout@v4
+//       - uses: actions/setup-node@v4
+//         with: { node-version: 20, cache: npm, cache-dependency-path: server/package-lock.json }
+//       - run: npm ci
+//         working-directory: server
+//       - run: npm run lint && npm test
+//         working-directory: server
+//       - run: npm audit --omit=dev --audit-level=high
+//         working-directory: server
+
+// --------------- Ex8 : Node as BFF in front of Spring Boot microservices (your two stacks together) ---------------
+app.get('/api/v1/home', authenticate, asyncHandler(async (req, res) => {
+  const headers = { Authorization: req.get('Authorization') };
+  const [orders, cart] = await Promise.all([
+    fetch(process.env.ORDER_SERVICE_URL + '/api/orders?size=3', { headers, signal: AbortSignal.timeout(3000) }).then((r) => r.json()),
+    fetch(process.env.CART_SERVICE_URL + '/api/cart', { headers, signal: AbortSignal.timeout(3000) }).then((r) => r.json()),
+  ]);
+  res.json({ recentOrders: orders.content, cart });          // one call for the React home page
+}));`
+        }
+      ]
+    },
+    {
+      id: 24,
+      title: "Node.js, Express and MongoDB senior interview questions with short answers",
+      note: [
+        {
+          interview: `Senior interviews focus on <b>how things work internally</b> (event loop, streams, indexes), <b>trade-offs</b> (embed vs reference, sync vs async, cluster vs containers), <b>production concerns</b> (security, scaling, observability, failure handling), and <b>real incident stories</b>. Prepare crisp answers with an <b>example from your own project</b> for each area.`,
+          definition: `Use the structure <b>Definition -> How it works -> Trade-off -> Real example</b> when answering. Mention <b>failure modes</b> and <b>how you would monitor</b> the solution, that is what separates senior answers from junior ones.`,
+          text1: `<b>Node.js</b>
+<b>Why is Node fast for I/O?</b> Non-blocking I/O with libuv, one event loop thread handles many connections, work waits in the OS.
+<b>Is Node single-threaded?</b> JavaScript executes on one thread, but libuv has a thread pool and you can use worker threads, cluster and child processes.
+<b>Explain the event loop order.</b> sync code, nextTick queue, promise microtasks, then phases : timers, poll (I/O), check (setImmediate), close.
+<b>nextTick vs setImmediate vs setTimeout(0)?</b> nextTick runs before the loop continues (before promises), setImmediate in the check phase after poll, setTimeout(0) in the timers phase (at least 1 ms).
+<b>How do you handle CPU-intensive work?</b> Worker threads with a pool, a job queue with separate workers, or a different service. Never on the request path.
+<b>How do you scale a Node app?</b> Stateless design, multiple processes/containers behind a load balancer, Redis for shared state, queues for slow jobs, CDN and caching.
+<b>What are streams and backpressure?</b> Processing data in chunks, backpressure slows the producer when the consumer is slower. Use pipeline.
+<b>How do you find a memory leak?</b> Watch heapUsed trend, take heap snapshots over time with DevTools, compare retained objects (listeners, caches, closures).
+<b>CommonJS vs ESM?</b> require is sync and dynamic with cached exports copies, import is static and async with live bindings and top-level await.
+<b>How do you handle uncaught exceptions?</b> Log and exit, let the orchestrator restart. State is unreliable after an uncaught exception. Handle operational errors locally.
+<b>What happens when you do JSON.parse on a 100 MB string?</b> It blocks the event loop. Use streaming parsers or limit input size.
+<b>process.nextTick starvation?</b> Recursive nextTick prevents I/O from ever running.
+<b>EventEmitter pitfalls?</b> Listener leaks, missing error listener crashes the process, listeners are synchronous.
+<b>How to gracefully shutdown?</b> Handle SIGTERM, stop accepting connections, finish in-flight requests, close DB and queues, exit with a timeout.
+
+<b>Express</b>
+<b>What is middleware?</b> Function (req, res, next) in a pipeline, can modify req/res, end the response or call next. Order matters.
+<b>How do you handle errors?</b> Custom AppError, async wrapper (or Express 5), one error middleware at the end, map known library errors, never leak stack traces.
+<b>How do you secure an Express app?</b> helmet, CORS allow-list, rate limit, validation, sanitization, hashed passwords, JWT with short expiry, HTTPS, dependency audit, least privilege.
+<b>JWT vs sessions?</b> JWT is stateless and scales easily but is hard to revoke, sessions are server-side and easy to revoke but need a shared store.
+<b>Where to store tokens in React?</b> Access token in memory, refresh token in httpOnly secure sameSite cookie, with CSRF considerations.
+<b>How to prevent duplicate orders on double click?</b> Idempotency-Key header + unique index, disable button in UI.
+<b>How do you structure a large Express app?</b> Feature modules with route, controller, service, repository and validation, shared middleware and utils, dependency injection by factories.
+<b>How do you do file uploads?</b> multer with limits and type checks, or pre-signed S3 URLs so Node never handles large files.
+<b>How do you version APIs?</b> URL version (/v1) or header, keep backward compatibility, deprecate gradually.
+<b>How do you test?</b> Unit tests on services with mocks, Supertest integration tests with in-memory/containers Mongo, a few E2E tests.
+<b>How to prevent NoSQL injection?</b> Validate types, sanitize operators, sanitizeFilter, never pass req.body to queries.
+<b>CORS explained?</b> Browser enforcement of cross-origin rules using headers and preflight, not a server security feature.
+
+<b>MongoDB and Mongoose</b>
+<b>When embed and when reference?</b> Embed for owned, bounded, read-together data. Reference for shared, large, unbounded or independently changing data.
+<b>What is a compound index and the ESR rule?</b> Multi-field index, order Equality, Sort, Range. Prefix rule applies.
+<b>How do you debug a slow query?</b> explain executionStats, check COLLSCAN, docs examined vs returned, in-memory sort, add or fix the index, use projection and pagination.
+<b>Transactions in MongoDB?</b> Supported on replica sets, use withTransaction, keep short, prefer modeling for single-document atomicity.
+<b>How to avoid overselling stock?</b> Atomic conditional update with $inc and stock >= qty, check modifiedCount.
+<b>Replica set vs sharding?</b> Replica set = availability and read scaling, sharding = horizontal data and write scaling with a shard key.
+<b>Good shard key?</b> High cardinality, even distribution, present in common queries, avoids monotonic increase hotspots.
+<b>Write concern majority?</b> Write is acknowledged after most nodes have it, safe from rollback after failover.
+<b>skip() problem?</b> Walks all skipped entries, use keyset pagination.
+<b>populate vs $lookup?</b> populate = extra queries in Mongoose (app side join), $lookup = database side join in aggregation, costly at scale.
+<b>lean()?</b> Returns plain objects, faster and lighter, no Mongoose features.
+<b>Why unique is not validation?</b> It is an index, duplicates cause E11000 at write time, handle and return 409.
+<b>Mongoose update validators?</b> Not run by default on update queries, set runValidators true.
+<b>How do you migrate schemas?</b> schemaVersion field, backward compatible code, migration scripts (migrate-mongo), lazy upgrades, deploy code that reads both shapes first.
+<b>MongoDB vs SQL?</b> Document model and flexible schema vs relational model with joins and strong transactions, choose by access patterns and consistency needs.
+<b>Change streams?</b> Real-time change feed from oplog (replica set required) for cache invalidation and event publishing.
+<b>How to store money?</b> Decimal128 or integer minor units, never double.
+
+<b>System design style questions</b>
+<b>Design a rate limiter</b> : Redis counters or token bucket with Lua script, per user/IP, return 429 with Retry-After.
+<b>Design notifications</b> : API writes event, queue, workers send email/SMS/push with retries and DLQ, Socket.IO for in-app.
+<b>Design a URL shortener</b> : unique id generation (counter/base62), Redis cache for hot links, MongoDB with unique index, TTL for expiry, analytics through async events.
+<b>Design a chat</b> : Socket.IO + Redis adapter, messages in MongoDB (bucket per conversation), unread counters in Redis, presence via heartbeat.
+<b>How to handle 10x traffic spike?</b> Autoscale stateless API, cache, queue writes, rate limit, CDN, degrade non-critical features, load test beforehand.
+<b>What was the hardest production issue you fixed?</b> Prepare one story : symptom, how you diagnosed (metrics, logs, profiling), root cause, fix, prevention.`,
+          code1: `// --------------- Ex1 : Quick puzzle answers to remember ---------------
+// 1) What prints first ?
+setTimeout(() => console.log('timeout'), 0);
+setImmediate(() => console.log('immediate'));
+process.nextTick(() => console.log('tick'));
+Promise.resolve().then(() => console.log('promise'));
+// tick, promise, then timeout/immediate (order of these two can vary in the main module)
+
+// 2) Why does this return before the work finishes ?
+[1, 2, 3].forEach(async (n) => { await save(n); });
+console.log('done');   // prints immediately, forEach does not await
+
+// 3) Closure and var in loops
+for (var i = 0; i < 3; i++) setTimeout(() => console.log(i), 0);   // 3 3 3
+for (let j = 0; j < 3; j++) setTimeout(() => console.log(j), 0);   // 0 1 2
+
+// --------------- Ex2 : Implement a simple rate limiter middleware (in memory, for explanation) ---------------
+function simpleRateLimit({ windowMs, max }) {
+  const hits = new Map();                                  // use Redis in real multi-instance systems
+  setInterval(() => hits.clear(), windowMs).unref();
+  return (req, res, next) => {
+    const count = (hits.get(req.ip) || 0) + 1;
+    hits.set(req.ip, count);
+    if (count > max) {
+      res.set('Retry-After', String(Math.ceil(windowMs / 1000)));
+      return res.status(429).json({ code: 'RATE_LIMIT', message: 'Too many requests' });
+    }
+    next();
+  };
+}
+
+// --------------- Ex3 : Debounce, throttle and memoize (common coding rounds) ---------------
+const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+const throttle = (fn, ms) => { let last = 0; return (...a) => { const now = Date.now(); if (now - last >= ms) { last = now; fn(...a); } }; };
+const memoize = (fn) => { const cache = new Map(); return (x) => cache.has(x) ? cache.get(x) : (cache.set(x, fn(x)), cache.get(x)); };
+
+// --------------- Ex4 : Promise utilities interviewers ask to implement ---------------
+Promise.myAll = (promises) => new Promise((resolve, reject) => {
+  const results = [];
+  let done = 0;
+  const list = [...promises];
+  if (list.length === 0) return resolve([]);
+  list.forEach((p, i) => Promise.resolve(p).then((v) => {
+    results[i] = v;
+    if (++done === list.length) resolve(results);
+  }, reject));
+});
+
+// --------------- Ex5 : Simple LRU cache using Map insertion order ---------------
+class LRU {
+  constructor(limit) { this.limit = limit; this.map = new Map(); }
+  get(k) {
+    if (!this.map.has(k)) return undefined;
+    const v = this.map.get(k);
+    this.map.delete(k); this.map.set(k, v);                // move to most recent
+    return v;
+  }
+  set(k, v) {
+    if (this.map.has(k)) this.map.delete(k);
+    this.map.set(k, v);
+    if (this.map.size > this.limit) this.map.delete(this.map.keys().next().value);   // evict oldest
+  }
+}
+
+// --------------- Ex6 : Idempotent order creation (the answer in code) ---------------
+// unique index : { userId: 1, idempotencyKey: 1 }
+async function createOrderOnce(userId, key, payload) {
+  try {
+    return await Order.create({ userId, idempotencyKey: key, ...payload });
+  } catch (e) {
+    if (e.code === 11000) return Order.findOne({ userId, idempotencyKey: key });
+    throw e;
+  }
+}
+
+// --------------- Ex7 : Incident checklist to explain in interviews ---------------
+// 1. Check dashboards : error rate, latency p99, CPU, memory, event loop lag, DB connections, queue depth
+// 2. Find the recent change (deploy, config, traffic spike)
+// 3. Use traces and logs by requestId to locate the slow or failing hop
+// 4. Mitigate first (rollback, scale out, disable feature flag, increase timeouts carefully)
+// 5. Fix root cause, add test and alert, write a short postmortem`
+        }
+      ]
+    },
+
+
   ]
 }
 
